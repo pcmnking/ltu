@@ -21,11 +21,15 @@ ol{padding-left:1.4em;margin:20px auto 0}li{padding:6px 0 6px 6px}li::marker{fon
 footer{font-size:15px;color:var(--mut);border-top:1px solid var(--line)}
 @media(max-width:760px){header>div{grid-template-columns:minmax(0,1fr)}.two{grid-template-columns:minmax(0,1fr)}.bars div{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){thead{display:none}tr{display:block;padding:12px 0;border-bottom:1px solid var(--line)}td,td:first-child{display:block;border:0;padding:3px 0;width:auto}td::before{content:attr(data-l);display:block;font-size:14px;font-weight:500;color:var(--mut)}.keep thead{display:table-header-group}.keep tr{display:table-row}.keep td,.keep td:first-child{display:table-cell;border-bottom:1px solid var(--line);padding:12px 12px 12px 0}.keep td:first-child{width:5.5em}.keep td::before{content:none}.keep th{white-space:nowrap}}
-h1 span{display:inline-block}.nav{display:flex;gap:26px;overflow-x:auto;padding:0 max(5vw,16px);border-bottom:1px solid var(--line)}.nav a{flex:none;padding:12px 0;font-weight:500;text-decoration:none}
+h1 span,h2 span{display:inline-block}.nav{display:flex;gap:26px;overflow-x:auto;padding:0 max(5vw,16px);border-bottom:1px solid var(--line)}.nav a{flex:none;padding:12px 0;font-weight:500;text-decoration:none}
 .bars .p i{opacity:.55}.src{font-size:15px;color:var(--mut)}.big{font-size:38px;line-height:1.3;font-weight:900;display:block;color:var(--ink)}
 .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 48px;margin-top:28px}.three>div{border-top:2px solid var(--line);padding-top:16px}.three p{color:var(--mut)}
 .tag{font-size:14px;font-weight:700;color:var(--acc);white-space:nowrap}.inf{color:var(--mut)}
 @media(max-width:760px){.three{grid-template-columns:minmax(0,1fr)}}
+.nt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(24px,4vw,48px);align-items:center}.nt img{display:block;width:100%;height:auto;border-radius:8px}.nt .tag{margin:0;font-size:17px}
+.go{display:flex;flex-wrap:wrap;gap:12px;margin:20px 0 0}.go a{border:2px solid var(--link);border-radius:6px;padding:9px 20px;font-weight:700;text-decoration:none}.go .main{background:var(--sky);border-color:var(--sky);color:#fff}
+dl{margin:0}dl div{display:grid;grid-template-columns:5em minmax(0,1fr);gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:16px}dt{color:var(--mut)}dd{margin:0}.two>dl{align-self:start}
+@media(max-width:760px){.nt{grid-template-columns:minmax(0,1fr)}}
 </style></head><body>
 <header><div><div>
 <h1><span>無人機產值快速成長，</span><span>商管學院可以</span><span>開設商務學程</span></h1>
@@ -40,51 +44,61 @@ h1 span{display:inline-block}.nav{display:flex;gap:26px;overflow-x:auto;padding:
 <path d="M222 182 196 232M338 182l26 50" stroke="#10222f" stroke-width="7" stroke-linecap="round"/><path d="M250 186 210 256M310 186l40 70" stroke="#fff" stroke-width="3"/>
 <path d="M150 256h260v112H150z" fill="#ff7a2f"/><path d="M150 344h260v24H150z" fill="#d4570f"/>
 <g fill="#10222f" text-anchor="middle" font-family="Noto Sans TC,sans-serif"><text x="280" y="286" font-size="19" font-weight="500">台灣 2026 年產值估</text><text x="280" y="333" font-size="42" font-weight="900">221.9 億元</text></g></svg></div></header>
-<nav class="nav"><a href="#market">產業商機</a><a href="#chance">八項機會</a><a href="#jobs">徵才實例</a><a href="#plan">課程做法</a><a href="#grant">教育部補助</a><a href="#limits">風險與限制</a><a href="#decide">待決定事項</a></nav>
-<section id="market"><h2>產值預估從 50.6 億元成長到 303.8 億元</h2><p>台灣無人機產值，單位為新台幣億元。淺色為預估。</p>
+<nav class="nav"><a href="#notice">招生公告</a><a href="#market">產業商機</a><a href="#chance">八項機會</a><a href="#jobs">徵才實例</a><a href="#plan">課程做法</a><a href="#grant">教育部補助</a><a href="#limits">風險與限制</a><a href="#decide">待決定事項</a></nav>
+<section id="notice"><div class="nt"><div><p class="tag">招生公告</p><h2><span>116 年度遙控無人機</span><span>操作證訓練班</span></h2>
+<p>利用假日上課，準備專業操作證（基本級）。政府補助 80% 訓練費用，符合特殊資格者學費全免。</p>
+<p id="due"><b>報名至 116 年（2027 年）6 月 1 日截止，限額 20 人。</b></p>
+<p class="go"><a class="main" id="join" href="https://forms.gle/qMAtqvBqdMsTRNcD8">網路報名</a><a href="training-brochure.pdf">下載簡章與報名表</a></p></div>
+<a href="training-poster.jpg"><img src="training-poster.jpg" width="2000" height="1125" alt="116 年度遙控無人機操作證訓練班招生海報，內容與本頁文字相同"></a></div>
+<div class="two"><dl><div><dt>訓練日期</dt><dd>116 年 6 月 12 日至 7 月 18 日，共 72 小時</dd></div><div><dt>上課時間</dt><dd>週六、週日 09:00 至 12:00、13:00 至 16:00</dd></div><div><dt>上課地點</dt><dd>嶺東科技大學（臺中市南屯區嶺東路 1 號、中台路 7 號）</dd></div><div><dt>招生對象</dt><dd>以設籍臺中市的在職勞工為主。招生未滿時得招收失業勞工，以不超過錄取人數 15% 為原則。設有 1/10 女性保障名額</dd></div><div><dt>課程內容</dt><dd>法規與飛安、飛行原理與航線規劃、模擬器與設備組裝、戶外實機飛行、學術科模擬考照</dd></div><div><dt>主辦單位</dt><dd>臺中市政府勞工局</dd></div></dl><dl><div><dt>一般身分</dt><dd>3,556 元，課程結束後概不退費</dd></div><div><dt>特殊資格</dt><dd>學費全免，資格請見簡章</dd></div><div><dt>保證金</dt><dd>8,891 元，參訓時數達 2/3 以上，結訓當日全額無息退還</dd></div><div><dt>甄試</dt><dd>116 年 6 月 5 日。筆試 60%、口試 40%，總成績達 60 分以上始得錄訓</dd></div><div><dt>報名方式</dt><dd>現場、傳真或網路。網路表單需要登入 Google 帳號</dd></div><div><dt>諮詢</dt><dd><a href="tel:0423895637">04-23895637</a> 黃老師，厚德樓 1 樓推廣教育部</dd></div></dl></div></section>
+<section id="market" class="mist"><h2>產值預估從 50.6 億元成長到 303.8 億元</h2><p>台灣無人機產值，單位為新台幣億元。淺色為預估。</p>
 <div class="bars"><div>2024 年<span><i style="width:12.5%"></i><b>50.6</b></span></div><div>2025 年<span><i style="width:32%"></i><b>129.4</b></span></div><div class="p">2026 年預估<span><i style="width:54.8%"></i><b>221.9</b></span></div><div class="p">2027 年預估<span><i style="width:75%"></i><b>303.8</b></span></div></div>
 <div class="three"><div><h3>出口</h3><b class="big">102.1 億元</b><p>2026 年前 10 個月整機出口額，近六成銷往捷克。</p></div><div><h3>政府採購</h3><b class="big">近 10 萬架</b><p>國防部擬採購 48,750 架，各部會 2026 至 2028 年另規劃約 50,898 架。</p></div><div><h3>全球民用市場</h3><b class="big">830 億美元</b><p>2035 年估值，2026 年為 444 億美元。服務占 78.5%，營建、能源與農業居前。</p></div></div>
 <p class="src">來源：<a href="https://www.ctee.com.tw/news/20261225700787-430104">工商時報</a>（2024、2025 年產值）、<a href="https://www.taiwannews.com.tw/zh/news/6486068">台灣英文新聞引工研院</a>（預估與出口）、<a href="https://technews.tw/2026/09/29/non-china-supply-chains-reshape-low-altitude-market-drone-opportunities-taiwan-global-connection/">科技新報</a>（採購）、<a href="https://droneii.com/the-83-billion-drone-market-by-2035">Drone Industry Insights</a>（全球民用，不含軍用）。各機構統計範圍不同。</p></section>
-<section id="chance" class="mist"><h2>商管學生有八項切入機會</h2><p>「已有徵才」表示查到廠商職缺。「趨勢推論」是依市場資料的判斷，尚未找到對應職缺。</p>
+<section id="chance"><h2>商管學生有八項切入機會</h2><p>「已有徵才」表示查到廠商職缺。「趨勢推論」是依市場資料的判斷，尚未找到對應職缺。</p>
 <table><thead><tr><th>機會</th><th>學生可以做什麼</th><th>學院可以怎麼做</th><th>依據</th></tr></thead><tbody><tr><td data-l="機會">國際業務與出口</td><td data-l="學生可以做什麼">開發海外客戶、參展、報價與合約</td><td data-l="學院可以怎麼做">開國際行銷課，加強商用英文，安排參展實作</td><td data-l="依據"><span class="tag">已有徵才</span></td></tr><tr><td data-l="機會">政府標案與專案</td><td data-l="學生可以做什麼">撰寫標案，管理進度、成本與風險</td><td data-l="學院可以怎麼做">開標案與專案管理課，用公開標案做個案</td><td data-l="依據"><span class="tag">已有徵才</span></td></tr><tr><td data-l="機會">產品管理</td><td data-l="學生可以做什麼">協調研發與客戶，管理新產品與報價</td><td data-l="學院可以怎麼做">與工程系所合開產品專題</td><td data-l="依據"><span class="tag">已有徵才</span></td></tr><tr><td data-l="機會">行銷與活動</td><td data-l="學生可以做什麼">經營社群、廣告、競賽與體驗活動</td><td data-l="學院可以怎麼做">承接企業行銷專題，支援校內競賽</td><td data-l="依據"><span class="tag">已有徵才</span></td></tr><tr><td data-l="機會">供應鏈與合規</td><td data-l="學生可以做什麼">管理零組件來源、認證與出口文件</td><td data-l="學院可以怎麼做">開供應鏈課，納入可信任供應鏈認證</td><td data-l="依據"><span class="tag inf">趨勢推論</span></td></tr><tr><td data-l="機會">應用服務與創業</td><td data-l="學生可以做什麼">提供營建、能源、農業的空拍與巡檢服務</td><td data-l="學院可以怎麼做">開創業課，學生提出營運計畫並試接案</td><td data-l="依據"><span class="tag inf">趨勢推論</span></td></tr><tr><td data-l="機會">物流配送</td><td data-l="學生可以做什麼">規劃醫療、急難與偏遠地區配送</td><td data-l="學院可以怎麼做">與物流系所合作路線與成本研究</td><td data-l="依據"><span class="tag inf">趨勢推論</span></td></tr><tr><td data-l="機會">數據分析</td><td data-l="學生可以做什麼">把影像與測繪資料轉成商業報告</td><td data-l="學院可以怎麼做">與資管系所合開數據與 AI 應用課</td><td data-l="依據"><span class="tag inf">趨勢推論</span></td></tr></tbody></table></section>
-<section id="jobs"><h2>廠商已經在找商管人才</h2><p>以下職缺刊登於 2026 年 10 至 11 月，可能已截止。實例以經理級居多，畢業生可先從業務或行銷專員起步，再累積專案經驗。</p><div class="two"><div><h3><a href="https://freehire.me/jobs/wu-ren-ji-shi-ye-dan-wei-ye-wu-zhuan-yuan-zhuan-an-jing-li-ai-ke-li-si-jing-pian-fu-zhu-she-ji-gu-fen-you-xian-gong-si-n4uskuel">業務專員／專案經理</a></h3><p>愛科利思。多益 780 分以上，須長期出差。</p></div><div><h3><a href="https://freehire.me/jobs/ya-tai-guo-ji-wu-ren-ji-xing-zheng-xiao-bian-ren-yuan-ya-tai-guo-ji-wu-ren-ji-ju-le-bu-gu-fen-you-xian-gong-si-5mzamngf">行政小編人員</a></h3><p>亞太國際無人機俱樂部。月薪 33,000 至 37,000 元。</p></div><div><h3><a href="https://freehire.me/jobs/ye-wu-lei-drone-project-manager-wu-ren-ji-zhuan-an-jing-li-fu-li-zi-shen-guan-li-shi-zhong-guang-dian-zhi-neng-ji-qi-ren-gu-fen-you-xian-gong-si-osyrir4y">無人機專案經理／副理／資深管理師</a></h3><p>中光電智能機器人。管理政府標案。</p></div><div><h3><a href="https://freehire.me/jobs/ye-wu-lei-drone-key-account-business-development-manager-japan-market-wu-ren-ji-ke-hu-ji-shang-ye-kai-fa-jing-li-ri-ben-shi-chang-zhong-guang-dian-zhi-neng-ji-qi-ren-gu-fen-you-xian-gong-si-y6rmtd2a">客戶暨商業開發經理（日本市場）</a></h3><p>中光電智能機器人。負責合約、價格與量產合作。</p></div><div><h3><a href="https://freehire.me/jobs/vn-npichan-pin-guan-li-jing-li-fu-li-pm-wu-ren-ji-xin-pu-ke-ji-gu-fen-you-xian-gong-si-xsq4beiv">產品管理經理／副理（無人機）</a></h3><p>新普科技。工作地點在越南，對接歐美客戶。</p></div><div><h3><a href="https://freehire.me/jobs/wu-ren-zai-ju-tong-xun-xi-tong-ye-wu-jing-li-you-bi-kuo-ke-ji-gu-fen-you-xian-gong-si-urti3nzr">無人載具通訊系統業務經理</a></h3><p>優必闊科技。負責標案、市場分析與供應鏈夥伴。</p></div></div></section>
-<section id="plan" class="mist"><h2>先開 15 學分的跨域學分學程</h2><p>學分學程經校級教務會議通過即可實施，學分數由學校自訂，涉及特殊專業領域者另須報教育部備查。以下是討論草案。</p>
+<section id="jobs" class="mist"><h2>廠商已經在找商管人才</h2><p>以下職缺刊登於 2026 年 10 至 11 月，可能已截止。實例以經理級居多，畢業生可先從業務或行銷專員起步，再累積專案經驗。</p><div class="two"><div><h3><a href="https://freehire.me/jobs/wu-ren-ji-shi-ye-dan-wei-ye-wu-zhuan-yuan-zhuan-an-jing-li-ai-ke-li-si-jing-pian-fu-zhu-she-ji-gu-fen-you-xian-gong-si-n4uskuel">業務專員／專案經理</a></h3><p>愛科利思。多益 780 分以上，須長期出差。</p></div><div><h3><a href="https://freehire.me/jobs/ya-tai-guo-ji-wu-ren-ji-xing-zheng-xiao-bian-ren-yuan-ya-tai-guo-ji-wu-ren-ji-ju-le-bu-gu-fen-you-xian-gong-si-5mzamngf">行政小編人員</a></h3><p>亞太國際無人機俱樂部。月薪 33,000 至 37,000 元。</p></div><div><h3><a href="https://freehire.me/jobs/ye-wu-lei-drone-project-manager-wu-ren-ji-zhuan-an-jing-li-fu-li-zi-shen-guan-li-shi-zhong-guang-dian-zhi-neng-ji-qi-ren-gu-fen-you-xian-gong-si-osyrir4y">無人機專案經理／副理／資深管理師</a></h3><p>中光電智能機器人。管理政府標案。</p></div><div><h3><a href="https://freehire.me/jobs/ye-wu-lei-drone-key-account-business-development-manager-japan-market-wu-ren-ji-ke-hu-ji-shang-ye-kai-fa-jing-li-ri-ben-shi-chang-zhong-guang-dian-zhi-neng-ji-qi-ren-gu-fen-you-xian-gong-si-y6rmtd2a">客戶暨商業開發經理（日本市場）</a></h3><p>中光電智能機器人。負責合約、價格與量產合作。</p></div><div><h3><a href="https://freehire.me/jobs/vn-npichan-pin-guan-li-jing-li-fu-li-pm-wu-ren-ji-xin-pu-ke-ji-gu-fen-you-xian-gong-si-xsq4beiv">產品管理經理／副理（無人機）</a></h3><p>新普科技。工作地點在越南，對接歐美客戶。</p></div><div><h3><a href="https://freehire.me/jobs/wu-ren-zai-ju-tong-xun-xi-tong-ye-wu-jing-li-you-bi-kuo-ke-ji-gu-fen-you-xian-gong-si-urti3nzr">無人載具通訊系統業務經理</a></h3><p>優必闊科技。負責標案、市場分析與供應鏈夥伴。</p></div></div></section>
+<section id="plan"><h2>先開 15 學分的跨域學分學程</h2><p>學分學程經校級教務會議通過即可實施，學分數由學校自訂，涉及特殊專業領域者另須報教育部備查。以下是討論草案。</p>
 <table class="keep"><thead><tr><th>層級</th><th>課程</th><th>學分</th></tr></thead><tbody><tr><td data-l="層級">基礎必修</td><td data-l="課程">無人機產業與應用概論</td><td data-l="學分">2</td></tr><tr><td data-l="層級">基礎必修</td><td data-l="課程">無人機法規與操作實務</td><td data-l="學分">3</td></tr><tr><td data-l="層級">商管核心</td><td data-l="課程">無人機商業模式與專案管理</td><td data-l="學分">2</td></tr><tr><td data-l="層級">商管核心</td><td data-l="課程">無人機國際行銷與供應鏈管理</td><td data-l="學分">2</td></tr><tr><td data-l="層級">應用選修</td><td data-l="課程">空拍影像與數位行銷、物流與智慧倉儲、數據分析與 AI 應用，三門擇一</td><td data-l="學分">3</td></tr><tr><td data-l="層級">總整必修</td><td data-l="課程">無人機商務專題或企業實習</td><td data-l="學分">3</td></tr></tbody></table>
-<div class="two"><div><h3>找合作系所</h3><p>工程或資訊系所支援操作與技術課，商管學院主導商務課。</p></div><div><h3>找企業夥伴</h3><p>先訪談 5 至 10 家業者，確認職能需求、實習名額與專題題目。</p></div><div><h3>帶學生考證照</h3><p>以普通操作證學科為基本目標，專業操作證列為進階選項。本校 116 年開設的<a href="../drone-training/">遙控無人機操作證訓練班</a>以在職勞工為主，可先洽詢師資與場地能否支援學程。</p></div><div><h3>建立差異</h3><p>虎尾科大、北科大與陽明交大的學程由工程或電資系所主導。查到由商管系提出的只有<a href="https://aa100.chihlee.edu.tw/var/file/2/1002/img/174263266.pdf">致理科大</a>一例。</p></div></div></section>
+<div class="two"><div><h3>找合作系所</h3><p>工程或資訊系所支援操作與技術課，商管學院主導商務課。</p></div><div><h3>找企業夥伴</h3><p>先訪談 5 至 10 家業者，確認職能需求、實習名額與專題題目。</p></div><div><h3>帶學生考證照</h3><p>以普通操作證學科為基本目標，專業操作證列為進階選項。本校 116 年開設的<a href="#notice">遙控無人機操作證訓練班</a>以在職勞工為主，可先洽詢師資與場地能否支援學程。</p></div><div><h3>建立差異</h3><p>虎尾科大、北科大與陽明交大的學程由工程或電資系所主導。查到由商管系提出的只有<a href="https://aa100.chihlee.edu.tw/var/file/2/1002/img/174263266.pdf">致理科大</a>一例。</p></div></div></section>
 
-<section id="grant"><h2>教育部補助每年最高 1,000 萬元</h2><p>公私立大專校院的院、所、系、科都可以擔任執行單位，補助到 2029 年 7 月 31 日止。商管學院適合申請「技術及應用人才培育」這一類。以下是每年上限，學校可以申請一年期或多年期計畫。</p>
+<section id="grant" class="mist"><h2>教育部補助每年最高 1,000 萬元</h2><p>公私立大專校院的院、所、系、科都可以擔任執行單位，補助到 2029 年 7 月 31 日止。商管學院適合申請「技術及應用人才培育」這一類。以下是每年上限，學校可以申請一年期或多年期計畫。</p>
 <div class="bars"><div class="k">技術及應用人才培育<span><i style="width:60%"></i><b>1,000 萬元</b></span></div><div>區域型競賽及推廣活動<span><i style="width:36%"></i><b>600 萬元</b></span></div><div>校內型競賽及推廣活動<span><i style="width:12%"></i><b>200 萬元</b></span></div></div>
 <p>同一位教師可以同時主持兩種類型的計畫，也可以跨校共同辦理。</p></section>
 
-<section class="mist"><h2>申請前先確認四個條件</h2><div class="two">
+<section><h2>申請前先確認四個條件</h2><div class="two">
 <div><h3>執行單位持續招生</h3><p>獲補助期間，執行的院、所、系、科不得停招。</p></div>
 <div><h3>沒有重複補助</h3><p>已獲其他同性質計畫補助者不得申請。重複補助會被追繳全部款項。</p></div>
 <div><h3>備妥配合款</h3><p>配合款至少為核定補助的 10%。若核定 1,000 萬元，學校至少要編列 100 萬元。</p></div>
 <div><h3>主持人沒有跨校兼任</h3><p>計畫主持教師不得再擔任他校計畫的協同主持人。</p></div></div></section>
 
-<section><h2>經費可用於課程、設備與考照練習</h2><div class="two">
+<section class="mist"><h2>經費可用於課程、設備與考照練習</h2><div class="two">
 <div><h3>課程與師資</h3><p>課程教材費，以及業界專家、教練與裁判的鐘點費。</p></div>
 <div><h3>設備與軟體</h3><p>應用軟體、通訊模組、檢修系統，以及業界常用機型或創新設計載具。</p></div>
 <div><h3>考照與維運</h3><p>考照練習需求、維修耗材與設備維修費。</p></div>
 <div><h3>人事費</h3><p>可以編列，但不包括計畫主持人費與協同主持人費。</p></div></div></section>
 
-<section class="mist"><h2>審查看產業需求，商管學院可從應用面回應</h2><p>審查以書面為主，必要時實地訪視。右欄是本頁提出的建議，不是教育部的規定。</p>
+<section><h2>審查看產業需求，商管學院可從應用面回應</h2><p>審查以書面為主，必要時實地訪視。右欄是本頁提出的建議，不是教育部的規定。</p>
 <table><thead><tr><th>審查重點</th><th>要點的要求</th><th>商管學院的建議做法</th></tr></thead><tbody>
 <tr><td data-l="審查重點">培育目標</td><td data-l="要點的要求">對焦產業需求，培育專業技術或跨領域人才</td><td data-l="建議做法">定位為無人機商務應用與營運管理，並附上業者訪談結果</td></tr>
 <tr><td data-l="審查重點">內容可行性</td><td data-l="要點的要求">團隊分工、跨領域培育、新設課程、產學合作</td><td data-l="建議做法">與工程或資訊系所合作，以 15 學分的跨域學程為主體</td></tr>
 <tr><td data-l="審查重點">品質控管</td><td data-l="要點的要求">具備品質控管與自我改善機制</td><td data-l="建議做法">設課程委員會，每學期檢視修課、考照與實習成果</td></tr>
 <tr><td data-l="審查重點">預期成效</td><td data-l="要點的要求">提出可以考核的質化與量化指標</td><td data-l="建議做法">訂定證照人數、企業專題數與實習人數</td></tr></tbody></table></section>
 
-<section><h2>獲補助後，每年都要接受考核</h2><div class="two">
+<section class="mist"><h2>獲補助後，每年都要接受考核</h2><div class="two">
 <div><h3>執行率要達 80%</h3><p>多年期計畫前一年度的經費執行率未達 80%，補助可能被扣減或停止。</p></div>
 <div><h3>成果決定後續補助</h3><p>每年送交執行成果，考核結果會影響多年期計畫的續補與額度。</p></div>
 <div><h3>軟體必須開源</h3><p>計畫開發的無人機相關軟體須為開源軟體，並上傳至指定平臺。</p></div>
 <div><h3>飛行必須合法</h3><p>訓練與操作須符合民用航空法等規定。計畫要調整時，須先報教育部同意。</p></div></div></section>
 
-<section id="limits" class="mist"><h2>投入前要看清楚三項風險</h2><div class="three"><div><h3>需求依賴政府預算</h3><p>採購時程或預算變動，會直接影響廠商徵才。出口也集中在少數國家。</p></div><div><h3>飛行有法規門檻</h3><p>學校的無人機都要註冊，操作者須持證，活動須先獲民航局核准。詳見<a href="https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=K0090083">遙控無人機管理規則</a>。</p></div><div><h3>職缺數量沒有統計</h3><p>目前沒有查到商管職缺總數，徵才實例只能說明工作類型。申請前要用業者訪談補足。</p></div></div></section>
-<section id="decide"><h2>現在需要決定四件事</h2><ol>
+<section id="limits"><h2>投入前要看清楚三項風險</h2><div class="three"><div><h3>需求依賴政府預算</h3><p>採購時程或預算變動，會直接影響廠商徵才。出口也集中在少數國家。</p></div><div><h3>飛行有法規門檻</h3><p>學校的無人機都要註冊，操作者須持證，活動須先獲民航局核准。詳見<a href="https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=K0090083">遙控無人機管理規則</a>。</p></div><div><h3>職缺數量沒有統計</h3><p>目前沒有查到商管職缺總數，徵才實例只能說明工作類型。申請前要用業者訪談補足。</p></div></div></section>
+<section id="decide" class="mist"><h2>現在需要決定四件事</h2><ol>
 <li>由哪個院或系擔任執行單位，以及由誰主持計畫。</li><li>學校是否同意編列至少 10% 的配合款。</li><li>與哪些工程或資訊系所、企業合作。</li><li>持有操作證的師資與合法飛行場地如何安排。</li></ol>
 <div class="note"><p><b>申請時間尚待確認。</b>要點只規定須在公告期限內申請，沒有列出日期。較早一次徵件已於 2026 年 3 月 6 日截止，截至 2026 年 12 月 29 日尚未查到下一次徵件公告，請向教育部確認。</p></div></section>
 
 <footer><p>補助資料來源：<a href="https://edu.law.moe.gov.tw/LawContent.aspx?id=GL002411">教育部推動大專校院發展無人機技術及應用人才培育計畫補助要點</a>（2026 年 7 月 22 日發布，臺教技（三）字第 1152301899A 號）；<a href="https://announce.yzu.edu.tw/files/教育部推動無人機競賽推廣及技術應用人才培育計畫徵件須知pdf檔.pdf">較早一次徵件須知</a>。</p><p>本頁為規劃整理，不是教育部官方網頁。內容如有出入，以教育部公告為準。整理日期：2026 年 12 月 29 日。</p><p><a href="../">其他參考資料</a></p></footer>
+<script>
+// 116/6/1 結束後（臺灣時間）自動改為截止
+if(Date.now()>=Date.parse('2027-06-02T00:00:00+08:00')){document.getElementById('due').innerHTML='<b>報名已於 116 年 6 月 1 日截止。</b>';document.getElementById('join').remove()}
+</script>
 </body></html>
