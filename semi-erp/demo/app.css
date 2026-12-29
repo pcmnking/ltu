@@ -121,3 +121,22 @@ svg.chart{width:100%;height:auto;display:block}
 .docs a small{display:block;color:var(--mute);font-size:11px}
 .docs span{color:var(--mute)}
 @media (max-width:760px){.flow{grid-template-columns:1fr}.fsteps{position:static;display:flex;overflow-x:auto;gap:4px}.fsteps li{flex:0 0 auto}.fsteps small{display:none}.lane{grid-template-columns:repeat(3,1fr)}}
+/* 追蹤訂單 */
+.trk{outline:3px solid var(--gold)!important;outline-offset:-1px}
+tr.trk td{background:#fff6d6}
+.chip.trk{box-shadow:0 0 0 3px var(--gold)}
+.bin.trk{outline:3px solid var(--gold);box-shadow:0 0 0 5px rgba(255,200,61,.35)}
+.trkbar{background:#fffaf0;border:2px solid var(--gold);border-radius:12px;padding:10px 14px;margin:0 0 16px}
+.trkh{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:14px}
+.trkh>span:first-child{font-weight:700;color:var(--deep)}
+.trkh b{font-size:16px}.trkh .btn{margin-left:auto;color:var(--deep)}
+.trkst{list-style:none;display:flex;flex-wrap:wrap;gap:4px;margin:8px 0;padding:0}
+.trkst li{flex:1 1 90px;text-align:center;border-radius:6px;padding:4px 6px;background:#eef1f1;color:var(--mute);font-size:13px}
+.trkst li.done{background:var(--teal);color:#fff}
+.trkst li.now{background:var(--gold);color:var(--deep);font-weight:700;animation:pulse 1.6s ease-in-out infinite}
+.trkst small{display:block;font-weight:400;font-size:11px}
+@keyframes pulse{50%{box-shadow:0 0 0 4px rgba(255,200,61,.45)}}
+@media (prefers-reduced-motion:reduce){.trkst li.now{animation:none}}
+.trkn{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14.5px}
+.trkn>span{flex:1 1 320px}.trkn b{margin-right:8px;color:var(--deep)}
+.trkn em{display:block;font-style:normal;font-size:13px;color:var(--mute)}
