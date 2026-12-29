@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 18 週：作品集與反思｜半導體ERP營運</title>
+<meta name="description" content="最後一週，把一學期的心血整理成可以帶去面試的作品集，並回頭看看自己學到了什麼。你做的不只是一份作業，而是一套能說明你懂半導體營運、懂系統、會用 AI 解決問題的完整證據。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="handout.css">
+</head>
+<body class="semi-erp" data-week="18">
+<nav class="band"><a href="../../">所有課程</a>／<a href="../">半導體ERP營運</a></nav>
+<header class="wk"><div class="in"><small>第 18 週講義</small><h1>作品集與反思</h1><p>最後一週，把一學期的心血整理成可以帶去面試的作品集，並回頭看看自己學到了什麼。你做的不只是一份作業，而是一套能說明你懂半導體營運、懂系統、會用 AI 解決問題的完整證據。</p><div class="meta"><span>講授 1 小時｜實作 2 小時｜繳交作品集</span></div></div></header>
+<div class="hw">
+<aside class="side" aria-label="週次"></aside>
+<article class="doc">
+<section class="goal"><h2>本週目標</h2><ol>
+<li>完成系統文件，讓別人看得懂、接得下去。</li>
+<li>做出一頁式作品集，對應業界職缺需要的能力。</li>
+<li>用結構化的方法反思一學期的學習。</li>
+<li>認識 ERP 與 MES 相關證照與職涯方向。</li>
+</ol></section>
+
+<section><h2>課前預習</h2><ul>
+<li>到求職網站搜尋「ERP 顧問」「MES 工程師」「MIS」「生管」，各看一則職缺，記下它要求的能力。</li>
+<li>翻一下你的 GitHub Commit 紀錄，從第一週到現在共有幾次？哪一週最多？</li>
+</ul></section>
+
+<section class="case"><h2>本週個案：面試官只給你三分鐘</h2>
+<p>一位學姐去面試半導體廠的 MIS 職缺，面試官說：「履歷上寫你做過 ERP，給我三分鐘讓我看看。」她打開手機，先秀出系統首頁的儀表板，接著點進良率追溯，說明自己怎麼設計批次與材料批號的關聯，最後打開 GitHub 讓面試官看到 200 多次 Commit。面試官接著問了 20 分鐘的技術問題。</p>
+<p class="q">如果是你，三分鐘要秀什麼？你的作品集能證明哪些能力？</p>
+</section>
+
+<section><h2>講授重點</h2>
+<h3>1. 系統文件：讓別人接得下去</h3>
+<p>好的系統，別人要看得懂、能維護。你的 GitHub 專案至少要有：</p>
+<div class="tbl"><table><thead><tr><th>文件</th><th>內容</th></tr></thead><tbody>
+<tr><th>README.md</th><td>系統簡介、功能清單、架構圖、技術、線上網址、截圖</td></tr>
+<tr><th>資料表說明</th><td>ER 圖、每張表的用途與主要欄位</td></tr>
+<tr><th>OPERATIONS.md</th><td>第 16 週的維運手冊</td></tr>
+<tr><th>測試報告</th><td>第 15 週的測試案例與結果</td></tr>
+<tr><th>使用手冊</th><td>各角色的操作步驟，附截圖</td></tr>
+</tbody></table></div>
+<p class="warn">整理公開作品集前再檢查一次：不要放 secret key、不要放真實個資，展示資料一律使用虛構的嶺芯資料。</p>
+
+<h3>2. 作品集：把作業翻譯成能力</h3>
+<p>面試官不會一頁一頁看你的系統。<dfn>作品集</dfn>要把你做的事，翻譯成職缺要的能力：</p>
+<div class="tbl"><table><thead><tr><th>你做過的事</th><th>對應的能力</th><th>相關職缺</th></tr></thead><tbody>
+<tr><th>需求分析、使用者故事、ER 圖</th><td>系統分析、流程梳理</td><td>ERP 顧問、系統分析師</td></tr>
+<tr><th>Supabase 資料庫、RLS、API 串接</th><td>資料庫設計、系統整合、資安觀念</td><td>MIS 工程師、資料工程師</td></tr>
+<tr><th>訂單、採購、MRP、APS</th><td>供應鏈與生產規劃邏輯</td><td>生管、物管、供應鏈分析</td></tr>
+<tr><th>MES、EAP、良率與 SPC</th><td>製造現場系統、品質數據分析</td><td>MES 工程師、製造資訊、品保</td></tr>
+<tr><th>儀表板、KPI</th><td>資料分析與視覺化</td><td>資料分析師、營運分析</td></tr>
+<tr><th>用 AI 一個人完成整套系統</th><td>AI 協作開發、自主學習</td><td>各類數位轉型職缺</td></tr>
+</tbody></table></div>
+
+<h3>3. 反思：從經驗中學習</h3>
+<p>Kolb 的<dfn>經驗學習循環</dfn>認為學習有四個階段：具體經驗（做了什麼）、反思觀察（發生了什麼、為什麼）、抽象概念化（學到什麼原則）、主動實驗（下次怎麼做）。</p>
+<figure class="fig"><svg viewBox="0 0 760 300" role="img" aria-label="Kolb 經驗學習循環的四個階段">
+<defs><marker id="a18" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#063f3b"/></marker></defs>
+<g font-family="Noto Sans TC,sans-serif" text-anchor="middle">
+<g stroke="#063f3b" stroke-width="2.5" fill="none" marker-end="url(#a18)"><path class="flow" d="M450 50Q560 60 570 120"/><path class="flow" d="M570 180Q560 240 450 250"/><path class="flow" d="M310 250Q200 240 190 180"/><path class="flow" d="M190 120Q200 60 310 50"/></g>
+<rect x="290" y="20" width="180" height="56" rx="10" fill="#063f3b"/><text x="380" y="44" fill="#fff" font-size="15" font-weight="700">具體經驗</text><text x="380" y="64" fill="#d9f2ed" font-size="12.5">我做了什麼</text>
+<rect x="500" y="122" width="200" height="56" rx="10" fill="#0e7a6f"/><text x="600" y="146" fill="#fff" font-size="15" font-weight="700">反思觀察</text><text x="600" y="166" fill="#d9f2ed" font-size="12.5">發生了什麼、為什麼</text>
+<rect x="290" y="224" width="180" height="56" rx="10" fill="#57c9b4"/><text x="380" y="248" fill="#063f3b" font-size="15" font-weight="700">抽象概念化</text><text x="380" y="268" fill="#063f3b" font-size="12.5">我學到什麼原則</text>
+<rect x="60" y="122" width="200" height="56" rx="10" fill="#ffc83d"/><text x="160" y="146" fill="#063f3b" font-size="15" font-weight="700">主動實驗</text><text x="160" y="166" fill="#063f3b" font-size="12.5">下次我會怎麼做</text>
+</g></svg></figure>
+<p>另一個實用的方法是軍方與企業常用的<dfn>行動後檢討</dfn>（AAR），只問四個問題：原本預期發生什麼？實際發生什麼？為什麼有差異？下次怎麼做？</p>
+
+<h3>4. 證照與職涯方向</h3>
+<p>這門課的內容可以銜接學程規劃的相關證照與職缺，例如：</p>
+<ul>
+<li><b>ERP 證照</b>：國內有中華企業資源規劃學會的 ERP 規劃師、ERP 軟體應用師等證照；國際上有 SAP 官方認證。本課程的模組觀念（SD、MM、PP、QM、FI/CO）是準備的基礎。</li>
+<li><b>MES 與智慧製造</b>：國內軟體廠商與產業公協會也有 MES、智慧製造相關認證，課程中的 MES、EAP、ISA-95 觀念可以直接銜接。</li>
+<li><b>資料分析</b>：儀表板與 SQL 經驗，可以銜接資料分析類證照。</li>
+</ul>
+<p class="tip">各證照的報名資格、考試範圍每年可能調整，報考前請以主辦單位最新公告為準。</p>
+</section>
+
+<section><h2>實作步驟</h2>
+<ol class="steps">
+<li><b>補齊系統文件</b>
+<div class="prompt">請幫我整理我的半導體 ERP 專案文件。我的系統功能有：（列出你的模組）；技術：React、Supabase、Vercel、GitHub。
+1. 改寫 README.md：一段 50 字內的系統介紹、功能清單、架構圖（用 Mermaid）、線上網址、測試帳號說明（只放展示用的虛構帳號）、截圖位置。
+2. 依我的資料表產生 docs/database.md，包含 ER 圖（Mermaid）與每張表的用途說明。
+3. 檢查整個專案，列出任何可能是金鑰、密碼或真實個資的內容。</div></li>
+<li><b>做一頁式作品集</b>在系統裡新增一個公開的「關於這個系統」頁面，或用 GitHub Pages 做一頁：你的名字、系統亮點三項、架構圖、三分鐘導覽路線、能力與職缺對照表、GitHub 與系統連結。</li>
+<li><b>寫學習反思</b>用 Kolb 循環或 AAR，寫 800 字以上的反思：一學期最困難的一次挑戰、你怎麼和 AI 協作解決、學到的原則、如果重來會怎麼做。</li>
+<li><b>練習三分鐘導覽</b>依本週個案的情境，錄一段三分鐘的系統導覽影片，作為面試備用。</li>
+</ol>
+<p class="warn">本週繳交：GitHub 專案（含完整文件）、作品集頁面網址、學習反思、三分鐘導覽影片連結。</p>
+</section>
+
+<section><h2>學期回顧：你走過的路</h2>
+<div class="sim"><h3>從零到一套能營運晶圓廠的系統</h3>
+<p>第 1 到 3 週：系統分析、資料庫與架構，建好 GitHub、Vercel、Supabase。第 4 到 5 週：理解半導體產業鏈與 ERP，完成需求分析與資料設計。第 6 到 8 週：主資料、訂單、採購與庫存。第 9 週：期中 MVP。第 10 到 13 週：APS、WMS、MES、EAP 與品質。第 14 到 16 週：全系統串接、整合測試、上線維運。第 17 到 18 週：發表與作品集。</p>
+<p>這一路上，你處理過斷料、急單、機台故障、良率異常、勒索病毒、法規與倫理難題。這些事件卡，就是你未來在職場上會遇到的真實情境。</p>
+</div>
+</section>
+
+<section><h2>課後理論閱讀</h2><div class="theory">
+<h3>數位轉型需要的人才</h3>
+<p>企業導入 ERP、MES 最常失敗的原因，不是技術，而是懂業務的人不懂系統、懂系統的人不懂業務。能同時理解營運流程與資訊系統的人，正是業界最缺的跨域人才。</p>
+<h3>AI 協作開發的能力</h3>
+<p>這學期你用 AI 寫了大部分的程式，但決定要做什麼、資料怎麼設計、權限怎麼規劃、結果對不對，全都是你。未來的工作也是如此：會提出清楚的需求、會驗證 AI 的產出、知道背後原理的人，才能真正駕馭 AI。</p>
+<h3>終身學習</h3>
+<p>系統技術每幾年就會改變，但營運邏輯（供需平衡、品質管理、資料正確性、權限控管）不太會變。把原理學紮實，換了工具也能很快上手。</p>
+</div></section>
+
+<section class="quiz"><h2>自我檢核</h2>
+<details><summary>1. 公開作品集前，必須檢查哪些內容？</summary><p>是否有金鑰、密碼、真實個資；展示資料應全部使用虛構資料。</p></details>
+<details><summary>2. Kolb 經驗學習循環的四個階段是什麼？</summary><p>具體經驗、反思觀察、抽象概念化、主動實驗。</p></details>
+<details><summary>3. 行動後檢討（AAR）的四個問題是什麼？</summary><p>原本預期什麼、實際發生什麼、為什麼有差異、下次怎麼做。</p></details>
+</section>
+
+<section class="res"><h2>延伸資源</h2><ul>
+<li><a href="https://learning.sap.com/certifications">SAP 官方認證（英文）</a></li>
+<li><a href="https://www.cerps.org.tw/">中華企業資源規劃學會</a></li>
+<li><a href="https://docs.github.com/zh/pages/quickstart">GitHub Pages 快速入門（中文）</a></li>
+</ul></section>
+<section id="kw"><h2>本週關鍵字</h2><p class="note">內文中有虛線底的詞，點一下就會出現解說。所有學期關鍵字請看<a href="glossary.html">關鍵字總表</a>。</p><div class="kw"></div></section>
+<div class="pn"></div>
+</article>
+</div>
+<script src="glossary.js"></script>
+<script src="handout.js"></script>
+</body>
+</html>

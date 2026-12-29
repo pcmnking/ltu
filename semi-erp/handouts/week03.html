@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 3 週：程式架構與全串接｜半導體ERP營運</title>
+<meta name="description" content="這週把整條路接通：程式放在 GitHub、網站由 Vercel 上架、資料存在 Supabase，再加上會員登入。之後每一週你只要專心做功能，修改一推上去網站就自動更新。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="handout.css">
+</head>
+<body class="semi-erp" data-week="3">
+<nav class="band"><a href="../../">所有課程</a>／<a href="../">半導體ERP營運</a></nav>
+<header class="wk"><div class="in"><small>第 3 週講義</small><h1>程式架構與全串接</h1><p>這週把整條路接通：程式放在 GitHub、網站由 Vercel 上架、資料存在 Supabase，再加上會員登入。之後每一週你只要專心做功能，修改一推上去網站就自動更新。</p><div class="meta"><span>講授 1 小時｜實作 2 小時｜模擬：多人登入測試</span></div></div></header>
+<div class="hw">
+<aside class="side" aria-label="週次"></aside>
+<article class="doc">
+<section class="goal"><h2>本週目標</h2><ol>
+<li>說明前端、後端、資料庫和 API 各自負責什麼。</li>
+<li>看懂瀏覽器和伺服器之間一次「請求與回應」的過程。</li>
+<li>理解版本控管和自動部署的流程。</li>
+<li>為你的系統加上登入功能，並讓只有登入的人才看得到資料。</li>
+</ol></section>
+
+<section><h2>課前預習</h2><ul>
+<li>確認上週的網頁可以從 Supabase 讀到資料。</li>
+<li>打開任何一個網站，按鍵盤 F12 打開「開發者工具」，點 Network 分頁後重新整理，看看網頁背後送出了多少個請求。</li>
+</ul></section>
+
+<section class="case"><h2>本週個案：上線第一天，畫面一片空白</h2>
+<p>嶺芯的資訊部上週把新的庫存網頁上線。今天早上倉管打電話來：「網頁打開一片空白！」業務那邊卻說他們看得到。資訊主管問你：「問題出在哪一層？網頁、網路、資料庫，還是權限？」</p>
+<p class="q">如果你是值班的系統人員，你會照什麼順序一步步找原因？你需要倉管提供哪些資訊？</p>
+</section>
+
+<section><h2>講授重點</h2>
+<h3>1. 一個網頁系統的三層架構</h3>
+<p>幾乎所有企業系統都可以拆成三層，這叫<dfn>三層式架構</dfn>：</p>
+<figure class="fig"><svg viewBox="0 0 760 220" role="img" aria-label="前端、API、資料庫三層架構與請求回應流程">
+<defs><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#063f3b"/></marker></defs>
+<g font-family="Noto Sans TC,sans-serif" text-anchor="middle">
+<rect x="20" y="40" width="190" height="120" rx="10" fill="#ffc83d"/><text x="115" y="80" fill="#063f3b" font-size="20" font-weight="900">前端</text><text x="115" y="106" fill="#063f3b" font-size="14">瀏覽器裡的網頁</text><text x="115" y="128" fill="#063f3b" font-size="14">HTML、CSS、JavaScript</text>
+<rect x="285" y="40" width="190" height="120" rx="10" fill="#0e7a6f"/><text x="380" y="80" fill="#fff" font-size="20" font-weight="900">後端／API</text><text x="380" y="106" fill="#c9efe4" font-size="14">檢查權限、處理邏輯</text><text x="380" y="128" fill="#c9efe4" font-size="14">Supabase 自動提供</text>
+<rect x="550" y="40" width="190" height="120" rx="10" fill="#063f3b"/><text x="645" y="80" fill="#fff" font-size="20" font-weight="900">資料庫</text><text x="645" y="106" fill="#9fe3d4" font-size="14">PostgreSQL</text><text x="645" y="128" fill="#9fe3d4" font-size="14">存放所有資料</text>
+<path class="flow" d="M212 78H281M477 78H546" stroke="#063f3b" stroke-width="3" marker-end="url(#a3)"/>
+<path class="flow" d="M546 124H477M281 124H212" stroke="#f2553d" stroke-width="3" marker-end="url(#a3)"/>
+<text x="246" y="70" font-size="13" fill="#063f3b">請求</text><text x="246" y="146" font-size="13" fill="#f2553d">回應 JSON</text>
+<text x="380" y="200" font-size="15" fill="#063f3b">使用者按「查詢」→ 前端送出請求 → API 檢查權限、向資料庫拿資料 → 回傳給前端畫成表格</text>
+</g></svg></figure>
+<ul>
+<li><dfn>前端</dfn>：使用者看到、操作的畫面。你用 AI 做的 <code>index.html</code> 就是前端。</li>
+<li><dfn>後端</dfn>：在伺服器上執行，負責檢查權限、處理商業邏輯，再去資料庫存取資料。Supabase 幫你把這一層自動做好了。</li>
+<li>資料庫：真正存放資料的地方。</li>
+</ul>
+<p>前端和後端之間用 <dfn>API</dfn> 溝通。你可以把 API 想成餐廳的點餐窗口：客人不能直接走進廚房，要透過窗口點餐，廚房做好了再從窗口送出來。資料通常用 <dfn>JSON</dfn> 格式傳遞。</p>
+
+<h3>2. 請求與回應：看懂錯誤代碼</h3>
+<p>每次前端向後端要資料，都會收到一個 <dfn>HTTP 狀態碼</dfn>。看懂它，就知道問題出在哪一層：</p>
+<div class="tbl"><table><thead><tr><th>狀態碼</th><th>意思</th><th>常見原因</th></tr></thead><tbody>
+<tr><th>200</th><td>成功</td><td>一切正常；但如果畫面還是空的，可能是權限讓你拿到「0 筆」</td></tr>
+<tr><th>401</th><td>未驗證</td><td>沒有登入，或金鑰錯誤</td></tr>
+<tr><th>403</th><td>沒有權限</td><td>登入了，但這個帳號不能做這件事</td></tr>
+<tr><th>404</th><td>找不到</td><td>網址或資料表名稱打錯</td></tr>
+<tr><th>500</th><td>伺服器錯誤</td><td>後端程式或資料庫出問題</td></tr>
+</tbody></table></div>
+<p class="tip">回到個案：倉管看到空白、業務看得到，最可能是權限規則只允許業務角色讀取。用 F12 的 Network 和 Console 分頁看狀態碼和錯誤訊息，再把它貼給 AI，是最快的除錯方法。</p>
+
+<h3>3. 版本控管與自動部署</h3>
+<p><dfn>版本控管</dfn>就是把每一次修改都存成一個版本。GitHub 使用的工具叫 <dfn>Git</dfn>，每次存檔叫一次 Commit，會記錄誰、什麼時候、改了什麼。改壞了，可以回到任何一個舊版本。</p>
+<p>Vercel 和 GitHub 連在一起後，你每 Commit 一次，Vercel 就會自動重新部署網站。這種「一改就自動上線」的流程叫做 <dfn>CI/CD</dfn>（持續整合與持續部署），是現代軟體公司的標準做法。</p>
+<figure class="fig"><svg viewBox="0 0 760 120" role="img" aria-label="修改、Commit、自動部署、網站更新的流程">
+<defs><marker id="a3b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#063f3b"/></marker></defs>
+<g font-family="Noto Sans TC,sans-serif" text-anchor="middle" font-size="16">
+<rect x="10" y="30" width="160" height="60" rx="30" fill="#e7f4f1" stroke="#063f3b"/><text x="90" y="66">請 AI 修改程式</text>
+<rect x="206" y="30" width="160" height="60" rx="30" fill="#e7f4f1" stroke="#063f3b"/><text x="286" y="66">Commit 到 GitHub</text>
+<rect x="402" y="30" width="160" height="60" rx="30" fill="#e7f4f1" stroke="#063f3b"/><text x="482" y="66">Vercel 自動部署</text>
+<rect x="598" y="30" width="150" height="60" rx="30" fill="#0e7a6f"/><text x="673" y="66" fill="#fff">網站更新</text>
+<path class="flow" d="M172 60H202M368 60H398M564 60H594" stroke="#063f3b" stroke-width="3" marker-end="url(#a3b)"/></g></svg></figure>
+
+<h3>4. 登入與權限</h3>
+<p>系統要先知道「你是誰」，這叫<dfn>身分驗證</dfn>；再決定「你可以做什麼」，這叫<dfn>授權</dfn>。Supabase Auth 負責驗證，上週學的 RLS 負責授權。這週我們把規則改成「登入的人才能讀寫」，第 7 週會再細分成不同角色。</p>
+</section>
+
+<section><h2>實作步驟</h2>
+<ol class="steps">
+<li><b>確認 Vercel 已連結 GitHub</b>到 Vercel 專案的 Settings → Git，確認連的是你的 <code>my-erp</code>。之後只要 GitHub 有新的 Commit，網站就會自動更新。</li>
+<li><b>學會在 GitHub 上直接修改</b>在 GitHub 點開 <code>index.html</code>，按右上角鉛筆圖示可以直接編輯，改完按 Commit changes。到 Vercel 的 Deployments 分頁看它自動部署。</li>
+<li><b>開啟 Email 登入</b>到 Supabase 的 Authentication → Sign In / Providers，確認 Email 已啟用。課堂練習可以先關閉「Confirm email」，省去收信驗證。</li>
+<li><b>建立兩個測試帳號</b>在 Authentication → Users 按 Add user，建立 <code>sales@test.com</code> 和 <code>warehouse@test.com</code> 兩個帳號。</li>
+<li><b>請 AI 加上登入</b>
+<div class="prompt">請幫我的 index.html 加上 Supabase Email 登入功能。
+1. 沒登入時只顯示登入表單（Email、密碼、登入按鈕）。
+2. 登入成功後才顯示晶圓庫存表，右上角顯示目前登入的 Email 和「登出」按鈕。
+3. 重新整理頁面時，如果已經登入就直接顯示庫存表。
+4. 登入失敗要顯示中文錯誤訊息。
+5. 保留原本的讀取、新增、搜尋功能。
+請給我完整的 index.html。</div></li>
+<li><b>收緊資料權限</b>回到 Authentication → Policies，把 <code>wafer_inventory</code> 原本「所有人可讀寫」的規則改成只允許 <code>authenticated</code>（已登入）角色。</li>
+<li><b>驗證</b>用無痕視窗打開網站：沒登入時應該看不到資料；登入後看得到。用 F12 的 Network 分頁觀察登入前後的狀態碼差異。</li>
+<li><b>寫下你的系統架構</b>在 GitHub 的 README 寫三行：前端是什麼、後端與資料庫用什麼、網址是什麼。這是你系統說明書的第一頁。</li>
+</ol>
+<p class="warn">本週繳交：可登入的系統網址、兩個測試帳號登入後的截圖。從這週起，你的系統就是「完整串接」的狀態了。</p>
+</section>
+
+<section><h2>模擬關卡與事件卡</h2>
+<div class="sim"><h3>模擬任務：多人登入測試</h3>
+<p>模擬平台會派三位「同事」用不同帳號同時登入你的系統操作，平台會檢查：沒登入的人是否擋得住、同時新增資料會不會互相覆蓋、錯誤訊息是否看得懂。</p>
+<div class="card"><span>事件卡</span><b>同事把帳號密碼貼在螢幕上</b><p>倉管為了方便，把系統帳密寫在便利貼上，還借給工讀生用。這會帶來哪些風險？系統可以用什麼設計降低風險？</p></div>
+<div class="card"><span>事件卡</span><b>系統疑似被入侵</b><p>你發現資料表出現一筆你沒輸入過的資料。公司應該在多久內通報誰？上市櫃公司發生重大資安事件，依證交所規定須發布重大訊息。你會先做哪三件事？</p></div>
+</div>
+</section>
+
+<section><h2>課後理論閱讀</h2><div class="theory">
+<h3>為什麼要分層</h3>
+<p>分層的好處是「各管各的」。換一個新的畫面設計，不用動資料庫；換一套資料庫，畫面也不用重做。出問題時，也可以一層一層排除。企業的大型系統會拆得更細，但精神相同。</p>
+<h3>REST API</h3>
+<p>目前最常見的 API 風格叫 <dfn>REST</dfn>。它用網址代表資料，用 HTTP 方法代表動作：GET 讀取、POST 新增、PATCH 修改、DELETE 刪除，剛好對應上週的 CRUD。Supabase 會根據你的資料表自動產生 REST API，所以你不用自己寫後端。</p>
+<h3>分支與合併</h3>
+<p>多人一起開發時，Git 允許每個人開一條「分支」（Branch）各自修改，完成後再合併回主線。本課程每人做自己的系統，先用主線即可；但到職場上，分支是一定會碰到的工作方式。</p>
+<h3>驗證與授權</h3>
+<p>驗證（Authentication）回答「你是誰」，常見方式有密碼、簡訊驗證碼、手機 App 確認。授權（Authorization）回答「你能做什麼」。企業系統通常會再加上多重要素驗證（MFA），降低密碼外洩的風險。</p>
+</div></section>
+
+<section class="quiz"><h2>自我檢核</h2>
+<details><summary>1. 用餐廳比喻，前端、API、後端和資料庫各是什麼？</summary><p>前端是客人看到的菜單和餐桌，API 是點餐窗口，後端是廚師，資料庫是食材倉庫。</p></details>
+<details><summary>2. 收到 401 和 403，差別在哪？</summary><p>401 是系統不知道你是誰（沒登入或金鑰錯誤）；403 是知道你是誰，但你沒有權限。</p></details>
+<details><summary>3. 什麼是 CI/CD？在你的系統裡怎麼運作？</summary><p>持續整合與持續部署。你 Commit 到 GitHub 後，Vercel 自動重新部署，網站就更新了。</p></details>
+<details><summary>4. 為什麼把 RLS 規則改成只允許 authenticated？</summary><p>這樣沒有登入的人即使拿到網址和公開金鑰，也讀不到資料。</p></details>
+</section>
+
+<section class="res"><h2>延伸資源</h2><ul>
+<li><a href="https://supabase.com/docs/guides/auth">Supabase Auth 說明</a></li>
+<li><a href="https://developer.mozilla.org/zh-TW/docs/Web/HTTP/Status">MDN：HTTP 狀態碼（中文）</a></li>
+<li><a href="https://vercel.com/docs/deployments/git">Vercel 與 Git 自動部署</a></li>
+</ul></section>
+<section id="kw"><h2>本週關鍵字</h2><p class="note">內文中有虛線底的詞，點一下就會出現解說。所有學期關鍵字請看<a href="glossary.html">關鍵字總表</a>。</p><div class="kw"></div></section>
+<div class="pn"></div>
+</article>
+</div>
+<script src="glossary.js"></script>
+<script src="handout.js"></script>
+</body>
+</html>

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 1 週：系統開發全貌與系統分析｜半導體ERP營運</title>
+<meta name="description" content="這一週先看清楚整學期要蓋的房子長什麼樣子：系統是怎麼從一個問題，一步步變成可以上線的網站。你也會在今天就用 AI 做出第一個網頁，並把它放上網路。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="handout.css">
+</head>
+<body class="semi-erp" data-week="1">
+<nav class="band"><a href="../../">所有課程</a>／<a href="../">半導體ERP營運</a></nav>
+<header class="wk"><div class="in"><small>第 1 週講義</small><h1>系統開發全貌與系統分析</h1><p>這一週先看清楚整學期要蓋的房子長什麼樣子：系統是怎麼從一個問題，一步步變成可以上線的網站。你也會在今天就用 AI 做出第一個網頁，並把它放上網路。</p><div class="meta"><span>講授 1 小時｜實作 2 小時｜模擬第 0 關：新進員工報到</span></div></div></header>
+<div class="hw">
+<aside class="side" aria-label="週次"></aside>
+<article class="doc">
+<section class="goal"><h2>本週目標</h2><ol>
+<li>說出系統開發生命週期的五個階段，以及每個階段要產出什麼。</li>
+<li>看懂本學期要完成的整套系統：ERP 加上 APS、MES、WMS、EAP 四套工廠系統。</li>
+<li>完成 GitHub、Supabase、Vercel 三個帳號的註冊。</li>
+<li>用 AI 做出第一個網頁，並上架取得自己的網址。</li>
+</ol></section>
+
+<section><h2>課前預習</h2><ul>
+<li>用學校信箱先註冊 GitHub 帳號（<a href="https://github.com/signup">github.com/signup</a>），上課直接使用。</li>
+<li>讀完本講義的「本週個案」與「講授重點」第 1 節，想想你家或打工的地方，有沒有一件事是每天用 Excel 或紙本在記的。</li>
+</ul></section>
+
+<section class="case"><h2>本週個案：嶺芯半導體的 Excel 危機</h2>
+<p>嶺芯半導體是一家位在台中的 8 吋晶圓代工廠（本課程虛構的公司），員工約 600 人，每月投片約 3 萬片。公司成長很快，但訂單、採購、庫存和生產進度到現在還是靠幾十個 Excel 檔案和紙本工單在管。</p>
+<p>上個月發生三件事：業務承諾客戶的交期，工廠根本排不出來；倉庫說還有 500 片晶圓，盤點只剩 420 片；一批晶圓良率出問題，卻查不到是哪一台機台做的。</p>
+<p>老闆把你找進辦公室：「我們需要一套系統。你是新來的系統分析師，一週後告訴我，該自己做，還是買現成的？」</p>
+<p class="q">如果你是這位系統分析師，你會先問誰？問哪些問題？你的初步建議是什麼？</p>
+</section>
+
+<section><h2>講授重點</h2>
+<h3>1. 系統不是寫出來的，是「分析」出來的</h3>
+<p>很多人以為做系統就是寫程式。其實寫程式只占一小部分，真正決定系統好不好用的，是一開始有沒有把問題想清楚。業界把做一套系統的過程稱為<dfn>系統開發生命週期</dfn>（<dfn>SDLC</dfn>），通常分成五個階段：</p>
+<figure class="fig"><svg viewBox="0 0 760 230" role="img" aria-label="系統開發生命週期五階段循環">
+<defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#063f3b"/></marker></defs>
+<g font-family="Noto Sans TC,sans-serif" text-anchor="middle">
+<g><rect x="10" y="40" width="130" height="86" rx="10" fill="#0e7a6f"/><text x="75" y="76" fill="#fff" font-size="20" font-weight="700">1 分析</text><text x="75" y="104" fill="#c9efe4" font-size="14">要解決什麼問題</text></g>
+<g><rect x="162" y="40" width="130" height="86" rx="10" fill="#0e7a6f"/><text x="227" y="76" fill="#fff" font-size="20" font-weight="700">2 設計</text><text x="227" y="104" fill="#c9efe4" font-size="14">畫面、資料、架構</text></g>
+<g><rect x="314" y="40" width="130" height="86" rx="10" fill="#ffc83d"/><text x="379" y="76" fill="#063f3b" font-size="20" font-weight="700">3 開發</text><text x="379" y="104" fill="#063f3b" font-size="14">寫程式（AI 協助）</text></g>
+<g><rect x="466" y="40" width="130" height="86" rx="10" fill="#0e7a6f"/><text x="531" y="76" fill="#fff" font-size="20" font-weight="700">4 測試</text><text x="531" y="104" fill="#c9efe4" font-size="14">找錯、修正</text></g>
+<g><rect x="618" y="40" width="130" height="86" rx="10" fill="#0e7a6f"/><text x="683" y="76" fill="#fff" font-size="20" font-weight="700">5 上線維運</text><text x="683" y="104" fill="#c9efe4" font-size="14">部署、監控、改善</text></g>
+<path d="M140 83h18M292 83h18M444 83h18M596 83h18" stroke="#063f3b" stroke-width="3" marker-end="url(#a1)"/>
+<path class="flow" d="M683 130V190H75V130" fill="none" stroke="#f2553d" stroke-width="3" marker-end="url(#a1)"/>
+<text x="379" y="214" fill="#f2553d" font-size="15">使用者回饋，進入下一輪改善</text></g></svg>
+<figcaption>系統開發是一個循環：上線後收到使用者回饋，又會回到分析，做下一版。</figcaption></figure>
+<p>本學期你會親自走完五個階段好幾輪。第 1 到 3 週練習一次「迷你版」的完整流程，之後每週加一個 ERP 模組，就是在做下一輪。</p>
+
+<h3>2. 系統分析師在做什麼</h3>
+<p><dfn>系統分析</dfn>是把「老闆說的問題」翻成「系統要做的事」。分析師最常做三件事：</p>
+<ul>
+<li><b>現況分析</b>：現在大家怎麼做事？用什麼表單？哪裡最常出錯？這叫 <dfn>AS-IS</dfn>。</li>
+<li><b>理想流程</b>：有了系統以後，流程應該變成什麼樣子？這叫 <dfn>TO-BE</dfn>。</li>
+<li><b>需求整理</b>：把每個使用者要的功能寫下來，排好優先順序（第 5 週會深入）。</li>
+</ul>
+<p class="tip">回到嶺芯的個案：「交期排不出來」是業務和生管的資訊沒有連通；「庫存對不上」是入出庫沒有即時記錄；「查不到哪台機台」是生產過程沒有追溯資料。三個問題，三個不同的系統需求。</p>
+
+<h3>3. 這學期要完成的整套系統</h3>
+<p>你要做的不只是一個網頁，而是一套半導體工廠會用到的整合系統。核心是 <dfn>ERP</dfn>，旁邊再串上四套工廠系統，全部的資料都存在雲端資料庫 <dfn>Supabase</dfn>：</p>
+<figure class="fig"><svg viewBox="0 0 760 330" role="img" aria-label="嶺芯半導體系統架構：ERP 為核心，串接 APS、MES、WMS、EAP 與模擬平台">
+<g font-family="Noto Sans TC,sans-serif" text-anchor="middle">
+<rect x="270" y="20" width="220" height="70" rx="10" fill="#063f3b"/><text x="380" y="52" fill="#fff" font-size="22" font-weight="900">ERP</text><text x="380" y="76" fill="#9fe3d4" font-size="14">訂單、採購、庫存、成本</text>
+<rect x="20" y="130" width="160" height="64" rx="10" fill="#0e7a6f"/><text x="100" y="158" fill="#fff" font-size="18" font-weight="700">APS 排程</text><text x="100" y="180" fill="#c9efe4" font-size="13">什麼時候、哪台做</text>
+<rect x="210" y="130" width="160" height="64" rx="10" fill="#0e7a6f"/><text x="290" y="158" fill="#fff" font-size="18" font-weight="700">MES 製造執行</text><text x="290" y="180" fill="#c9efe4" font-size="13">現場過站、WIP</text>
+<rect x="400" y="130" width="160" height="64" rx="10" fill="#0e7a6f"/><text x="480" y="158" fill="#fff" font-size="18" font-weight="700">WMS 倉儲</text><text x="480" y="180" fill="#c9efe4" font-size="13">儲位、入出庫</text>
+<rect x="590" y="130" width="150" height="64" rx="10" fill="#ffc83d"/><text x="665" y="158" fill="#063f3b" font-size="18" font-weight="700">模擬平台</text><text x="665" y="180" fill="#063f3b" font-size="13">下單、丟事件卡</text>
+<rect x="210" y="234" width="160" height="60" rx="10" fill="#57c9b4"/><text x="290" y="260" fill="#063f3b" font-size="18" font-weight="700">EAP 設備</text><text x="290" y="280" fill="#063f3b" font-size="13">機台訊號、配方</text>
+<rect x="420" y="240" width="300" height="56" rx="28" fill="#e7f4f1" stroke="#063f3b" stroke-width="2"/><text x="570" y="274" fill="#063f3b" font-size="17" font-weight="700">Supabase 雲端資料庫（全部資料）</text>
+<g stroke="#063f3b" stroke-width="3" fill="none"><path class="flow" d="M330 90L120 130"/><path class="flow" d="M360 90L290 130"/><path class="flow" d="M400 90L480 130"/><path class="flow" d="M460 90L650 130"/><path class="flow" d="M290 194V234"/><path class="flow" d="M480 194L540 240"/></g>
+</g></svg>
+<figcaption>每一條線都是一段要串接的資料流。第 14 週你會把它們全部接起來。</figcaption></figure>
+<div class="tbl"><table><thead><tr><th>系統</th><th>管什麼</th><th>本學期哪一週做</th></tr></thead><tbody>
+<tr><th>ERP 企業資源規劃</th><td>錢與單：訂單、採購、庫存、成本</td><td>第 5 至 8 週</td></tr>
+<tr><th>APS 先進排程</th><td>什麼時候做、用哪台機台做</td><td>第 10 週</td></tr>
+<tr><th>WMS 倉儲管理</th><td>東西放在哪、有多少</td><td>第 11 週</td></tr>
+<tr><th>MES 製造執行</th><td>現場每一批晶圓走到哪一站</td><td>第 12 週</td></tr>
+<tr><th>EAP 設備自動化</th><td>機台本身的訊號與參數</td><td>第 12 週</td></tr>
+</tbody></table></div>
+
+<h3>4. 你的四個工具</h3>
+<div class="tbl"><table><thead><tr><th>工具</th><th>角色比喻</th><th>用來做什麼</th></tr></thead><tbody>
+<tr><th>AI 程式助手</th><td>你的工程師</td><td>你用中文描述需求，它寫程式、幫你除錯</td></tr>
+<tr><th><dfn>GitHub</dfn></th><td>程式的保險箱</td><td>保存每一個版本，改壞了可以回到上一版</td></tr>
+<tr><th>Supabase</th><td>公司的檔案室</td><td>存放所有資料，並管理誰可以登入</td></tr>
+<tr><th><dfn>Vercel</dfn></th><td>店面</td><td>把你的網頁放上網路，給你一個網址</td></tr>
+</tbody></table></div>
+<p class="tip">這學期你的角色是系統分析師兼專案經理，AI 是你的工程師。工程師寫得再快，需求講不清楚，做出來的東西也不會對。</p>
+</section>
+
+<section><h2>實作步驟</h2>
+<ol class="steps">
+<li><b>建立 GitHub 儲存庫</b>登入 GitHub，右上角「+」選 New repository，名稱填 <code>my-erp</code>，選 Public，勾選 Add a README file，按 Create repository。這個 <dfn>Repository</dfn> 就是你整學期的系統要放的地方。</li>
+<li><b>註冊 Supabase</b>到 <a href="https://supabase.com">supabase.com</a> 按 Start your project，選「Continue with GitHub」登入。今天先註冊就好，下週才建立專案。</li>
+<li><b>註冊 Vercel</b>到 <a href="https://vercel.com/signup">vercel.com</a> 選 Hobby（免費方案），一樣用 GitHub 登入。</li>
+<li><b>請 AI 做第一個網頁</b>打開你的 AI 助手，貼上下面的提示詞：
+<div class="prompt">請幫我做一個單一檔案的 index.html 網頁，標題是「嶺芯半導體 晶圓庫存表」。
+需求：
+1. 用表格顯示晶圓庫存，欄位有：批號、晶圓尺寸、片數、儲位、入庫日期。
+2. 先放 5 筆範例資料，批號格式像 LX2603-001。
+3. 上方有一個搜尋框，可以用批號篩選。
+4. 片數少於 25 片的那一列用紅色標示。
+5. 介面用繁體中文，手機也能正常瀏覽。
+請直接給我完整的程式碼。</div></li>
+<li><b>存成檔案</b>把 AI 給的程式碼複製到記事本，存成 <code>index.html</code>（編碼選 UTF-8），用瀏覽器打開檢查。有問題就把畫面情況告訴 AI，請它修正。</li>
+<li><b>上傳到 GitHub</b>回到 <code>my-erp</code> 儲存庫，按 Add file → Upload files，把 <code>index.html</code> 拖進去，下方填「第一個頁面」，按 Commit changes。這個動作叫做 <dfn>Commit</dfn>。</li>
+<li><b>用 Vercel 上架</b>在 Vercel 按 Add New → Project，找到 <code>my-erp</code> 按 Import，再按 Deploy。等一分鐘，你會拿到一個 <code>https://my-erp-xxxx.vercel.app</code> 的網址。這個動作叫做<dfn>部署</dfn>。</li>
+<li><b>改一次看看</b>請 AI 幫表格加一個「供應商」欄位，重新上傳 <code>index.html</code>。回到網址重新整理，你會發現網站自動更新了。</li>
+</ol>
+<p class="warn">本週繳交：你的網址，以及 GitHub 儲存庫頁面的截圖。</p>
+</section>
+
+<section><h2>模擬關卡與事件卡</h2>
+<div class="sim"><h3>第 0 關：新進員工報到</h3>
+<p>用老師提供的帳號登入營運模擬平台，以嶺芯半導體新進系統分析師的身分報到。閱讀公司簡介、組織圖和三個部門主管的抱怨信，在平台上提交你發現的三個最需要系統解決的營運問題。</p>
+<div class="card"><span>事件卡</span><b>你用 AI 寫的程式，著作權是誰的？</b><p>同事說網路上找來的 AI 程式可以隨便用。請想一想：AI 產生的內容能不能主張著作權？AI 抄到別人有授權限制的程式碼，公司會有什麼風險？</p></div>
+<div class="card"><span>事件卡</span><b>把客戶資料貼進 AI</b><p>你為了讓 AI 寫得更準，把一份真實客戶訂單整份貼進免費版 AI。這樣做有什麼問題？公司應該訂什麼規範？</p></div>
+</div>
+</section>
+
+<section><h2>課後理論閱讀</h2><div class="theory">
+<h3>瀑布式與敏捷式開發</h3>
+<p><dfn>瀑布式開發</dfn>把五個階段一個接一個做完，前一階段完成才進下一階段，適合需求很明確、不太會變的專案。缺點是到最後才看得到成品，發現做錯時代價很高。</p>
+<p><dfn>敏捷開發</dfn>則是把系統切成小塊，每一到兩週完成一小塊可用的功能，給使用者看、收回饋、再修正。最常見的做法是 Scrum，每個短週期稱為一個 Sprint。本課程每週做一個模組，就是敏捷的精神。</p>
+<h3>自建還是購買</h3>
+<p>企業導入系統時，第一個決策常常就是自建（Build）或購買（Buy）套裝軟體，例如 SAP、Oracle 或鼎新。可以用下表比較：</p>
+<div class="tbl"><table><thead><tr><th>考量</th><th>自建</th><th>購買套裝</th></tr></thead><tbody>
+<tr><th>初期成本</th><td>人力成本為主，可能較低</td><td>授權費、顧問費高</td></tr>
+<tr><th>上線時間</th><td>視規模而定，可以分段上線</td><td>導入專案常需半年到兩年</td></tr>
+<tr><th>貼合流程</th><td>完全依公司流程設計</td><td>公司常要配合系統調整流程</td></tr>
+<tr><th>功能完整度</th><td>只做需要的功能</td><td>內建產業最佳實務，功能完整</td></tr>
+<tr><th>維護風險</th><td>依賴內部人員，人走了可能沒人懂</td><td>有原廠支援與升級</td></tr>
+</tbody></table></div>
+<p>現實中很多企業採混合做法：核心財務與會計用套裝 ERP，貼近現場、變動快的功能自己開發，再用 API 串起來。</p>
+<h3>ERP 的演進</h3>
+<p>1960 年代製造業開始用電腦計算物料需求，稱為 <dfn>MRP</dfn>（物料需求規劃）。1980 年代擴大到產能、採購和財務，稱為 MRP II（製造資源規劃）。1990 年 Gartner 提出 ERP 這個名稱，指的是把企業各部門資料整合在同一套系統。今天的 ERP 多半已經走向雲端，並開始加入 AI 分析功能。</p>
+</div></section>
+
+<section class="quiz"><h2>自我檢核</h2>
+<details><summary>1. 系統開發生命週期的五個階段是什麼？哪個階段最影響系統好不好用？</summary><p>分析、設計、開發、測試、上線維運。一般認為分析階段最關鍵，問題沒想清楚，後面做得再快也是白做。</p></details>
+<details><summary>2. AS-IS 和 TO-BE 有什麼不同？</summary><p>AS-IS 是現在的做事方式，TO-BE 是導入系統後理想的做事方式。兩者的差距，就是系統要解決的事。</p></details>
+<details><summary>3. 嶺芯的「庫存對不上」問題，最直接要靠哪一個系統解決？</summary><p>主要是入出庫沒有即時記錄，ERP 的庫存模組和 WMS 倉儲系統都和這個問題有關。</p></details>
+<details><summary>4. GitHub 和 Vercel 各自負責什麼？</summary><p>GitHub 保存程式碼和所有版本紀錄；Vercel 讀取 GitHub 上的程式，把它部署成可以用網址瀏覽的網站。</p></details>
+</section>
+
+<section class="res"><h2>延伸資源</h2><ul>
+<li><a href="https://docs.github.com/zh/get-started">GitHub 官方入門文件（中文）</a></li>
+<li><a href="https://vercel.com/docs/getting-started-with-vercel">Vercel 入門說明</a></li>
+<li><a href="https://supabase.com/docs">Supabase 官方文件</a></li>
+</ul></section>
+<section id="kw"><h2>本週關鍵字</h2><p class="note">內文中有虛線底的詞，點一下就會出現解說。所有學期關鍵字請看<a href="glossary.html">關鍵字總表</a>。</p><div class="kw"></div></section>
+<div class="pn"></div>
+</article>
+</div>
+<script src="glossary.js"></script>
+<script src="handout.js"></script>
+</body>
+</html>

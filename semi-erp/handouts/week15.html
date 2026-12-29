@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 15 週：整合測試與全流程模擬日｜半導體ERP營運</title>
+<meta name="description" content="系統都串好了，但「能跑」不代表「不會錯」。這週先用測試案例把整套系統從頭到尾驗證一次，修好問題；下半堂進入全流程模擬日，平台會一次丟出好幾個事件，考驗你的系統和你的判斷。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="handout.css">
+</head>
+<body class="semi-erp" data-week="15">
+<nav class="band"><a href="../../">所有課程</a>／<a href="../">半導體ERP營運</a></nav>
+<header class="wk"><div class="in"><small>第 15 週講義</small><h1>整合測試與全流程模擬日</h1><p>系統都串好了，但「能跑」不代表「不會錯」。這週先用測試案例把整套系統從頭到尾驗證一次，修好問題；下半堂進入全流程模擬日，平台會一次丟出好幾個事件，考驗你的系統和你的判斷。</p><div class="meta"><span>講授 1 小時｜實作 2 小時｜全流程模擬日</span></div></div></header>
+<div class="hw">
+<aside class="side" aria-label="週次"></aside>
+<article class="doc">
+<section class="goal"><h2>本週目標</h2><ol>
+<li>分辨單元測試、整合測試、系統測試與使用者驗收測試。</li>
+<li>會寫標準格式的測試案例，並用邊界值找出問題。</li>
+<li>完成整套系統的端到端測試，記錄並修正缺陷。</li>
+<li>在多個事件同時發生時，依影響與急迫性排出處理順序。</li>
+</ol></section>
+
+<section><h2>課前預習</h2><ul>
+<li>打開你 GitHub 的 Issues，看看期中寫下的修正清單還有哪些沒做完。</li>
+<li>想一想：買新手機時，你會先試哪些功能來確定它沒問題？</li>
+</ul></section>
+
+<section class="case"><h2>本週個案：同一天發生三件事</h2>
+<p>星期一早上 8 點，嶺芯同時發生三件事：光阻供應商通知明天無法交貨；2 號微影機故障，預計修 10 小時；最大客戶來電要取消一張已經投片 40% 的訂單，改下另一款產品的急單。三個部門的主管都在等你給答案。</p>
+<p class="q">你會先處理哪一件？依據是什麼？你的系統能幫你多快看清楚每件事的影響？</p>
+</section>
+
+<section><h2>講授重點</h2>
+<h3>1. 測試的四個層次</h3>
+<div class="tbl"><table><thead><tr><th>層次</th><th>測什麼</th><th>例子</th></tr></thead><tbody>
+<tr><th><dfn>單元測試</dfn></th><td>單一功能</td><td>安全庫存公式算得對不對</td></tr>
+<tr><th><dfn>整合測試</dfn></th><td>兩個以上模組之間的連動</td><td>MES 出站後 WMS 是否產生入庫作業</td></tr>
+<tr><th>系統測試</th><td>整套系統端到端</td><td>一張訂單從接單到收款完整跑完</td></tr>
+<tr><th><dfn>使用者驗收測試</dfn>（UAT）</th><td>使用者實際操作是否符合需求</td><td>倉管自己操作揀貨，確認符合第 5 週的使用者故事</td></tr>
+</tbody></table></div>
+
+<h3>2. 測試案例怎麼寫</h3>
+<p><dfn>測試案例</dfn>是一份「照著做就能驗證」的說明，格式如下：</p>
+<div class="tbl"><table><thead><tr><th>欄位</th><th>範例</th></tr></thead><tbody>
+<tr><th>編號</th><td>TC-08</td></tr>
+<tr><th>測試項目</th><td>庫存不足時不可出貨</td></tr>
+<tr><th>前置條件</th><td>料號 FG-WF-0001 庫存 100 片</td></tr>
+<tr><th>步驟</th><td>以倉管登入，對該料號建立出貨 120 片</td></tr>
+<tr><th>預期結果</th><td>系統拒絕並顯示「庫存不足，目前 100 片」</td></tr>
+<tr><th>實際結果</th><td>（執行時填寫）</td></tr>
+<tr><th>通過與否</th><td>（執行時填寫）</td></tr>
+</tbody></table></div>
+<h3>3. 邊界值：錯誤最愛躲的地方</h3>
+<p>程式最容易在「剛好等於」的地方出錯。<dfn>邊界值測試</dfn>就是專門測臨界點：庫存剛好等於出貨量、數量為 0 或負數、日期是今天或昨天、剛好 25 片的批次、權限剛好不夠的角色。</p>
+<h3>4. 端到端測試與回歸測試</h3>
+<p>本週的核心是一個完整的 O2C 情境：模擬平台下單 → 自動轉入 ERP → 交期試算 → 產生工單與 MRP → 採購收料 → APS 排程 → MES 過站（EAP 數據）→ 品質檢驗 → WMS 入庫 → 出貨 → 開票 → 收款。每一站都要檢查資料有沒有正確傳到下一站。</p>
+<p>修好一個錯，可能弄壞另一個地方。每次修正後，把之前通過的重要案例再跑一次，叫做<dfn>回歸測試</dfn>。</p>
+<h3>5. 多事件同時發生：排優先順序</h3>
+<figure class="fig"><svg viewBox="0 0 760 300" role="img" aria-label="影響與急迫性矩陣，三件事件放在不同象限">
+<g font-family="Noto Sans TC,sans-serif" font-size="14">
+<rect x="120" y="20" width="300" height="120" fill="#fde3de"/><rect x="420" y="20" width="300" height="120" fill="#f2553d"/>
+<rect x="120" y="140" width="300" height="120" fill="#f4f7f7"/><rect x="420" y="140" width="300" height="120" fill="#fff6d8"/>
+<g font-weight="700"><text x="134" y="44" fill="#9a2a1a">影響大、不急：排進計畫</text><text x="434" y="44" fill="#fff">影響大、很急：立刻處理</text><text x="134" y="164" fill="#565d66">影響小、不急：之後再說</text><text x="434" y="164" fill="#7a5a00">影響小、很急：授權他人處理</text></g>
+<g><circle cx="560" cy="90" r="10" fill="#fff"/><text x="578" y="95" fill="#fff">微影機故障（瓶頸停線）</text>
+<circle cx="500" cy="118" r="10" fill="#063f3b"/><text x="518" y="123" fill="#fff">光阻明天斷貨</text>
+<circle cx="260" cy="90" r="10" fill="#063f3b"/><text x="278" y="95" fill="#063f3b">客戶改單</text></g>
+<path d="M120 260H720M120 260V20" stroke="#063f3b" stroke-width="2"/>
+<text x="420" y="286" text-anchor="middle" fill="#063f3b">急迫性 →</text><text x="40" y="140" fill="#063f3b">影響 ↑</text>
+<text x="420" y="300" text-anchor="middle" fill="#565d66" font-size="12">事件位置為示意，實際要依你系統查到的數據判斷</text></g></svg></figure>
+<p>放在哪一格，不是憑感覺，而是看系統數據：停線一小時損失多少產出？現有光阻夠撐幾小時？改單會影響哪些其他訂單？這就是你花一整學期做系統的意義。</p>
+</section>
+
+<section><h2>實作步驟</h2>
+<ol class="steps">
+<li><b>寫 15 個測試案例</b>請 AI 依你的系統功能和第 5 週的使用者故事，產生測試案例草稿，你再修改成符合自己系統的版本：
+<div class="prompt">我的半導體 ERP 系統有：主資料、訂單（含交期試算）、採購庫存、生產工單與 APS、WMS、MES 與 EAP 模擬器、品質、串接與儀表板，角色有業務、生管、倉管、工程師、主管。
+請幫我設計 15 個測試案例，用表格列出：編號、測試項目、前置條件、步驟、預期結果。
+要求：至少 5 個整合測試（跨模組）、至少 4 個邊界值測試、至少 3 個權限測試、1 個從接單到收款的端到端測試。</div></li>
+<li><b>執行並記錄</b>把測試案例放進系統的「測試報告」頁面，逐一執行，填上實際結果與通過與否。</li>
+<li><b>登錄缺陷</b>沒通過的案例，到 GitHub Issues 開一個缺陷，寫清楚重現步驟、預期與實際結果、嚴重程度（嚴重、主要、次要）。</li>
+<li><b>修正與回歸</b>先修「嚴重」等級的缺陷，修完把相關案例和端到端案例再跑一次。</li>
+<li><b>做事件影響查詢</b>請 AI 在儀表板加一個「事件影響分析」：選一台機台停機或一個料號斷料，系統列出受影響的工單、訂單、客戶與預估延誤天數。全流程模擬日會用到。</li>
+</ol>
+<p class="warn">本週繳交：測試報告頁（15 個案例與結果）、GitHub Issues 的缺陷紀錄、全流程模擬日成績。</p>
+</section>
+
+<section><h2>模擬關卡</h2>
+<div class="sim"><h3>全流程模擬日</h3>
+<p>模擬平台用 90 分鐘模擬嶺芯的一整天：持續送單、收料、機台運作，並隨機丟出 5 到 8 張事件卡，有些會同時發生，例如供應商斷料、機台故障、客戶改單、良率異常、串接中斷、資安警報。你要用自己的系統查出影響、決定處理順序、執行對策，並在平台上說明每個決策的理由。</p>
+<p>計分項目：準時交貨率、良率、停線損失、庫存成本、事件處理順序的合理性、決策說明的品質。</p>
+</div>
+</section>
+
+<section><h2>課後理論閱讀</h2><div class="theory">
+<h3>V 模型</h3>
+<p>V 模型把開發與測試對應起來：需求分析對應使用者驗收測試，系統設計對應系統測試，模組設計對應整合測試，程式撰寫對應單元測試。每一個設計階段，都應該同時想好「之後怎麼驗證它」。</p>
+<h3>ERP 導入時的測試</h3>
+<p>企業導入 ERP 時，通常會經歷多輪整合測試與使用者驗收測試，並進行「模擬上線」：用真實資料完整跑一個月的業務，確認無誤才正式切換。很多導入失敗的案例，都是測試不足就倉促上線。</p>
+<h3>訂單到收款全流程</h3>
+<p>O2C 從接單一路到收款，牽涉業務、生管、生產、品保、倉庫、財務。整合系統的價值，是讓每個部門看到同一份即時資料，減少電話、Email 和 Excel 的來回確認。</p>
+<h3>事件管理</h3>
+<p>IT 服務管理把非預期的中斷稱為事件（Incident），依影響範圍與急迫性決定優先級，目標是盡快恢復服務；找出根本原因、避免再發生，則屬於問題管理（Problem）。下週的 SLA 會用到這組觀念。</p>
+</div></section>
+
+<section class="quiz"><h2>自我檢核</h2>
+<details><summary>1. 「MES 出站後 WMS 有沒有產生入庫作業」屬於哪一種測試？</summary><p>整合測試，因為它驗證兩個模組之間的連動。</p></details>
+<details><summary>2. 庫存 100 片，請列出三個出貨數量的邊界值測試。</summary><p>例如出貨 99 片、100 片（應成功）、101 片（應拒絕），也可以加上 0 片或負數。</p></details>
+<details><summary>3. 什麼是回歸測試？為什麼需要？</summary><p>修改程式後，把之前通過的案例再測一次，確認修正沒有造成新的錯誤。</p></details>
+<details><summary>4. 瓶頸機台故障和客戶改單同時發生，一般應先處理哪一個？為什麼？</summary><p>通常先處理瓶頸機台故障，因為它每分鐘都在造成全廠產出損失，影響大且急迫；客戶改單影響大但可以排程處理。實際仍要依系統數據判斷。</p></details>
+</section>
+
+<section class="res"><h2>延伸資源</h2><ul>
+<li><a href="https://docs.github.com/zh/issues/tracking-your-work-with-issues/configuring-issues/quickstart">GitHub Issues 快速入門（中文）</a></li>
+<li><a href="https://www.istqb.org/">ISTQB 國際軟體測試認證（英文）</a></li>
+</ul></section>
+<section id="kw"><h2>本週關鍵字</h2><p class="note">內文中有虛線底的詞，點一下就會出現解說。所有學期關鍵字請看<a href="glossary.html">關鍵字總表</a>。</p><div class="kw"></div></section>
+<div class="pn"></div>
+</article>
+</div>
+<script src="glossary.js"></script>
+<script src="handout.js"></script>
+</body>
+</html>

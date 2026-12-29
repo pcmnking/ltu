@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 9 週：期中 MVP 模擬營運｜半導體ERP營運</title>
+<meta name="description" content="前八週你已經蓋好主資料、訂單、採購與庫存。這週不學新東西，而是用你自己的系統實際跑一週嶺芯的營運，看看它撐不撐得住，再把問題修好。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="handout.css">
+</head>
+<body class="semi-erp" data-week="9">
+<nav class="band"><a href="../../">所有課程</a>／<a href="../">半導體ERP營運</a></nav>
+<header class="wk"><div class="in"><small>第 9 週講義</small><h1>期中 MVP 模擬營運</h1><p>前八週你已經蓋好主資料、訂單、採購與庫存。這週不學新東西，而是用你自己的系統實際跑一週嶺芯的營運，看看它撐不撐得住，再把問題修好。</p><div class="meta"><span>講授 1 小時（重點回顧）｜實作與模擬 2 小時｜期中關</span></div></div></header>
+<div class="hw">
+<aside class="side" aria-label="週次"></aside>
+<article class="doc">
+<section class="goal"><h2>本週目標</h2><ol>
+<li>確認主資料、訂單、採購庫存三個模組可以串起來運作。</li>
+<li>用自己的系統完成一週模擬營運，並處理隨機事件。</li>
+<li>找出系統的不足，寫成下半學期的修正清單。</li>
+</ol></section>
+
+<section class="case"><h2>期中個案：你的系統擋得住嗎？</h2>
+<p>從前 8 週的事件卡中，自選一個你覺得最難的情境（例如急單插隊、供應商斷料、帳號外洩），說明：當時你的系統能幫上什麼忙？還缺什麼？如果現在讓你重新設計，你會怎麼改？</p>
+<p class="q">用「情境、行動、結果」三段說給全班聽，三分鐘。</p>
+</section>
+
+<section><h2>前八週重點回顧</h2>
+<figure class="fig"><svg viewBox="0 0 760 210" role="img" aria-label="期中系統：主資料、訂單、採購、庫存之間的資料流">
+<defs><marker id="a9" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#063f3b"/></marker></defs>
+<g font-family="Noto Sans TC,sans-serif" text-anchor="middle">
+<rect x="20" y="70" width="160" height="70" rx="10" fill="#063f3b"/><text x="100" y="102" fill="#fff" font-size="18" font-weight="700">主資料</text><text x="100" y="124" fill="#9fe3d4" font-size="13">料號、BOM、客戶、供應商</text>
+<rect x="300" y="14" width="160" height="70" rx="10" fill="#0e7a6f"/><text x="380" y="46" fill="#fff" font-size="18" font-weight="700">訂單</text><text x="380" y="68" fill="#c9efe4" font-size="13">接單、交期試算</text>
+<rect x="300" y="126" width="160" height="70" rx="10" fill="#0e7a6f"/><text x="380" y="158" fill="#fff" font-size="18" font-weight="700">採購</text><text x="380" y="180" fill="#c9efe4" font-size="13">請購、採購、收料</text>
+<rect x="580" y="70" width="160" height="70" rx="10" fill="#ffc83d"/><text x="660" y="102" fill="#063f3b" font-size="18" font-weight="700">庫存</text><text x="660" y="124" fill="#063f3b" font-size="13">異動加總、安全庫存</text>
+<g stroke="#063f3b" stroke-width="2.5" fill="none" marker-end="url(#a9)"><path class="flow" d="M180 92L296 52"/><path class="flow" d="M180 118L296 158"/><path class="flow" d="M460 160L576 120"/><path class="flow" d="M460 50L576 90"/></g>
+<text x="520" y="40" font-size="13" fill="#565d66">出貨扣庫存</text><text x="520" y="186" font-size="13" fill="#565d66">收料加庫存</text></g></svg></figure>
+<div class="tbl"><table><thead><tr><th>週</th><th>學到的觀念</th><th>做出來的東西</th></tr></thead><tbody>
+<tr><th>1–3</th><td>SDLC、資料庫、主鍵外鍵、三層架構、API、CI/CD、登入與 RLS</td><td>GitHub＋Supabase＋Vercel 全串接的網站</td></tr>
+<tr><th>4–5</th><td>產業鏈、ISA-95、ERP 模組、使用者故事、MoSCoW、ER 圖</td><td>系統架構圖、需求規格、整套資料表</td></tr>
+<tr><th>6</th><td>主資料管理、料號編碼、BOM、內部控制</td><td>主資料模組與變更紀錄</td></tr>
+<tr><th>7</th><td>O2C、ATP 與 CTP、狀態機、RBAC</td><td>訂單模組與角色權限</td></tr>
+<tr><th>8</th><td>P2P、三方比對、安全庫存、EOQ、FEFO</td><td>採購庫存模組與提醒</td></tr>
+</tbody></table></div>
+<p>你現在做出來的，就是一個 <dfn>MVP</dfn>（最小可行產品）：功能還不完整，但核心流程已經能跑。</p>
+</section>
+
+<section><h2>期中檢核清單</h2>
+<p>展示前，用這份清單自己檢查一遍：</p>
+<ol class="steps">
+<li><b>登入與角色</b>四種角色都能登入，看到的功能不同；沒登入的人看不到任何資料。</li>
+<li><b>主資料</b>至少 10 個料號、2 個 BOM、5 個客戶與供應商；料號無重複，已使用的不能刪除。</li>
+<li><b>訂單</b>可接單、可試算交期，狀態只能依規則改變。</li>
+<li><b>採購庫存</b>請購到收料完整可用，庫存由異動加總，低庫存有提醒。</li>
+<li><b>串接</b>確認訂單後，可以看到它需要哪些材料（用 BOM 計算），材料不足時有提示。</li>
+<li><b>文件</b>GitHub 的 README 有系統說明、架構圖、<code>schema.sql</code>。</li>
+</ol>
+<p class="tip">第 5 項是期中最常漏掉的。用 BOM 把訂單數量換算成材料需求，就是 ERP「整合」的核心，請 AI 幫你在訂單詳細頁加上「材料需求試算」。</p>
+</section>
+
+<section><h2>模擬關卡</h2>
+<div class="sim"><h3>期中關：一週模擬營運</h3>
+<p>模擬平台會用 5 個「模擬日」，每天送來訂單、收料通知和庫存消耗。你要用自己的系統完成接單、交期承諾、請購、採購與收料。平台會隨機抽出 2 張前 8 週出現過的事件卡，你必須在系統裡處理並說明決策。</p>
+<p>計分項目：準時交貨率、缺料次數、庫存成本、事件處理品質、系統操作正確性。</p>
+</div>
+</section>
+
+<section><h2>修正清單</h2>
+<p>模擬結束後，把遇到的問題分成三類，寫進 GitHub 的 Issues（儲存庫上方的 Issues 分頁）：</p>
+<ul>
+<li><b>錯誤</b>：系統出錯或算錯，例如庫存變負數。</li>
+<li><b>缺功能</b>：模擬時需要但系統沒有的功能。</li>
+<li><b>不好用</b>：能用，但操作太慢或容易出錯。</li>
+</ul>
+<p>每一項用 MoSCoW 標上優先順序，第 10 週開始邊做新模組邊修。</p>
+</section>
+
+<section class="quiz"><h2>期中複習題</h2>
+<details><summary>1. 為什麼說 ERP 的價值在「整合」？用你的系統舉一個例子。</summary><p>一個動作會同時更新多個部門的資料。例如確認訂單後，產能被占用、材料需求依 BOM 算出、低於安全庫存的材料出現請購提醒。</p></details>
+<details><summary>2. 你的系統裡，哪些地方用到了內部控制？</summary><p>例如：請購人不能核准自己的請購、三方比對不一致不能付款、供應商帳戶變更留有紀錄、角色權限與 RLS。</p></details>
+<details><summary>3. 如果庫存出現負數，可能是哪些原因？</summary><p>出庫沒有檢查庫存是否足夠、同一筆異動重複寫入、收料沒有登錄、或手動調整錯誤。應該在資料庫層加上檢查。</p></details>
+<details><summary>4. 安全庫存設越高越好嗎？</summary><p>不是。安全庫存越高，缺料風險越低，但資金積壓、倉儲成本與報廢風險越高，需要在服務水準與成本之間取捨。</p></details>
+</section>
+
+<section class="res"><h2>延伸資源</h2><ul>
+<li><a href="https://docs.github.com/zh/issues/tracking-your-work-with-issues/about-issues">GitHub Issues 說明（中文）</a></li>
+</ul></section>
+<section id="kw" data-keys="SDLC,CRUD,主鍵,外鍵,RLS,RBAC,MVP,O2C,P2P,ATP,安全庫存,再訂購點,三方比對"><h2>本週關鍵字</h2><p class="note">內文中有虛線底的詞，點一下就會出現解說。所有學期關鍵字請看<a href="glossary.html">關鍵字總表</a>。</p><div class="kw"></div></section>
+<div class="pn"></div>
+</article>
+</div>
+<script src="glossary.js"></script>
+<script src="handout.js"></script>
+</body>
+</html>

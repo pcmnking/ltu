@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 5 週：ERP 系統分析與資料設計｜半導體ERP營運</title>
+<meta name="description" content="蓋房子要先畫藍圖。這週你要訪談使用者、寫下需求、排出優先順序，再把整套 ERP 的資料表一次設計好，建進 Supabase。後面每一週的模組，都蓋在這個骨架上。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="handout.css">
+</head>
+<body class="semi-erp" data-week="5">
+<nav class="band"><a href="../../">所有課程</a>／<a href="../">半導體ERP營運</a></nav>
+<header class="wk"><div class="in"><small>第 5 週講義</small><h1>ERP 系統分析與資料設計</h1><p>蓋房子要先畫藍圖。這週你要訪談使用者、寫下需求、排出優先順序，再把整套 ERP 的資料表一次設計好，建進 Supabase。後面每一週的模組，都蓋在這個骨架上。</p><div class="meta"><span>講授 1 小時｜實作 2 小時｜模擬：訪談 AI 部門主管</span></div></div></header>
+<div class="hw">
+<aside class="side" aria-label="週次"></aside>
+<article class="doc">
+<section class="goal"><h2>本週目標</h2><ol>
+<li>用使用者故事寫出清楚的系統需求。</li>
+<li>用 MoSCoW 方法替需求排優先順序。</li>
+<li>看懂 ER 圖，分辨一對多與多對多關係。</li>
+<li>完成 ERP 主要資料表設計，並在 Supabase 用 SQL 一次建好。</li>
+</ol></section>
+
+<section><h2>課前預習</h2><ul>
+<li>複習第 2 週的主鍵、外鍵與正規化。</li>
+<li>拿出第 4 週的接單到出貨流程圖，圈出每一步會「產生」或「用到」的資料。</li>
+</ul></section>
+
+<section class="case"><h2>本週個案：三個主管，三種需求</h2>
+<p>你分別訪談了嶺芯三位主管。業務經理說：「我要一鍵就知道能不能答應客戶的交期。」生管課長說：「我要業務不要再隨便插急單。」倉管主任說：「我要每個儲位放了什麼一清二楚，而且不要讓我多輸入任何東西。」</p>
+<p>老闆只給你一學期，不可能每個要求都做到最好。</p>
+<p class="q">你要怎麼取捨？哪些是「一定要有」，哪些可以「之後再說」？衝突的需求要怎麼處理？</p>
+</section>
+
+<section><h2>講授重點</h2>
+<h3>1. 需求不等於想要</h3>
+<p>使用者說的通常是「解法」，分析師要找出背後的「問題」。業務說要「一鍵知道交期」，真正的需求是「接單時要看得到產能和庫存」。<dfn>需求分析</dfn>就是把這些話轉成清楚、可驗證的功能描述。</p>
+<h3>2. 使用者故事</h3>
+<p>敏捷開發常用<dfn>使用者故事</dfn>寫需求，格式是：</p>
+<p class="tip"><b>身為</b>〔角色〕，<b>我想要</b>〔功能〕，<b>以便</b>〔目的〕。</p>
+<ul>
+<li>身為業務，我想要在輸入訂單數量與交期時看到能否達成，以便當場回覆客戶。</li>
+<li>身為倉管，我想要掃描批號就看到它的儲位，以便快速出庫。</li>
+<li>身為生管，我想要急單插入時看到會延誤哪些訂單，以便和業務討論。</li>
+</ul>
+<p>每個故事還要寫上<dfn>驗收條件</dfn>，例如「輸入後 2 秒內顯示結果」「交期不可達成時顯示紅色並列出原因」。</p>
+<h3>3. MoSCoW 排優先順序</h3>
+<div class="tbl"><table><thead><tr><th>等級</th><th>意思</th><th>嶺芯的例子</th></tr></thead><tbody>
+<tr><th>Must 一定要有</th><td>沒有就不能上線</td><td>接單、庫存入出庫、工單</td></tr>
+<tr><th>Should 應該要有</th><td>很重要，但可以晚一點</td><td>安全庫存自動提醒</td></tr>
+<tr><th>Could 可以有</th><td>有更好，沒有也行</td><td>手機版掃描條碼</td></tr>
+<tr><th>Won't 這次不做</th><td>明確說不做，避免範圍膨脹</td><td>人資薪資模組</td></tr>
+</tbody></table></div>
+<p>這叫 <dfn>MoSCoW</dfn> 方法。最後一類 Won't 很重要：明確說不做，專案才不會無限擴大。</p>
+
+<h3>4. ER 圖：資料的藍圖</h3>
+<p><dfn>ER 圖</dfn>（實體關係圖）用方框代表「實體」（一種東西，會變成一張資料表），用線代表它們之間的關係：</p>
+<ul>
+<li><b>一對多</b>（1:N）：一個客戶有很多張訂單。外鍵放在「多」的那一邊（訂單表放客戶編號）。</li>
+<li><b>多對多</b>（N:M）：一張訂單有很多種產品，一種產品出現在很多張訂單。要多一張「明細表」來連接，叫做<dfn>關聯表</dfn>。</li>
+</ul>
+<figure class="fig"><svg viewBox="0 0 760 330" role="img" aria-label="嶺芯 ERP 核心資料表 ER 圖">
+<g font-family="Noto Sans TC,sans-serif" font-size="14" text-anchor="middle">
+<g fill="#fff" stroke="#063f3b" stroke-width="2">
+<rect x="20" y="20" width="150" height="52" rx="6"/><rect x="305" y="20" width="150" height="52" rx="6"/><rect x="590" y="20" width="150" height="52" rx="6"/>
+<rect x="20" y="140" width="150" height="52" rx="6"/><rect x="305" y="140" width="150" height="52" rx="6" fill="#fff6d8"/><rect x="590" y="140" width="150" height="52" rx="6"/>
+<rect x="20" y="260" width="150" height="52" rx="6"/><rect x="305" y="260" width="150" height="52" rx="6"/><rect x="590" y="260" width="150" height="52" rx="6"/></g>
+<g font-weight="700" fill="#063f3b">
+<text x="95" y="44">customers</text><text x="380" y="44">sales_orders</text><text x="665" y="44">items</text>
+<text x="95" y="164">suppliers</text><text x="380" y="164">order_lines</text><text x="665" y="164">boms</text>
+<text x="95" y="284">purchase_orders</text><text x="380" y="284">work_orders</text><text x="665" y="284">inventory_txns</text></g>
+<g fill="#565d66"><text x="95" y="62">客戶</text><text x="380" y="62">銷售訂單</text><text x="665" y="62">料號</text><text x="95" y="182">供應商</text><text x="380" y="182">訂單明細（關聯表）</text><text x="665" y="182">物料清單</text><text x="95" y="302">採購單</text><text x="380" y="302">生產工單</text><text x="665" y="302">庫存異動</text></g>
+<g stroke="#0e7a6f" stroke-width="2.5" fill="none"><path d="M170 46H305"/><path d="M380 72V140"/><path d="M590 46L455 160"/><path d="M665 72V140"/><path d="M95 192V260"/><path d="M380 192V260"/><path d="M665 192V260"/><path d="M170 286H305"/></g>
+<g fill="#f2553d" font-size="13" font-weight="700"><text x="185" y="40">1</text><text x="290" y="40">N</text><text x="392" y="90">1</text><text x="392" y="134">N</text><text x="575" y="60">1</text><text x="470" y="150">N</text></g>
+</g></svg>
+<figcaption>核心骨架：客戶下訂單，訂單透過明細連到料號；料號有物料清單；工單、採購單和庫存異動都參照料號。</figcaption></figure>
+
+<h3>5. 嶺芯 ERP 的資料表清單</h3>
+<div class="tbl"><table><thead><tr><th>資料表</th><th>內容</th><th>哪一週用到</th></tr></thead><tbody>
+<tr><th>items</th><td>料號主檔：晶圓產品、原物料（光阻、氣體、矽晶圓）</td><td>6</td></tr>
+<tr><th>boms</th><td>物料清單：做一種產品要用哪些料、多少量</td><td>6</td></tr>
+<tr><th>customers／suppliers</th><td>客戶與供應商主檔</td><td>6</td></tr>
+<tr><th>sales_orders／order_lines</th><td>銷售訂單與明細</td><td>7</td></tr>
+<tr><th>purchase_orders／po_lines</th><td>採購單與明細</td><td>8</td></tr>
+<tr><th>inventory_txns</th><td>每一筆入庫、出庫、調整</td><td>8、11</td></tr>
+<tr><th>work_orders／routings</th><td>生產工單、途程（要走哪些站）</td><td>10</td></tr>
+<tr><th>lots／lot_moves</th><td>晶圓批次與過站紀錄</td><td>12</td></tr>
+<tr><th>equipment</th><td>機台主檔與狀態</td><td>10、12</td></tr>
+<tr><th>inspections</th><td>檢驗紀錄與良率</td><td>13</td></tr>
+<tr><th>profiles</th><td>使用者與角色（業務、生管、倉管、主管）</td><td>7、16</td></tr>
+</tbody></table></div>
+<p class="tip">庫存不要只存一個「目前數量」，而是記錄每一筆異動，目前數量用加總算出來。這樣才查得到「為什麼少了 80 片」。</p>
+</section>
+
+<section><h2>實作步驟</h2>
+<ol class="steps">
+<li><b>寫 10 個使用者故事</b>根據模擬平台的訪談（見下方），寫出至少 10 個使用者故事，每個都標上 MoSCoW 等級和一條驗收條件。存成你網站裡的「需求規格」頁面。</li>
+<li><b>請 AI 產生資料表 SQL</b>
+<div class="prompt">我要為晶圓代工廠設計 ERP 資料庫，使用 Supabase（PostgreSQL）。請產生建立資料表的 SQL：
+items, boms, customers, suppliers, sales_orders, order_lines, purchase_orders, po_lines, inventory_txns, work_orders, routings, lots, lot_moves, equipment, inspections, profiles。
+規則：
+1. 每張表用 id bigint generated always as identity 當主鍵，並有 created_at。
+2. 正確設定外鍵關係，並說明每個外鍵的意義。
+3. 料號、訂單號、批號要有 unique 限制。
+4. 數量欄位不可小於 0（check 限制）。
+5. 每張表開啟 Row Level Security，並建立「已登入使用者可讀寫」的 policy。
+6. 每段 SQL 前用中文註解說明這張表的用途。
+最後再給我 5 筆 items 和 3 筆 customers 的範例資料。</div></li>
+<li><b>看懂再執行</b>先讀一次 AI 給的 SQL，對照上面的資料表清單，確認沒有漏表、外鍵方向正確。有疑問就問 AI「這一行是什麼意思」。</li>
+<li><b>在 Supabase 執行</b>到 Supabase 左側的 SQL Editor，貼上 SQL 按 Run。若出現錯誤，把錯誤訊息整段貼給 AI 修正。</li>
+<li><b>產生 ER 圖</b>到 Database → Schema Visualizer，Supabase 會自動畫出你的 ER 圖。截圖放進「系統說明」頁面。</li>
+<li><b>把 SQL 存進 GitHub</b>在儲存庫建立 <code>database/schema.sql</code>，把最終版 SQL 存進去。以後資料庫壞了，可以用它重建。</li>
+</ol>
+<p class="warn">本週繳交：需求規格頁面、Supabase Schema Visualizer 截圖、<code>schema.sql</code> 的 GitHub 連結。</p>
+</section>
+
+<section><h2>模擬關卡與事件卡</h2>
+<div class="sim"><h3>模擬任務：訪談 AI 部門主管</h3>
+<p>模擬平台上有業務經理、生管課長、倉管主任、品保主任四個 AI 角色，每個人個性和立場都不同，也不會主動把需求講清楚。你要用提問挖出他們真正的需求，並找出彼此衝突的地方。平台會依你挖到的需求數量和正確性給分。</p>
+<div class="card"><span>事件卡</span><b>客戶要你簽保密協議</b><p>一家 IC 設計客戶要求，他們的晶片設計資料與製程參數只有指定人員看得到。依《營業秘密法》，企業必須採取「合理保密措施」才能主張營業秘密。你的資料表設計要怎麼配合？哪些欄位需要特別保護？</p></div>
+</div>
+</section>
+
+<section><h2>課後理論閱讀</h2><div class="theory">
+<h3>需求工程</h3>
+<p>需求工程包括需求蒐集（訪談、觀察、問卷、看現有表單）、需求分析（整理、找衝突）、需求規格（寫成文件）和需求驗證（和使用者確認）。研究一再發現，專案失敗最常見的原因之一是需求沒弄清楚，而不是技術不夠。</p>
+<h3>好需求的特徵</h3>
+<p>清楚（不會有兩種解讀）、可驗證（做完能判斷有沒有達成）、必要（真的需要）、可行（技術和時間做得到）。「系統要很快」不是好需求，「查詢 1,000 筆訂單在 2 秒內顯示」才是。</p>
+<h3>ER 模型的基本符號</h3>
+<p>常見的符號有 Chen 表示法和烏鴉腳（Crow's Foot）表示法。烏鴉腳用線末端的三叉代表「多」，一條直線代表「一」，Supabase 的 Schema Visualizer 和大部分資料庫工具都用這種畫法。</p>
+<h3>主資料與交易資料</h3>
+<p>ERP 的資料可以分兩大類：<dfn>主資料</dfn>是不常變動、被大量參照的資料，例如料號、客戶、供應商；<dfn>交易資料</dfn>是每天不斷產生的紀錄，例如訂單、採購單、庫存異動。下週就從主資料開始做。</p>
+</div></section>
+
+<section class="quiz"><h2>自我檢核</h2>
+<details><summary>1. 把「系統要好用」改寫成一個使用者故事。</summary><p>例如：身為倉管，我想要輸入批號後自動帶出料號與儲位，以便少輸入資料、避免打錯。</p></details>
+<details><summary>2. 為什麼 MoSCoW 要有 Won't？</summary><p>明確列出這次不做的功能，可以控制專案範圍，避免需求不斷增加導致做不完。</p></details>
+<details><summary>3. 訂單和料號是多對多關係，資料庫要怎麼設計？</summary><p>建立一張訂單明細表（order_lines），每一列記錄一張訂單裡的一個料號與數量，分別用外鍵連到訂單和料號。</p></details>
+<details><summary>4. 為什麼庫存要記錄每筆異動，而不是只存目前數量？</summary><p>保留每筆異動才能追查差異來源，也能回推任何時間點的庫存，符合稽核要求。</p></details>
+</section>
+
+<section class="res"><h2>延伸資源</h2><ul>
+<li><a href="https://supabase.com/docs/guides/database/tables">Supabase 建立資料表</a></li>
+<li><a href="https://www.atlassian.com/agile/project-management/user-stories">Atlassian：使用者故事說明</a></li>
+</ul></section>
+<section id="kw"><h2>本週關鍵字</h2><p class="note">內文中有虛線底的詞，點一下就會出現解說。所有學期關鍵字請看<a href="glossary.html">關鍵字總表</a>。</p><div class="kw"></div></section>
+<div class="pn"></div>
+</article>
+</div>
+<script src="glossary.js"></script>
+<script src="handout.js"></script>
+</body>
+</html>

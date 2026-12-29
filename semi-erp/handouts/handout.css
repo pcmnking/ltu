@@ -1,0 +1,88 @@
+/* 半導體ERP營運 講義共用樣式（搭配 ../../assets/site.css） */
+.hw{display:grid;grid-template-columns:240px minmax(0,1fr);gap:0 clamp(24px,4vw,56px);max-width:1240px;margin:0 auto;padding:0 max(5vw,16px)}
+.side{position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto;padding:24px 0}
+.side h2{font-size:15px;color:var(--mute);margin-bottom:8px}
+.side a{display:flex;gap:10px;padding:7px 10px;border-radius:6px;color:var(--ink);text-decoration:none;font-size:15px;line-height:1.35}
+.side a b{flex:none;width:2.2em;color:var(--deep)}
+.side a:hover{background:#e7f4f1}
+.side a[aria-current]{background:var(--deep);color:#fff}.side a[aria-current] b{color:#9fe3d4}
+.side .gl{margin-top:14px;border:2px solid var(--deep);font-weight:700;justify-content:center}
+.doc{padding:28px 0 64px;max-width:820px}
+.wk{background:var(--bg);color:#fff}
+.wk .in{max-width:1240px;margin:0 auto;padding:clamp(26px,4vw,48px) max(5vw,16px)}
+.wk small{font-size:15px;opacity:.9}
+.wk h1{margin:6px 0 12px}
+.wk p{max-width:40em;font-size:17px}
+.meta{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:16px;font-size:15px}
+.meta span{background:rgba(0,0,0,.18);padding:4px 12px;border-radius:99px}
+.doc section{margin-top:44px}
+.doc h2{font-size:24px;margin-bottom:12px;padding-top:6px;border-top:3px solid var(--deep)}
+.doc h3{font-size:19px;margin:24px 0 8px}
+.doc p,.doc li{max-width:70ch}
+.doc p+p{margin-top:10px}
+.doc ul,.doc ol{padding-left:1.4em;margin:8px 0}.doc li{margin:5px 0}
+.goal{background:#e7f4f1;border-radius:10px;padding:18px 22px}
+.goal ol{margin:6px 0 0}
+.case{background:var(--deep);color:#fff;border-radius:10px;padding:22px 24px}
+.case h2{border:0;padding:0;color:#9fe3d4;font-size:16px}
+.case p{font-size:17px}
+.case .q{margin-top:14px;font-weight:700;font-size:19px;color:#fff}
+.k{font-weight:700;color:var(--deep);border-bottom:2px dotted var(--deep);cursor:help;background:none;border-top:0;border-left:0;border-right:0;padding:0;font:inherit;font-weight:700}
+.k:focus-visible{outline:3px solid #ffc83d;outline-offset:2px}
+.pop{position:absolute;z-index:20;max-width:min(360px,90vw);background:#15181c;color:#fff;padding:14px 16px;border-radius:8px;font-size:15px;line-height:1.55;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.pop b{display:block;font-size:17px}.pop i{display:block;font-style:normal;color:#9fe3d4;font-size:14px;margin-bottom:6px}
+.pop a{color:#9fe3d4}
+.fig{margin:20px 0;background:#f4f7f7;border-radius:10px;padding:16px;overflow-x:auto}
+.fig svg{display:block;width:100%;min-width:520px;height:auto}
+.fig figcaption{font-size:14px;color:var(--mute);margin-top:8px}
+.steps{list-style:none;padding:0;counter-reset:s}
+.steps>li{counter-increment:s;position:relative;padding:14px 16px 14px 58px;border:1px solid var(--rule);border-radius:10px;margin:10px 0;max-width:none}
+.steps>li::before{content:counter(s);position:absolute;left:14px;top:12px;width:32px;height:32px;border-radius:50%;background:var(--deep);color:#fff;font-weight:900;display:grid;place-items:center}
+.steps>li b:first-child{display:block;font-size:17px}
+.prompt{position:relative;background:#15181c;color:#e8f5f2;border-radius:8px;padding:14px 16px;margin:10px 0;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
+.prompt::before{content:"給 AI 的提示詞";display:block;color:#9fe3d4;font-size:13px;margin-bottom:6px}
+.prompt button{position:absolute;top:8px;right:8px;border:1px solid #9fe3d4;background:none;color:#9fe3d4;border-radius:6px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer;min-height:32px}
+pre.code{background:#f4f7f7;border-radius:8px;padding:14px 16px;overflow-x:auto;font-size:14px;line-height:1.5}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;background:#eef2f2;padding:1px 5px;border-radius:4px}
+pre code{background:none;padding:0}
+.sim{border:3px solid #ffc83d;border-radius:10px;padding:18px 22px;background:#fffaf0}
+.sim h3{margin-top:0}
+.card{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;background:#fff;border-left:6px solid #f2553d;padding:12px 16px;margin:12px 0;border-radius:6px}
+.card span{grid-row:span 2;font-weight:900;color:#f2553d;font-size:14px;writing-mode:vertical-rl}
+.card b{font-size:16px}
+.tip{border-left:4px solid var(--deep);padding:4px 0 4px 16px;margin:14px 0;color:#2b3a3a}
+.warn{border-left:4px solid #f2553d;padding:4px 0 4px 16px;margin:14px 0}
+.tbl{overflow-x:auto;margin:14px 0}
+.tbl table{min-width:520px}
+.tbl th,.tbl td{padding:10px 12px;border:1px solid var(--rule);font-size:15px}
+.tbl thead th{background:#e7f4f1;border-bottom:2px solid var(--deep);white-space:normal}
+.tbl tbody th{font-size:15px;width:auto;font-weight:700}
+.theory{background:#f4f7f7;border-radius:10px;padding:20px 24px}
+.theory h3:first-child{margin-top:0}
+.quiz details{border:1px solid var(--rule);border-radius:8px;padding:12px 16px;margin:10px 0}
+.quiz summary{cursor:pointer;font-weight:700;min-height:28px}
+.quiz details p{margin-top:8px;color:#2b3a3a}
+.kw{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.kw div{background:#fff;border:1px solid var(--rule);border-top:4px solid var(--deep);border-radius:8px;padding:14px 16px}
+.kw b{font-size:17px;display:block}.kw i{font-style:normal;color:var(--mute);font-size:14px;display:block;margin-bottom:6px}
+.kw p{font-size:15px}
+.res a{color:var(--deep);font-weight:700}
+.pn{display:flex;justify-content:space-between;gap:12px;margin-top:48px;flex-wrap:wrap}
+.pn a{border:2px solid var(--deep);color:var(--deep);border-radius:8px;padding:12px 18px;text-decoration:none;font-weight:700}
+.pn a:hover{background:var(--deep);color:#fff}
+.search{width:100%;max-width:480px;font:inherit;font-size:16px;padding:12px 14px;border:2px solid var(--deep);border-radius:8px;margin:8px 0 20px}
+@keyframes flow{to{stroke-dashoffset:-24}}
+.flow{stroke-dasharray:8 4;animation:flow 1s linear infinite}
+@media(prefers-reduced-motion:reduce){.flow{animation:none}}
+@media(max-width:900px){
+.hw{grid-template-columns:minmax(0,1fr)}
+.side{position:static;max-height:none;display:flex;gap:6px;overflow-x:auto;padding:14px 0;border-bottom:1px solid var(--rule)}
+.side h2{display:none}
+.side a{flex:none;padding:8px 12px;border:1px solid var(--rule)}
+.side a span{display:none}
+.side .gl{margin:0}
+.doc{padding-top:8px}
+}
+@media print{.side,.pn,nav,.prompt button{display:none}.hw{display:block}.wk{color:#000;background:none}}
+nav.band{color:#fff}nav.band a{margin-right:6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}

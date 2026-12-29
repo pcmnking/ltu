@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 4 週：ERP 與工廠系統在產業鏈中的角色｜半導體ERP營運</title>
+<meta name="description" content="平台串好了，現在要回頭看「我們到底在為誰做系統」。這週認識半導體產業鏈和晶圓製程，看懂 ERP、APS、MES、WMS、EAP 在工廠裡各自的位置，並畫出你自己的系統藍圖。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="handout.css">
+</head>
+<body class="semi-erp" data-week="4">
+<nav class="band"><a href="../../">所有課程</a>／<a href="../">半導體ERP營運</a></nav>
+<header class="wk"><div class="in"><small>第 4 週講義</small><h1>ERP 與工廠系統在產業鏈中的角色</h1><p>平台串好了，現在要回頭看「我們到底在為誰做系統」。這週認識半導體產業鏈和晶圓製程，看懂 ERP、APS、MES、WMS、EAP 在工廠裡各自的位置，並畫出你自己的系統藍圖。</p><div class="meta"><span>講授 1 小時｜實作 2 小時｜模擬：跟著一片晶圓走完全程</span></div></div></header>
+<div class="hw">
+<aside class="side" aria-label="週次"></aside>
+<article class="doc">
+<section class="goal"><h2>本週目標</h2><ol>
+<li>說出半導體產業鏈的上中下游，以及晶圓代工廠在其中的位置。</li>
+<li>說明晶圓製程為什麼特別難管理。</li>
+<li>用 ISA-95 分層說明 ERP 與四套工廠系統的分工。</li>
+<li>認識 ERP 的主要模組，以及它們和 SAP 模組的對應。</li>
+<li>用 AI 畫出自己系統的架構圖與接單到出貨流程圖。</li>
+</ol></section>
+
+<section><h2>課前預習</h2><ul>
+<li>想一想：你手機裡的晶片，是哪些公司分工做出來的？</li>
+<li>到 <a href="https://mermaid.live">mermaid.live</a> 看一下，這是今天畫圖會用到的免費工具。</li>
+</ul></section>
+
+<section class="case"><h2>本週個案：一張訂單會經過幾套系統？</h2>
+<p>一家 IC 設計公司向嶺芯下了一張 2,000 片的晶圓代工訂單。業務在 ERP 接單；生管要排出哪台機台、什麼時候做；晶圓在無塵室裡走過幾百道工序，每一站都要記錄；機台會自動送出溫度、壓力等數據；做完的晶圓先放進晶圓庫，再分批送去封裝廠。</p>
+<p class="q">這一路上，哪些事情是 ERP 該管的？哪些不是？如果整個工廠只有 ERP，沒有其他系統，會在哪裡出事？</p>
+</section>
+
+<section><h2>講授重點</h2>
+<h3>1. 半導體產業鏈</h3>
+<p>半導體產業高度分工。台灣在每一段都有代表性的公司，這也是台灣在全球半導體供應鏈中重要的原因。</p>
+<figure class="fig"><svg viewBox="0 0 760 220" role="img" aria-label="半導體產業鏈：IC 設計、晶圓製造、封裝測試，上游設備材料">
+<defs><marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#063f3b"/></marker></defs>
+<g font-family="Noto Sans TC,sans-serif" text-anchor="middle">
+<rect x="20" y="20" width="720" height="44" rx="8" fill="#e7f4f1"/><text x="380" y="48" font-size="16" fill="#063f3b" font-weight="700">上游支援：矽晶圓、光阻、特殊氣體、化學品、EDA 設計軟體、半導體設備</text>
+<rect x="20" y="90" width="210" height="96" rx="10" fill="#0e7a6f"/><text x="125" y="126" fill="#fff" font-size="20" font-weight="900">IC 設計</text><text x="125" y="152" fill="#c9efe4" font-size="14">設計晶片電路</text><text x="125" y="172" fill="#c9efe4" font-size="13">例：聯發科、聯詠</text>
+<rect x="275" y="90" width="210" height="96" rx="10" fill="#ffc83d"/><text x="380" y="126" fill="#063f3b" font-size="20" font-weight="900">晶圓製造</text><text x="380" y="152" fill="#063f3b" font-size="14">把電路做在晶圓上</text><text x="380" y="172" fill="#063f3b" font-size="13">例：台積電、聯電、嶺芯</text>
+<rect x="530" y="90" width="210" height="96" rx="10" fill="#0e7a6f"/><text x="635" y="126" fill="#fff" font-size="20" font-weight="900">封裝測試</text><text x="635" y="152" fill="#c9efe4" font-size="14">切割、封裝、測試</text><text x="635" y="172" fill="#c9efe4" font-size="13">例：日月光、京元電子</text>
+<path class="flow" d="M232 138H271M487 138H526" stroke="#063f3b" stroke-width="3" marker-end="url(#a4)"/>
+<text x="380" y="210" font-size="14" fill="#565d66">同時做設計、製造、封測的公司稱為 IDM，例如英特爾、三星</text></g></svg></figure>
+<p>嶺芯是一家<dfn>晶圓代工</dfn>廠，自己不設計晶片，專門幫 IC 設計公司製造。這種只做設計、不蓋工廠的公司稱為 <dfn>Fabless</dfn>；三段都自己做的稱為 <dfn>IDM</dfn>。</p>
+
+<h3>2. 晶圓製程為什麼難管</h3>
+<p>一片晶圓要經過氧化、微影、蝕刻、離子植入、薄膜沉積、化學機械研磨等步驟，而且這些步驟會重複很多次，總共可能數百道工序。同一台機台會被同一片晶圓反覆使用，這叫<dfn>重入式流程</dfn>。從投片到完成，<dfn>生產週期時間</dfn>常常要一到三個月。</p>
+<ul>
+<li>製程長：同時有大量晶圓在產線上，<dfn>WIP</dfn>（在製品）很多。</li>
+<li>機台貴：一台設備可能上億元，不能閒置，也不能亂排。</li>
+<li>品質要追溯：任何一片出問題，都要查得出走過哪些機台、用了哪批材料。</li>
+</ul>
+<p>這三個特性，決定了半導體廠不能只有 ERP。</p>
+
+<h3>3. 用 ISA-95 看懂系統分工</h3>
+<p><dfn>ISA-95</dfn> 是製造業用來劃分企業系統與工廠系統的國際標準。它把工廠由上到下分成好幾層：</p>
+<figure class="fig"><svg viewBox="0 0 760 300" role="img" aria-label="ISA-95 分層：第 4 層 ERP，第 3 層 APS、MES、WMS，第 2 層以下 EAP 與機台">
+<g font-family="Noto Sans TC,sans-serif">
+<rect x="20" y="16" width="720" height="62" rx="8" fill="#063f3b"/><text x="40" y="44" fill="#9fe3d4" font-size="14">第 4 層｜企業規劃與物流（以天、週、月計）</text><text x="40" y="66" fill="#fff" font-size="18" font-weight="700">ERP：訂單、採購、庫存、成本、財務</text>
+<rect x="20" y="92" width="720" height="92" rx="8" fill="#0e7a6f"/><text x="40" y="118" fill="#c9efe4" font-size="14">第 3 層｜製造營運管理（以小時、分鐘計）</text>
+<rect x="40" y="128" width="210" height="44" rx="6" fill="#fff"/><text x="145" y="156" text-anchor="middle" font-size="16" font-weight="700" fill="#063f3b">APS 排程</text>
+<rect x="275" y="128" width="210" height="44" rx="6" fill="#fff"/><text x="380" y="156" text-anchor="middle" font-size="16" font-weight="700" fill="#063f3b">MES 製造執行</text>
+<rect x="510" y="128" width="210" height="44" rx="6" fill="#fff"/><text x="615" y="156" text-anchor="middle" font-size="16" font-weight="700" fill="#063f3b">WMS 倉儲</text>
+<rect x="20" y="198" width="720" height="44" rx="8" fill="#57c9b4"/><text x="40" y="226" fill="#063f3b" font-size="16"><tspan font-weight="700">EAP 設備自動化</tspan>：連接機台與 MES，收數據、下配方（以秒計）</text>
+<rect x="20" y="254" width="720" height="34" rx="8" fill="#c9efe4"/><text x="40" y="277" fill="#063f3b" font-size="15">第 0 至 2 層｜機台、感測器、控制器</text>
+</g></svg>
+<figcaption>越上層看的是「錢和單」，時間單位越長；越下層看的是「機台和秒」，資料量越大。</figcaption></figure>
+<div class="tbl"><table><thead><tr><th>系統</th><th>回答的問題</th><th>主要使用者</th></tr></thead><tbody>
+<tr><th>ERP</th><td>接了哪些單？要買哪些料？賺多少錢？</td><td>業務、採購、財務、管理階層</td></tr>
+<tr><th><dfn>APS</dfn></th><td>這些工單什麼時候、在哪台機台做最好？</td><td>生管</td></tr>
+<tr><th><dfn>MES</dfn></th><td>每一批晶圓現在在哪一站？做得好不好？</td><td>製造、工程師</td></tr>
+<tr><th><dfn>WMS</dfn></th><td>材料和晶圓放在哪個儲位？還有多少？</td><td>倉管、物流</td></tr>
+<tr><th><dfn>EAP</dfn></th><td>機台現在的狀態和參數是什麼？</td><td>設備工程師</td></tr>
+</tbody></table></div>
+
+<h3>4. ERP 的主要模組</h3>
+<p>ERP 依業務功能分成很多模組。業界最常見的是 SAP 的模組代號，求職時常會看到：</p>
+<div class="tbl"><table><thead><tr><th>SAP 代號</th><th>中文</th><th>本課程對應</th></tr></thead><tbody>
+<tr><th><dfn>SD</dfn></th><td>銷售與配銷</td><td>第 7 週 訂單管理</td></tr>
+<tr><th><dfn>MM</dfn></th><td>物料管理</td><td>第 6、8 週 主資料、採購與庫存</td></tr>
+<tr><th><dfn>PP</dfn></th><td>生產計畫</td><td>第 10 週 生產工單</td></tr>
+<tr><th><dfn>QM</dfn></th><td>品質管理</td><td>第 13 週 品質與良率</td></tr>
+<tr><th><dfn>FI/CO</dfn></th><td>財務會計／管理會計</td><td>第 14 週 儀表板中的成本與庫存金額</td></tr>
+</tbody></table></div>
+</section>
+
+<section><h2>實作步驟</h2>
+<ol class="steps">
+<li><b>畫出接單到出貨流程</b>請 AI 用 Mermaid 語法產生流程圖：
+<div class="prompt">我在設計一家晶圓代工廠的 ERP 系統。請用 Mermaid flowchart 語法，畫出「客戶下單到出貨收款」的流程。
+包含：業務接單、交期試算、生管排程、採購備料、投片生產、各站過站、品質檢驗、晶圓入庫、出貨、開立發票、收款。
+請在每個步驟旁標註主要由哪個系統負責（ERP、APS、MES、WMS、EAP）。
+只要給我 Mermaid 程式碼。</div></li>
+<li><b>貼到 mermaid.live</b>把 AI 給的程式碼貼到 <a href="https://mermaid.live">mermaid.live</a> 左邊，右邊就會出現圖。看不懂或畫錯的地方，直接告訴 AI 修改。</li>
+<li><b>畫出系統架構圖</b>
+<div class="prompt">請用 Mermaid 語法畫出我的系統架構圖：
+中間是 ERP，周圍連到 APS、MES、WMS，EAP 連到 MES，另外有一個「營運模擬平台」連到 ERP。
+所有系統的資料都存在 Supabase，網站由 Vercel 部署，程式放在 GitHub。
+請在每條連線上標註傳遞的資料，例如「工單」「過站紀錄」「入出庫指令」。</div></li>
+<li><b>存成圖片</b>在 mermaid.live 按 Actions 下載 PNG 或 SVG。</li>
+<li><b>放進你的系統</b>請 AI 在你的網站加一個「系統說明」頁面，把兩張圖放上去，並用一段文字說明每個系統的角色。上傳到 GitHub。</li>
+</ol>
+<p class="warn">本週繳交：流程圖、架構圖，以及「系統說明」頁面的網址。</p>
+</section>
+
+<section><h2>模擬關卡與事件卡</h2>
+<div class="sim"><h3>模擬任務：跟著一片晶圓走完全程</h3>
+<p>在模擬平台上選一張訂單，跟著它的晶圓走過接單、排程、投片、各站生產、檢驗、入庫和出貨。每到一站，平台會問你：這一步產生了什麼資料？由哪個系統記錄？記錄錯了會造成什麼後果？</p>
+<div class="card"><span>事件卡</span><b>新客戶在美國的出口管制清單上</b><p>一家新客戶來詢價，業務很興奮。但你查到這家公司的母公司在美國商務部的實體清單（Entity List）上。依美國出口管理規則（EAR），使用美國技術或設備生產的產品出貨給清單上的公司可能需要許可。ERP 應該在哪一個步驟擋下來？</p></div>
+</div>
+</section>
+
+<section><h2>課後理論閱讀</h2><div class="theory">
+<h3>台灣半導體產業的分工</h3>
+<p>1987 年台積電開創「專業晶圓代工」模式，讓 IC 設計公司不必蓋工廠也能做晶片，帶動了全球 Fabless 產業的興起。今天台灣從 IC 設計、晶圓製造到封裝測試都有完整聚落，主要分布在新竹、台中、台南與高雄。</p>
+<h3>ERP 與 MES 的分界</h3>
+<p>一個簡單的判斷方式：和「錢」、「契約」、「庫存帳」有關的，放 ERP；和「現場正在發生的事」有關的，放 MES。ERP 知道「這張工單要做 2,000 片」，MES 知道「第 1,327 片現在在第 214 站，剛剛在 3 號蝕刻機做完」。</p>
+<h3>為什麼半導體廠一定要有 MES</h3>
+<p>MES 提供即時的 WIP 狀態、批次追溯和製程控制。國際組織 MESA 曾把 MES 的功能整理成 11 項（MESA-11），包括資源配置、作業排程、生產追蹤、品質管理、績效分析等，第 12 週會再介紹。</p>
+</div></section>
+
+<section class="quiz"><h2>自我檢核</h2>
+<details><summary>1. Fabless、晶圓代工、IDM 的差別是什麼？</summary><p>Fabless 只設計不製造；晶圓代工只製造不設計；IDM 設計、製造、封測都自己做。</p></details>
+<details><summary>2. 什麼是重入式流程？為什麼讓排程變難？</summary><p>同一片晶圓會多次回到同一類機台加工。不同批次在不同階段搶同一台機台，排程變得非常複雜，這就是需要 APS 的原因。</p></details>
+<details><summary>3. 在 ISA-95 裡，ERP 和 MES 各在第幾層？</summary><p>ERP 在第 4 層（企業規劃與物流），MES 在第 3 層（製造營運管理）。</p></details>
+<details><summary>4. 採購光阻、記錄庫存帳，屬於 SAP 的哪個模組？</summary><p>MM 物料管理。</p></details>
+</section>
+
+<section class="res"><h2>延伸資源</h2><ul>
+<li><a href="https://www.isa.org/standards-and-publications/isa-standards/isa-95-standard">ISA-95 標準介紹（ISA 官網）</a></li>
+<li><a href="https://mermaid.js.org/intro/">Mermaid 官方說明</a></li>
+<li><a href="https://www.tsia.org.tw/">台灣半導體產業協會 TSIA</a></li>
+</ul></section>
+<section id="kw"><h2>本週關鍵字</h2><p class="note">內文中有虛線底的詞，點一下就會出現解說。所有學期關鍵字請看<a href="glossary.html">關鍵字總表</a>。</p><div class="kw"></div></section>
+<div class="pn"></div>
+</article>
+</div>
+<script src="glossary.js"></script>
+<script src="handout.js"></script>
+</body>
+</html>

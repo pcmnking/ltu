@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 7 週：模組二：訂單管理｜半導體ERP營運</title>
+<meta name="description" content="主資料建好了，這週開始接單。你要做出接單畫面、交期試算和訂單狀態追蹤，並且讓不同角色看到不同的功能。接單是公司收入的起點，也是承諾的起點。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="handout.css">
+</head>
+<body class="semi-erp" data-week="7">
+<nav class="band"><a href="../../">所有課程</a>／<a href="../">半導體ERP營運</a></nav>
+<header class="wk"><div class="in"><small>第 7 週講義</small><h1>模組二：訂單管理</h1><p>主資料建好了，這週開始接單。你要做出接單畫面、交期試算和訂單狀態追蹤，並且讓不同角色看到不同的功能。接單是公司收入的起點，也是承諾的起點。</p><div class="meta"><span>講授 1 小時｜實作 2 小時｜模擬第 2 關：連續訂單判斷</span></div></div></header>
+<div class="hw">
+<aside class="side" aria-label="週次"></aside>
+<article class="doc">
+<section class="goal"><h2>本週目標</h2><ol>
+<li>說出訂單到收款（O2C）的完整流程。</li>
+<li>理解 ATP 交期承諾的計算方式。</li>
+<li>設計訂單狀態，並控制狀態只能依規則改變。</li>
+<li>依角色設定權限：業務能接單，其他人只能查看。</li>
+</ol></section>
+
+<section><h2>課前預習</h2><ul>
+<li>想想你在網路購物時，訂單會經過哪些狀態？（例如：已成立、已出貨、已送達）</li>
+<li>確認第 6 週的客戶與料號資料已經輸入。</li>
+</ul></section>
+
+<section class="case"><h2>本週個案：大客戶要下週交貨</h2>
+<p>嶺芯最大的客戶突然來電：「我們有一批 1,500 片要追加，下週五前一定要交。」業務一口答應。生管看了產能表臉都綠了：下週的產能早就排滿，要插這張單，另外三家客戶的訂單都會延誤，其中一家合約寫明延誤一天罰貨款的 0.5%。</p>
+<p class="q">該不該接？全接、部分接，還是不接？如果系統在接單當下就能顯示影響，業務的決定會不會不一樣？</p>
+</section>
+
+<section><h2>講授重點</h2>
+<h3>1. 訂單到收款的流程</h3>
+<p>銷售流程在 ERP 裡稱為 <dfn>O2C</dfn>（Order to Cash，訂單到收款），對應 SAP 的 SD 模組：</p>
+<figure class="fig"><svg viewBox="0 0 760 130" role="img" aria-label="訂單到收款流程：詢價、報價、訂單、交期承諾、出貨、開票、收款">
+<defs><marker id="a7" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#063f3b"/></marker></defs>
+<g font-family="Noto Sans TC,sans-serif" text-anchor="middle" font-size="15">
+<g fill="#e7f4f1" stroke="#063f3b"><rect x="6" y="36" width="92" height="52" rx="8"/><rect x="114" y="36" width="92" height="52" rx="8"/><rect x="222" y="36" width="92" height="52" rx="8" fill="#ffc83d"/><rect x="330" y="36" width="100" height="52" rx="8" fill="#ffc83d"/><rect x="446" y="36" width="92" height="52" rx="8"/><rect x="554" y="36" width="92" height="52" rx="8"/><rect x="662" y="36" width="92" height="52" rx="8"/></g>
+<g fill="#063f3b"><text x="52" y="67">詢價</text><text x="160" y="67">報價</text><text x="268" y="67">接單</text><text x="380" y="67">交期承諾</text><text x="492" y="67">出貨</text><text x="600" y="67">開立發票</text><text x="708" y="67">收款</text></g>
+<path d="M98 62h12M206 62h12M314 62h12M430 62h12M538 62h12M646 62h12" stroke="#063f3b" stroke-width="2.5" marker-end="url(#a7)"/>
+<text x="324" y="116" fill="#565d66" font-size="13">本週要做的部分（黃色）</text></g></svg></figure>
+
+<h3>2. ATP：能答應客戶什麼時候交貨？</h3>
+<p><dfn>ATP</dfn>（Available to Promise，可承諾量）是「還能答應給新客戶的數量」。最基本的算法：</p>
+<p class="tip">ATP ＝ 現有庫存 ＋ 預計完成量 － 已承諾給其他訂單的量</p>
+<p>晶圓代工廠接的多半是「還沒做」的訂單，所以更常看產能：這週還有多少產能沒被占用？這叫 <dfn>CTP</dfn>（Capable to Promise，可承諾產能）。</p>
+<div class="tbl"><table><thead><tr><th>週次</th><th>週產能（片）</th><th>已承諾（片）</th><th>剩餘可承諾（片）</th></tr></thead><tbody>
+<tr><th>第 1 週</th><td>7,000</td><td>7,000</td><td>0</td></tr>
+<tr><th>第 2 週</th><td>7,000</td><td>6,200</td><td>800</td></tr>
+<tr><th>第 3 週</th><td>7,000</td><td>5,100</td><td>1,900</td></tr>
+</tbody></table></div>
+<p>客戶要 1,500 片：第 1 週做不到，第 2 週只能先給 800 片，第 3 週可以補齊剩下的 700 片。系統可以建議「分批交貨」，業務就能當場和客戶討論。（表中為教學示意數字。）</p>
+
+<h3>3. 訂單狀態要有規則</h3>
+<p>訂單不是隨便改的。每張訂單都有狀態，而且只能照規則往下走，這種設計叫<dfn>狀態機</dfn>：</p>
+<figure class="fig"><svg viewBox="0 0 760 150" role="img" aria-label="訂單狀態：草稿、已確認、生產中、已出貨、已結案，以及取消">
+<defs><marker id="a7b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#063f3b"/></marker></defs>
+<g font-family="Noto Sans TC,sans-serif" text-anchor="middle" font-size="15">
+<g fill="#fff" stroke="#063f3b" stroke-width="2"><rect x="10" y="30" width="120" height="44" rx="22"/><rect x="165" y="30" width="120" height="44" rx="22"/><rect x="320" y="30" width="120" height="44" rx="22"/><rect x="475" y="30" width="120" height="44" rx="22"/><rect x="630" y="30" width="120" height="44" rx="22" fill="#e7f4f1"/></g>
+<g fill="#063f3b"><text x="70" y="58">草稿</text><text x="225" y="58">已確認</text><text x="380" y="58">生產中</text><text x="535" y="58">已出貨</text><text x="690" y="58">已結案</text></g>
+<path d="M130 52h31M285 52h31M440 52h31M595 52h31" stroke="#063f3b" stroke-width="2.5" marker-end="url(#a7b)"/>
+<rect x="165" y="102" width="120" height="40" rx="20" fill="#fde3de" stroke="#f2553d"/><text x="225" y="128" fill="#f2553d">已取消</text>
+<path d="M70 74V122H161M225 74V98" stroke="#f2553d" stroke-width="2" fill="none" marker-end="url(#a7b)"/>
+<text x="520" y="128" fill="#565d66" font-size="13">生產中以後要取消，需主管核准並計算損失</text></g></svg></figure>
+
+<h3>4. 角色與權限</h3>
+<p>第 3 週只分「有沒有登入」。現在要依角色細分，這叫<dfn>角色權限控管</dfn>（<dfn>RBAC</dfn>）：</p>
+<div class="tbl"><table><thead><tr><th>角色</th><th>訂單</th><th>單價</th><th>主資料</th></tr></thead><tbody>
+<tr><th>業務</th><td>新增、修改草稿</td><td>看得到</td><td>只能看</td></tr>
+<tr><th>生管</th><td>只能看、改交期</td><td>看不到</td><td>只能看</td></tr>
+<tr><th>倉管</th><td>只能看</td><td>看不到</td><td>只能看</td></tr>
+<tr><th>主管</th><td>全部、可核准取消</td><td>看得到</td><td>可修改</td></tr>
+</tbody></table></div>
+</section>
+
+<section><h2>實作步驟</h2>
+<ol class="steps">
+<li><b>建立角色</b>在 <code>profiles</code> 資料表加上 <code>role</code> 欄位（sales、planner、warehouse、manager），替你的測試帳號設定角色。</li>
+<li><b>建立產能表</b>新增 <code>capacity</code> 資料表（週次、週產能、已承諾量），輸入未來 8 週的資料（模擬平台提供）。</li>
+<li><b>做接單畫面</b>
+<div class="prompt">請幫我新增「訂單管理」頁面，使用 Supabase 的 sales_orders、order_lines、customers、items、capacity 資料表。
+1. 業務可以建立訂單：選客戶、選成品料號、輸入數量與希望交期。
+2. 輸入後立刻做交期試算：依 capacity 表剩餘產能，顯示「可如期交貨」或「建議分批：第幾週幾片」。
+3. 訂單確認後，自動把數量加到 capacity 的已承諾量。
+4. 訂單狀態依序為：草稿 → 已確認 → 生產中 → 已出貨 → 已結案，也可以從草稿或已確認變成已取消；不允許跳過或倒退。
+5. 訂單列表可依狀態、客戶篩選，逾期未出貨的訂單標紅色。
+請沿用現有版型與登入，說明需要新增的資料表欄位。</div></li>
+<li><b>依角色控制畫面</b>請 AI 依 <code>profiles.role</code> 控制：只有業務和主管看得到「新增訂單」按鈕和單價；生管可以修改交期。</li>
+<li><b>在資料庫層也擋住</b>只藏按鈕是不夠的。請 AI 幫你寫 RLS 規則，讓非業務角色即使用 API 也無法新增訂單。用倉管帳號實際測試。</li>
+<li><b>對照 SAP</b>觀看老師示範 SAP 建立銷售訂單（VA01）與可用量檢查，比較它和你的交期試算有什麼不同。</li>
+</ol>
+<p class="warn">本週繳交：訂單模組網址、用三種角色登入的截圖。</p>
+</section>
+
+<section><h2>模擬關卡與事件卡</h2>
+<div class="sim"><h3>第 2 關：連續訂單判斷</h3>
+<p>模擬平台會在 30 分鐘內連續送來 8 張訂單，有大單、小單、急單、低價單。你要用自己的系統判斷每張單能不能接、承諾什麼交期。平台依你的「準時交貨率」和「營收」計分，承諾了卻做不到會被扣分。</p>
+<div class="card"><span>事件卡</span><b>急單插隊</b><p>最大客戶要求插單，會讓兩張小客戶的訂單延誤。你會怎麼決定？系統可以提供哪些資訊幫你做決定？</p></div>
+<div class="card"><span>事件卡</span><b>客戶臨時取消訂單</b><p>一張已經投片生產的訂單被客戶取消，已經做了一半的晶圓怎麼辦？合約裡沒寫取消條款，公司可以向客戶求償嗎？</p></div>
+<div class="card"><span>事件卡</span><b>延誤違約金</b><p>合約約定延誤一天罰貨款 0.5%。依台灣民法，約定的違約金過高時，法院可以酌減。你的系統要記錄哪些資料，才能在糾紛時證明延誤的原因？</p></div>
+</div>
+</section>
+
+<section><h2>課後理論閱讀</h2><div class="theory">
+<h3>銷售與配銷（SD）</h3>
+<p>SAP 的 SD 模組涵蓋客戶主檔、報價、銷售訂單、出貨、開票。銷售訂單一確認，就會觸發後續的生產需求與物料需求，這就是 ERP「整合」的意義：一個動作，多個部門的資料同時更新。</p>
+<h3>交期承諾的層次</h3>
+<p>由簡單到複雜：看庫存（ATP）、看產能（CTP）、同時考慮物料與產能的進階排程（第 10 週的 APS）。半導體廠因為週期長、產能昂貴，交期承諾的準確度直接影響客戶信任。</p>
+<h3>買賣合約的重點條款</h3>
+<p>交貨期限與方式、價格與付款條件、品質標準與驗收、違約責任與違約金、不可抗力（例如地震、疫情）、保密與智慧財產權。系統裡的訂單資料，就是日後履約與爭議的證據。</p>
+<h3>RBAC 與最小權限原則</h3>
+<p>角色權限控管是把權限綁在「角色」而不是「個人」上，人員異動時只要換角色就好。設計時要遵守最小權限原則：每個角色只給完成工作所需要的最少權限。</p>
+</div></section>
+
+<section class="quiz"><h2>自我檢核</h2>
+<details><summary>1. ATP 和 CTP 有什麼不同？</summary><p>ATP 看的是庫存和預計完成量中還沒被承諾的部分；CTP 看的是還沒被占用的產能，適合接單後才生產的晶圓代工。</p></details>
+<details><summary>2. 為什麼訂單狀態不能隨便改？</summary><p>狀態連動庫存、產能、帳務。任意跳過或倒退會造成資料不一致，也容易被拿來舞弊。</p></details>
+<details><summary>3. 只把「新增訂單」按鈕藏起來，為什麼不夠？</summary><p>懂技術的人可以直接呼叫 API。權限必須在資料庫層（RLS）也擋住。</p></details>
+<details><summary>4. 依表中數字，客戶在第 1 週要 1,500 片，系統應該怎麼建議？</summary><p>第 1 週沒有剩餘產能，建議第 2 週交 800 片、第 3 週交 700 片，或和客戶協調延後交期。</p></details>
+</section>
+
+<section class="res"><h2>延伸資源</h2><ul>
+<li><a href="https://supabase.com/docs/guides/database/postgres/custom-claims-and-role-based-access-control-rbac">Supabase 角色權限（RBAC）說明</a></li>
+<li><a href="https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=B0000001">全國法規資料庫：民法</a></li>
+</ul></section>
+<section id="kw"><h2>本週關鍵字</h2><p class="note">內文中有虛線底的詞，點一下就會出現解說。所有學期關鍵字請看<a href="glossary.html">關鍵字總表</a>。</p><div class="kw"></div></section>
+<div class="pn"></div>
+</article>
+</div>
+<script src="glossary.js"></script>
+<script src="handout.js"></script>
+</body>
+</html>

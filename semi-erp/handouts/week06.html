@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 6 週：模組一：主資料管理｜半導體ERP營運</title>
+<meta name="description" content="從這週開始，每週蓋一個 ERP 模組。第一個是主資料：料號、物料清單、客戶、供應商。主資料錯一筆，後面的訂單、採購、生產全部跟著錯，所以它是整套系統的地基。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="handout.css">
+</head>
+<body class="semi-erp" data-week="6">
+<nav class="band"><a href="../../">所有課程</a>／<a href="../">半導體ERP營運</a></nav>
+<header class="wk"><div class="in"><small>第 6 週講義</small><h1>模組一：主資料管理</h1><p>從這週開始，每週蓋一個 ERP 模組。第一個是主資料：料號、物料清單、客戶、供應商。主資料錯一筆，後面的訂單、採購、生產全部跟著錯，所以它是整套系統的地基。</p><div class="meta"><span>講授 1 小時｜實作 2 小時｜模擬第 1 關：新客戶與新產品上線</span></div></div></header>
+<div class="hw">
+<aside class="side" aria-label="週次"></aside>
+<article class="doc">
+<section class="goal"><h2>本週目標</h2><ol>
+<li>說明主資料為什麼重要，以及主資料管理要管什麼。</li>
+<li>設計一套料號編碼原則。</li>
+<li>看懂物料清單（BOM）的結構。</li>
+<li>完成料號、BOM、客戶、供應商四個維護畫面（新增、查詢、修改、刪除）。</li>
+<li>為主資料加上防呆與變更紀錄。</li>
+</ol></section>
+
+<section><h2>課前預習</h2><ul>
+<li>確認第 5 週的資料表已經在 Supabase 建好。</li>
+<li>到超商拿起任何一樣商品，找找條碼和品名，想想超商的系統要記這個商品的哪些資料。</li>
+</ul></section>
+
+<section class="case"><h2>本週個案：同一種光阻，三個料號</h2>
+<p>嶺芯的採購發現，同一款 KrF 光阻在系統裡有三個料號：PR-001、PR-KRF-01、光阻KrF。三個料號各自有庫存，系統顯示每個都快用完，於是採購下了三張單，倉庫一下子堆了三倍的光阻。而光阻有使用期限，最後報廢了將近 200 萬元。</p>
+<p class="q">這個問題是怎麼發生的？只把三個料號合併就夠了嗎？要怎麼設計，才能讓它不再發生？</p>
+</section>
+
+<section><h2>講授重點</h2>
+<h3>1. 主資料是系統的地基</h3>
+<p>上週提到，<dfn>主資料</dfn>是被大量參照、不常變動的資料。一筆料號會被訂單、採購單、工單、庫存、成本反覆引用，錯一個字，所有地方都跟著錯。<dfn>主資料管理</dfn>（<dfn>MDM</dfn>）就是確保主資料「只有一份、正確、即時更新」的一套制度和工具。</p>
+<p class="tip">業界常說的「單一真實來源」（Single Source of Truth）就是這個意思：每一種資料只能有一個正式版本。</p>
+
+<h3>2. 料號編碼原則</h3>
+<p><dfn>料號</dfn>是每一種物料的身分證號碼。常見兩種編法：</p>
+<div class="tbl"><table><thead><tr><th>方式</th><th>例子</th><th>優點</th><th>缺點</th></tr></thead><tbody>
+<tr><th>有意義編碼</th><td>RM-PR-KRF-001（原料－光阻－KrF－流水號）</td><td>看編號就知道是什麼</td><td>分類改變時編號就不準了</td></tr>
+<tr><th>無意義編碼</th><td>100245</td><td>永遠不必改</td><td>要查系統才知道是什麼</td></tr>
+</tbody></table></div>
+<p>實務上常用「短的分類碼加流水號」，並把規格放在其他欄位。嶺芯的建議規則：</p>
+<ul>
+<li><code>FG</code> 成品晶圓、<code>RM</code> 原物料、<code>SP</code> 備品零件。</li>
+<li>第二段是類別：<code>WF</code> 矽晶圓、<code>PR</code> 光阻、<code>GS</code> 特殊氣體、<code>CH</code> 化學品。</li>
+<li>最後是 4 碼流水號，例如 <code>RM-PR-0001</code>。</li>
+</ul>
+
+<h3>3. 物料清單 BOM</h3>
+<p><dfn>BOM</dfn>（物料清單）記錄「做一個產品要用哪些材料、各要多少」。就像食譜：做一份蛋糕要幾顆蛋、多少麵粉。</p>
+<figure class="fig"><svg viewBox="0 0 760 250" role="img" aria-label="一片成品晶圓的物料清單樹狀圖">
+<g font-family="Noto Sans TC,sans-serif" text-anchor="middle" font-size="14">
+<rect x="270" y="16" width="220" height="56" rx="8" fill="#063f3b"/><text x="380" y="40" fill="#fff" font-weight="700" font-size="16">FG-WF-0001</text><text x="380" y="60" fill="#9fe3d4">8 吋 0.18 微米成品晶圓 ×1 片</text>
+<g stroke="#0e7a6f" stroke-width="2.5" fill="none"><path d="M380 72V100H95V130M380 100H285V130M380 100H475V130M380 100H665V130"/></g>
+<g fill="#e7f4f1" stroke="#063f3b"><rect x="20" y="130" width="150" height="70" rx="8"/><rect x="210" y="130" width="150" height="70" rx="8"/><rect x="400" y="130" width="150" height="70" rx="8"/><rect x="590" y="130" width="150" height="70" rx="8"/></g>
+<g fill="#063f3b"><text x="95" y="156" font-weight="700">RM-WF-0001</text><text x="95" y="176">8 吋矽晶圓</text><text x="95" y="194">1 片</text>
+<text x="285" y="156" font-weight="700">RM-PR-0001</text><text x="285" y="176">KrF 光阻</text><text x="285" y="194">12 毫升</text>
+<text x="475" y="156" font-weight="700">RM-GS-0003</text><text x="475" y="176">特殊氣體</text><text x="475" y="194">0.4 公升</text>
+<text x="665" y="156" font-weight="700">RM-CH-0002</text><text x="665" y="176">研磨液</text><text x="665" y="194">30 毫升</text></g>
+<text x="380" y="236" fill="#565d66">用量為教學示意數字。實際用量依製程而定，通常由工程部門提供。</text></g></svg></figure>
+<p>BOM 是 ERP 計算「要買多少料」的依據：接了 2,000 片的訂單，系統就能用 BOM 算出要多少光阻、多少氣體。第 10 週的 MRP 就是從這裡開始算。</p>
+
+<h3>4. 客戶與供應商主檔</h3>
+<p>客戶主檔記錄名稱、統一編號、地址、付款條件、信用額度；供應商主檔記錄名稱、統一編號、交貨前置時間、付款帳戶。其中「付款帳戶」是詐騙最常攻擊的欄位。</p>
+
+<h3>5. 主資料的內部控制</h3>
+<p><dfn>內部控制</dfn>是企業為了防止錯誤和舞弊而設計的制度。主資料常見的控制有：</p>
+<ul>
+<li><b>防呆</b>：新增料號前自動檢查名稱或規格相似的料號，避免重複建立。</li>
+<li><b>職能分工</b>：建立供應商的人，不能同時是付款的人。</li>
+<li><b>雙人覆核</b>：修改供應商的銀行帳戶，要第二個人核准才生效。</li>
+<li><b>變更紀錄</b>：誰、什麼時候、改了什麼，全部留下紀錄，稱為<dfn>稽核軌跡</dfn>。</li>
+</ul>
+<p class="tip">SAP 對照：料號主檔在 SAP 稱為 Material Master，建立的交易代碼是 MM01；BOM 用 CS01 建立；客戶和供應商統一用 Business Partner 管理。</p>
+</section>
+
+<section><h2>實作步驟</h2>
+<ol class="steps">
+<li><b>規劃畫面</b>你的系統從這週開始有多個功能，請 AI 先做一個左側選單的版型，選單項目有：首頁、料號、BOM、客戶、供應商，之後每週再往下加。</li>
+<li><b>做料號維護畫面</b>
+<div class="prompt">請幫我在現有系統中新增「料號維護」頁面，資料來自 Supabase 的 items 資料表（欄位：item_no, name, category, spec, unit, safety_stock, shelf_life_days, is_active）。
+功能：
+1. 列表可用料號或名稱搜尋，可依類別篩選。
+2. 新增料號時，料號依規則自動產生：類型碼-類別碼-4 碼流水號（例如 RM-PR-0001）。
+3. 新增前檢查是否有名稱相似的料號，若有，跳出提示讓使用者確認。
+4. 可以修改；不能直接刪除已被使用的料號，只能設為停用（is_active = false）。
+5. 必填欄位沒填時顯示中文提示。
+請沿用現有的登入與版型，給我完整程式碼並說明要改哪些檔案。</div></li>
+<li><b>做 BOM 畫面</b>選一個成品料號，可以加入多個原料與用量。顯示時用樹狀或縮排呈現，並能算出「做 N 片需要多少原料」。</li>
+<li><b>做客戶與供應商畫面</b>同樣有新增、查詢、修改、停用。統一編號要檢查是 8 位數字。</li>
+<li><b>加上變更紀錄</b>請 AI 建立一張 <code>audit_logs</code> 資料表，任何主資料被修改時，記錄修改人、時間、欄位、舊值與新值。在供應商畫面顯示「變更歷史」。</li>
+<li><b>輸入正式資料</b>輸入模擬平台提供的嶺芯主資料：至少 10 個料號、2 個成品的 BOM、5 個客戶、5 個供應商。</li>
+<li><b>對照 SAP</b>觀看老師示範的 SAP 料號建立（MM01）流程，寫下 SAP 比你的系統多了哪些欄位，你覺得為什麼需要它們。</li>
+</ol>
+<p class="warn">本週繳交：主資料模組網址、SAP 對照心得三點。</p>
+</section>
+
+<section><h2>模擬關卡與事件卡</h2>
+<div class="sim"><h3>第 1 關：新客戶與新產品上線</h3>
+<p>模擬平台通知：一家新客戶要下單一款新產品。你必須在時限內建好客戶主檔、新成品料號和它的 BOM，平台才會放行第一張訂單。資料有錯（例如統編錯誤、BOM 漏料），平台會在後續關卡讓你付出代價。</p>
+<div class="card"><span>事件卡</span><b>供應商來信：「我們的匯款帳戶變更了」</b><p>你收到一封看起來是氣體供應商寄來的信，要求把付款帳戶改到海外銀行。這是常見的商業電子郵件詐騙（BEC）手法。你的系統要怎麼設計，才不會讓一封信就改掉付款帳戶？</p></div>
+</div>
+</section>
+
+<section><h2>課後理論閱讀</h2><div class="theory">
+<h3>資料治理</h3>
+<p>資料治理是企業層級的「資料管理制度」：規定每種資料的負責單位（Data Owner）、建立與修改流程、品質標準與檢查頻率。例如料號由工程部門負責建立，採購只能使用，不能自己新增。</p>
+<h3>主資料品質的四個面向</h3>
+<p>完整性（該填的都有填）、正確性（內容是對的）、一致性（同一件事在各系統寫法相同）、唯一性（沒有重複）。個案中的光阻問題，就是唯一性出了問題。</p>
+<h3>BOM 的種類</h3>
+<p>單階 BOM 只列直接用料；多階 BOM 會一路展開到最底層原料。依用途還有工程 BOM（設計用）與製造 BOM（生產用），兩者常常不同，ERP 使用的是製造 BOM。</p>
+<h3>內部控制的五大要素</h3>
+<p>國際通用的 COSO 架構把內部控制分成控制環境、風險評估、控制活動、資訊與溝通、監督五大要素。系統裡的權限、覆核和稽核軌跡，都屬於「控制活動」。</p>
+</div></section>
+
+<section class="quiz"><h2>自我檢核</h2>
+<details><summary>1. 為什麼主資料錯了影響特別大？</summary><p>主資料被訂單、採購、工單、庫存、成本反覆參照，一處錯誤會擴散到所有相關交易。</p></details>
+<details><summary>2. 已經被訂單使用的料號，為什麼不能直接刪除？</summary><p>刪除後歷史訂單會找不到料號，報表和追溯都會出錯。應該改成停用。</p></details>
+<details><summary>3. BOM 在 ERP 裡最主要的用途是什麼？</summary><p>計算生產一定數量的產品需要多少原物料，作為採購與備料的依據。</p></details>
+<details><summary>4. 如何防範供應商帳戶被冒名變更？</summary><p>帳戶變更需第二人覆核、用原有聯絡電話回撥確認、保留變更紀錄，且建立供應商與付款的人分開。</p></details>
+</section>
+
+<section class="res"><h2>延伸資源</h2><ul>
+<li><a href="https://www.coso.org/">COSO 內部控制架構（英文）</a></li>
+<li><a href="https://www.sap.com/products/erp/what-is-erp.html">SAP：什麼是 ERP</a></li>
+</ul></section>
+<section id="kw"><h2>本週關鍵字</h2><p class="note">內文中有虛線底的詞，點一下就會出現解說。所有學期關鍵字請看<a href="glossary.html">關鍵字總表</a>。</p><div class="kw"></div></section>
+<div class="pn"></div>
+</article>
+</div>
+<script src="glossary.js"></script>
+<script src="handout.js"></script>
+</body>
+</html>
