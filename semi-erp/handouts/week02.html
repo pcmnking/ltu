@@ -84,6 +84,16 @@ DELETE FROM wafer_lots WHERE lot_id = 'LX2603-003';</code></pre>
 <p>為了保護資料，Supabase 預設開啟<dfn>資料列層級安全</dfn>（<dfn>RLS</dfn>）。開啟後，必須另外設定規則（Policy），網頁才讀得到資料。這是今天實作最容易卡住的地方。</p>
 </section>
 
+<section class="cmp"><h2>業界比較：資料要存在哪裡？</h2>
+<div class="tbl"><table><thead><tr><th>選擇</th><th>特色</th><th>適合情境</th><th>要注意</th></tr></thead><tbody>
+<tr><th>Excel 試算表</th><td>人人會用、上手最快</td><td>個人、小量資料</td><td>多人同時修改容易打架，沒有權限控管與稽核軌跡</td></tr>
+<tr><th>Supabase（本課程）</th><td>雲端 PostgreSQL，附登入、API、權限</td><td>中小型應用、快速開發</td><td>要自己設定 RLS；免費方案有用量限制</td></tr>
+<tr><th>Firebase（Google）</th><td>文件式資料庫，行動 App 常用</td><td>即時聊天、App</td><td>不是關聯式資料庫，複雜的報表與交易較難做</td></tr>
+<tr><th>企業自建資料庫</th><td>Oracle、SQL Server、PostgreSQL 架在公司機房</td><td>大型企業、ERP 後端</td><td>需要資料庫管理人員，硬體與授權成本高</td></tr>
+</tbody></table></div>
+<p class="q">想一想：為什麼 ERP 幾乎都用關聯式資料庫，而不是 Excel 或文件式資料庫？提示：想想第 2 週的主鍵、外鍵與 ACID。</p>
+</section>
+
 <section><h2>實作步驟</h2>
 <ol class="steps">
 <li><b>建立 Supabase 專案</b>登入 Supabase，按 New project，名稱填 <code>my-erp</code>，設定一組資料庫密碼並記下來，區域選離台灣近的（例如 Northeast Asia (Tokyo)），按 Create。</li>
