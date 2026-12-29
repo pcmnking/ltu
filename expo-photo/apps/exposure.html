@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>曝光三要素模擬器</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning tool for a photography class
+   IDEA a camera's rear LCD and control dials
+   PICTURE the live viewfinder: a product still life that brightens, blurs and grains as settings change
+   COLOUR graphite body, warm paper panels, signal orange accent
+   TYPE Barlow Condensed for camera readouts + Noto Sans TC
+   LAYOUT viewfinder left 60%, dials right; phone: title, viewfinder, dials, missions */
+:root{color-scheme:light dark;--bg:light-dark(#f3f1ec,#141414);--ink:light-dark(#1b1b1b,#ecebe7);--panel:light-dark(#ffffff,#1f1f1f);--line:light-dark(#d9d5cc,#333);--body:#1c1d1f;--acc:#ff5a1f;--ok:#2fae66;--mut:light-dark(#6b675f,#a19d95)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.top{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 20px;padding:20px max(4vw,16px) 8px}
+.top h1{font-size:clamp(28px,4vw,40px);line-height:1.05;margin:0;letter-spacing:-.02em;font-weight:900}
+.top p{margin:0;color:var(--mut)}
+.top .back{margin-left:auto;font-size:15px;text-decoration:none;border:1px solid var(--line);padding:6px 12px;border-radius:8px}
+.main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;padding:8px max(4vw,16px) 24px}
+.cam{align-self:start;background:var(--body);border-radius:18px;padding:14px;box-shadow:inset 0 1px 0 #ffffff14}
+.vf{position:relative;aspect-ratio:3/2;border-radius:8px;overflow:hidden;background:#000}
+.vf canvas{position:absolute;inset:0;width:100%;height:100%}
+.hud{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;color:#f2f2f2;font:600 22px/1 "Barlow Condensed",sans-serif;padding:12px 4px 2px}
+.hud .m{background:var(--acc);color:#111;padding:2px 8px;border-radius:4px}
+.meter{display:flex;align-items:center;gap:6px;margin-left:auto;font-size:15px}
+.scale{position:relative;width:150px;height:22px;background:repeating-linear-gradient(90deg,#888 0 1px,transparent 1px 25px);background-position:0 12px;background-size:100% 10px;background-repeat:repeat-x}
+.scale i{position:absolute;top:0;width:3px;height:12px;background:var(--acc);transform:translateX(-1px);transition:left .15s}
+.scale b{position:absolute;left:50%;top:10px;width:2px;height:12px;background:#fff}
+.side{display:grid;gap:12px;align-content:start}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+.box h2{font-size:17px;margin:0 0 8px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{font:inherit;font-size:14px;min-height:40px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dial{display:grid;grid-template-columns:4.5em minmax(0,1fr) 4.6em;align-items:center;gap:10px;margin:10px 0}
+.dial label{font-weight:700}
+.dial output{font:700 24px/1 "Barlow Condensed",sans-serif;text-align:right;white-space:nowrap}
+input[type=range]{width:100%;height:44px;accent-color:var(--acc);background:transparent}
+input[type=range]:disabled{opacity:.35}
+.note{font-size:13px;color:var(--mut);margin:6px 0 0}
+.chk{display:flex;align-items:center;gap:8px;min-height:40px;font-size:15px}
+.chk input{width:20px;height:20px;accent-color:var(--acc)}
+#hist{width:100%;height:90px;display:block;background:#111;border-radius:6px}
+.status{font-weight:700;margin-top:8px}
+.lower{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;padding:0 max(4vw,16px) 40px}
+.mis{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.mis li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;align-items:start;padding:10px;border:1px solid var(--line);border-radius:10px}
+.mis li.done{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 10%,transparent)}
+.mis .ic{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:14px;font-weight:900}
+.mis li.done .ic{background:var(--ok);border-color:var(--ok);color:#fff}
+.mis b{display:block}.mis span{font-size:14px;color:var(--mut)}
+.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tri div{border-top:4px solid var(--acc);padding-top:8px;font-size:14px}
+.tri h3{margin:0 0 4px;font-size:16px}
+.alt{font:600 18px/1.5 "Barlow Condensed",sans-serif;display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px}
+.alt span{border:1px solid var(--line);border-radius:6px;padding:2px 8px}
+@media(max-width:900px){.main,.lower{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.tri{grid-template-columns:minmax(0,1fr)}.hud{font-size:19px}.scale{width:110px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>曝光三要素模擬器</h1>
+  <p>調光圈、快門、ISO，看商品照怎麼變</p>
+  <a class="back" href="index.html">回模擬實驗室</a>
+</header>
+
+<section class="main">
+  <div class="cam">
+    <div class="vf"><canvas id="cv" aria-label="模擬觀景窗畫面"></canvas></div>
+    <div class="hud">
+      <span class="m" id="hMode">M</span>
+      <span id="hS">1/125</span><span id="hA">F2.8</span><span id="hI">ISO 400</span>
+      <span class="meter"><span>-3</span><span class="scale"><b></b><i id="mk"></i></span><span>+3</span></span>
+    </div>
+  </div>
+
+  <div class="side">
+    <div class="box">
+      <h2>器材</h2>
+      <div class="seg" id="devs"></div>
+      <p class="note" id="devNote"></p>
+    </div>
+    <div class="box">
+      <h2>光線環境</h2>
+      <div class="seg" id="scenes"></div>
+      <div class="dial"><label for="rE">光線微調</label><input type="range" id="rE" min="-3" max="3" step="0.333333" value="0"><output id="oE"></output></div>
+      <div class="dial"><label for="rW">風車轉速</label><input type="range" id="rW" min="0" max="3" step="0.1" value="1.2"><output id="oW"></output></div>
+      <div class="dial"><label for="rB">背景距離</label><input type="range" id="rB" min="0.3" max="6" step="0.1" value="2"><output id="oB"></output></div>
+      <p class="note">光線微調模擬雲遮住太陽或多開一盞燈；背景離商品越遠，越容易拍糊。</p>
+    </div>
+    <div class="box">
+      <h2>拍攝模式</h2>
+      <div class="seg" id="modes"></div>
+      <div class="dial"><label for="rA">光圈</label><input type="range" id="rA" min="0" max="1" step="1"><output id="oA"></output></div>
+      <div class="dial"><label for="rS">快門</label><input type="range" id="rS" min="0" max="1" step="1"><output id="oS"></output></div>
+      <div class="dial"><label for="rI">ISO</label><input type="range" id="rI" min="0" max="1" step="1"><output id="oI"></output></div>
+      <label class="chk"><input type="checkbox" id="tri"> 使用腳架</label>
+      <canvas id="hist" aria-label="亮度直方圖"></canvas>
+      <div class="status" id="st"></div>
+    </div>
+  </div>
+</section>
+
+<section class="lower">
+  <div class="box">
+    <h2>拍攝任務</h2>
+    <ul class="mis" id="mis"></ul>
+  </div>
+  <div class="box">
+    <h2>三個要素各管什麼</h2>
+    <div class="tri">
+      <div><h3>光圈 F 值</h3>數字越小，進光越多、背景越模糊。商品主圖常用 F2.8 以下拍出主體突出；整組商品要清楚時收到 F8–F11。</div>
+      <div><h3>快門速度</h3>越快越能凍結動作，越慢越亮但會出現動態模糊。手持建議不慢於 1/60 秒，慢於這個要用腳架或雲台。</div>
+      <div><h3>ISO 感光度</h3>數字越大越亮，但雜訊越多。感光元件越小（手機、口袋相機）雜訊越早出現。</div>
+    </div>
+    <p class="note" style="margin-top:12px">同樣亮度的其他組合（光圈每開一格，快門就快一格）：</p>
+    <div class="alt" id="alt"></div>
+  </div>
+</section>
+
+<script>
+{
+const AP=[1.4,1.6,1.8,2,2.2,2.5,2.8,3.2,3.5,4,4.5,5,5.6,6.3,7.1,8,9,10,11,13,14,16,18,20,22];
+const SH=["1/8000","1/6400","1/5000","1/4000","1/3200","1/2500","1/2000","1/1600","1/1250","1/1000","1/800","1/640","1/500","1/400","1/320","1/250","1/200","1/160","1/125","1/100","1/80","1/60","1/50","1/40","1/30","1/25","1/20","1/15","1/13","1/10","1/8","1/6","1/5","1/4","1/3","1/2.5","1/2","1/1.6","1/1.3","1\"","1.3\"","1.6\"","2\"","2.5\"","3.2\"","4\"","5\"","6\"","8\"","10\"","13\"","15\"","20\"","25\"","30\""];
+const sv=s=>s.startsWith("1/")?1/parseFloat(s.slice(2)):parseFloat(s);
+const ISO=[50,64,80,100,125,160,200,250,320,400,500,640,800,1000,1250,1600,2000,2500,3200,4000,5000,6400,8000,10000,12800,16000,20000,25600];
+const DEV=[
+ {id:"ff",name:"單眼 全片幅",a:[1.4,22],s:["1/8000","30\""],i:[100,25600],sensor:1,noise:1,stab:0,note:"感光元件最大，背景最容易拍糊，高 ISO 也最乾淨。"},
+ {id:"aps",name:"單眼 APS-C",a:[1.4,22],s:["1/8000","30\""],i:[100,25600],sensor:.67,noise:1.4,stab:0,note:"多數入門單眼。同光圈下虛化約為全片幅的三分之二。"},
+ {id:"ph",name:"手機",a:[1.8,1.8],s:["1/8000","2\""],i:[50,3200],sensor:.25,noise:3,stab:.4,note:"光圈固定，背景很難自然變糊；人像模式是軟體模擬的虛化。請在專業模式下操作快門與 ISO。"},
+ {id:"pk",name:"口袋雲台相機",a:[2,2],s:["1/8000","1/2"],i:[50,6400],sensor:.37,noise:2,stab:.85,note:"以 DJI Osmo Pocket 系列為例：光圈固定、三軸雲台防手震。光圈與範圍為模擬值，請以實機規格為準。"}
+];
+const SC=[
+ {id:"sun",name:"晴天戶外",ev:15,tint:[1.04,1,.94],moving:1},
+ {id:"cloud",name:"陰天",ev:12,tint:[.96,1,1.05],moving:1},
+ {id:"in",name:"室內明亮",ev:9,tint:[1.06,1,.9],moving:1},
+ {id:"studio",name:"攝影棚燈",ev:11,tint:[1,1,1],moving:1},
+ {id:"night",name:"夜景",ev:4,tint:[1.1,.95,.8],moving:1}
+];
+const MODES=[{id:"M",name:"M 全手動"},{id:"A",name:"A 光圈優先"},{id:"S",name:"S 快門優先"}];
+const st={dev:DEV[0],sc:SC[2],mode:"M",a:6,s:18,i:3,tri:false,ev:0,spin:1.2,bgd:2};
+const $=id=>document.getElementById(id);
+const cv=$("cv"),ctx=cv.getContext("2d",{willReadFrequently:true});
+const hc=$("hist"),hx=hc.getContext("2d");
+const hasFilter=typeof ctx.filter==="string";
+const L=()=>({A:AP.filter(v=>v>=st.dev.a[0]&&v<=st.dev.a[1]),S:SH.filter(v=>sv(v)>=sv(st.dev.s[0])-1e-9&&sv(v)<=sv(st.dev.s[1])+1e-9),I:ISO.filter(v=>v>=st.dev.i[0]&&v<=st.dev.i[1])});
+const vals=()=>{const l=L();return{N:l.A[st.a],t:sv(l.S[st.s]),ts:l.S[st.s],iso:l.I[st.i]}};
+const camEV=(N,t,iso)=>Math.log2(N*N/t)-Math.log2(iso/100);
+const sev=()=>st.sc.ev+st.ev;
+const off=()=>{const v=vals();return sev()-camEV(v.N,v.t,v.iso)};
+
+function seg(el,arr,cur,fn){el.innerHTML=arr.map(o=>`<button type="button" data-id="${o.id}" aria-pressed="${o.id===cur}">${o.name}</button>`).join("");el.onclick=e=>{const b=e.target.closest("button");if(b)fn(b.dataset.id)}}
+function clampIdx(){const l=L();st.a=Math.min(st.a,l.A.length-1);st.s=Math.min(st.s,l.S.length-1);st.i=Math.min(st.i,l.I.length-1)}
+function auto(){const l=L(),v=vals();
+ if(st.mode==="A"){let best=0,bd=1e9;l.S.forEach((s,k)=>{const d=Math.abs(sev()-camEV(v.N,sv(s),v.iso));if(d<bd){bd=d;best=k}});st.s=best}
+ if(st.mode==="S"){let best=0,bd=1e9;l.A.forEach((a,k)=>{const d=Math.abs(sev()-camEV(a,v.t,v.iso));if(d<bd){bd=d;best=k}});st.a=best}}
+function ui(){
+ seg($("devs"),DEV,st.dev.id,id=>{st.dev=DEV.find(d=>d.id===id);clampIdx();ui()});
+ seg($("scenes"),SC,st.sc.id,id=>{st.sc=SC.find(d=>d.id===id);ui()});
+ seg($("modes"),MODES,st.mode,id=>{st.mode=id;ui()});
+ $("devNote").textContent=st.dev.note;
+ clampIdx();auto();
+ const l=L();
+ [["rA",l.A,st.a],["rS",l.S,st.s],["rI",l.I,st.i]].forEach(([id,arr,v])=>{const r=$(id);r.max=arr.length-1;r.value=v});
+ $("rA").disabled=l.A.length<2||st.mode==="S";$("rS").disabled=st.mode==="A";
+ const v=vals();
+ $("oA").textContent="F"+v.N;$("oS").textContent=v.ts;$("oI").textContent=v.iso;
+ $("hMode").textContent=st.mode;$("hS").textContent=v.ts;$("hA").textContent="F"+v.N;$("hI").textContent="ISO "+v.iso;
+ const o=off();$("mk").style.left=(50+Math.max(-3,Math.min(3,o))/3*50)+"%";
+ const txt=Math.abs(o)<=.5?"曝光正確":o>0?`過曝 +${o.toFixed(1)} EV：畫面太亮，亮部細節消失`:`曝光不足 ${o.toFixed(1)} EV：畫面太暗`;
+ $("st").textContent=txt;$("st").style.color=Math.abs(o)<=.5?"var(--ok)":"var(--acc)";
+ const alt=[];for(let d=-3;d<=3;d++){if(!d)continue;const ai=st.a+d*3;if(ai<0||ai>=l.A.length)continue;const N=l.A[ai];const tt=v.t*(N*N)/(v.N*v.N);let bk=0,bd=1e9;l.S.forEach((s,k)=>{const q=Math.abs(Math.log2(sv(s)/tt));if(q<bd){bd=q;bk=k}});if(bd<.4)alt.push(`F${N} · ${l.S[bk]} · ISO ${v.iso}`)}
+ $("alt").innerHTML=alt.length?alt.map(a=>`<span>${a}</span>`).join(""):"<span>此器材光圈固定，請改用快門與 ISO 互換</span>";
+ missions();
+}
+["rA","rS","rI"].forEach(id=>$(id).addEventListener("input",e=>{const k={rA:"a",rS:"s",rI:"i"}[id];st[k]=+e.target.value;ui()}));
+$("tri").addEventListener("change",e=>{st.tri=e.target.checked;ui()});
+const sub=()=>{$("oE").textContent=(st.ev>0?"+":"")+st.ev.toFixed(1)+" EV";$("oW").textContent=st.spin.toFixed(1)+" 圈/秒";$("oB").textContent=st.bgd.toFixed(1)+" m"};
+$("rE").addEventListener("input",e=>{st.ev=Math.round(+e.target.value*3)/3;sub();ui()});
+$("rW").addEventListener("input",e=>{st.spin=+e.target.value;sub()});
+$("rB").addEventListener("input",e=>{st.bgd=+e.target.value;sub()});
+sub();
+
+const MIS=[
+ {t:"正確曝光",d:"任何器材、任何光線，讓測光表停在 ±0.5 EV 內。",f:o=>Math.abs(o.o)<=.5},
+ {t:"背景虛化的商品主圖",d:"用單眼、光圈 F2.8 或更大，曝光正確。",f:o=>o.v.N<=2.8&&st.dev.sensor>=.6&&Math.abs(o.o)<=.7},
+ {t:"凍結轉動中的風車",d:"快門 1/1000 秒或更快，曝光正確（提示：開大光圈或拉高 ISO）。",f:o=>o.v.t<=1/1000&&Math.abs(o.o)<=.7},
+ {t:"拍出風車的動態感",d:"快門 1/15 秒或更慢，畫面其他部分不能晃（腳架或雲台），曝光正確。",f:o=>o.v.t>=1/15&&(st.tri||st.dev.stab>.8)&&Math.abs(o.o)<=.7},
+ {t:"乾淨的夜景商品照",d:"夜景光線下，ISO 800 以下、畫面不晃，曝光正確。",f:o=>st.sc.id==="night"&&o.v.iso<=800&&(st.tri||st.dev.stab>.8)&&Math.abs(o.o)<=.7}
+];
+const done=new Set();
+function missions(){const o={o:off(),v:vals()};MIS.forEach((m,k)=>{if(m.f(o))done.add(k)});
+ $("mis").innerHTML=MIS.map((m,k)=>`<li class="${done.has(k)?"done":""}"><span class="ic">${done.has(k)?"✓":k+1}</span><div><b>${m.t}</b><span>${m.d}</span></div></li>`).join("")}
+
+/* ---------- scene drawing ---------- */
+const bg=document.createElement("canvas"),fg=document.createElement("canvas"),wm=document.createElement("canvas"),tmp=document.createElement("canvas");
+let W=0,H=0;
+function size(){const r=cv.getBoundingClientRect();const k=Math.min(1.5,devicePixelRatio||1);W=Math.max(300,Math.min(960,Math.round(r.width*k)));H=Math.round(W*2/3);[cv,bg,fg,wm,tmp].forEach(c=>{c.width=W;c.height=H});drawBg();drawFg()}
+function drawBg(){const g=bg.getContext("2d");g.clearRect(0,0,W,H);
+ let gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,"#c9c2b4");gr.addColorStop(1,"#8f8676");g.fillStyle=gr;g.fillRect(0,0,W,H);
+ g.fillStyle="#e9e4d8";g.fillRect(W*.06,H*.08,W*.26,H*.42);g.fillStyle="#b9d3e6";g.fillRect(W*.075,H*.1,W*.23,H*.38);
+ g.fillStyle="#e9e4d8";g.fillRect(W*.185,H*.1,W*.008,H*.38);g.fillRect(W*.075,H*.28,W*.23,H*.008);
+ g.fillStyle="#6d5a45";g.fillRect(W*.55,H*.3,W*.4,H*.025);
+ const cols=["#d24b3e","#2f6f8f","#e2b23c","#3f8f5a","#7b4f9a"];
+ for(let k=0;k<7;k++){g.fillStyle=cols[k%5];g.fillRect(W*(.57+k*.05),H*(.18+(k%3)*.02),W*.035,H*(.12-(k%3)*.02))}
+ g.fillStyle="#3f6f3a";for(let k=0;k<9;k++){g.beginPath();g.ellipse(W*.43+Math.cos(k)*W*.04,H*.28+Math.sin(k*1.7)*H*.06,W*.03,H*.05,k,0,7);g.fill()}
+ g.fillStyle="#5a4632";g.fillRect(W*.415,H*.36,W*.03,H*.2);
+ for(let k=0;k<14;k++){const x=W*(.05+k*.068),y=H*(.04+(k%2)*.03);g.fillStyle="rgba(255,236,190,.95)";g.beginPath();g.arc(x,y,W*.007,0,7);g.fill()}
+}
+function drawFg(){const g=fg.getContext("2d");g.clearRect(0,0,W,H);
+ let gr=g.createLinearGradient(0,H*.58,0,H);gr.addColorStop(0,"#a07752");gr.addColorStop(1,"#6e4d31");g.fillStyle=gr;g.fillRect(0,H*.6,W,H*.4);
+ g.fillStyle="rgba(0,0,0,.25)";g.beginPath();g.ellipse(W*.5,H*.86,W*.14,H*.03,0,0,7);g.fill();
+ const x=W*.5,y=H*.86,bw=W*.11,bh=H*.36;
+ gr=g.createLinearGradient(x-bw/2,0,x+bw/2,0);gr.addColorStop(0,"#1f5b57");gr.addColorStop(.35,"#5fb3a6");gr.addColorStop(.6,"#2b7d74");gr.addColorStop(1,"#123c39");
+ g.fillStyle=gr;g.beginPath();g.roundRect(x-bw/2,y-bh,bw,bh,W*.02);g.fill();
+ g.fillStyle="#f4efe4";g.fillRect(x-bw*.36,y-bh*.62,bw*.72,bh*.3);
+ g.fillStyle="#1c1c1c";g.font=`700 ${Math.round(W*.018)}px "Noto Sans TC",sans-serif`;g.textAlign="center";g.fillText("SEA SALT",x,y-bh*.5);
+ g.font=`${Math.round(W*.012)}px "Noto Sans TC",sans-serif`;g.fillText("100 ml",x,y-bh*.4);
+ g.fillStyle="#c9a24a";g.fillRect(x-bw*.18,y-bh-H*.07,bw*.36,H*.075);
+ g.fillStyle="rgba(255,255,255,.35)";g.fillRect(x-bw*.3,y-bh*.95,bw*.07,bh*.85);
+}
+function drawWm(time,t){const g=wm.getContext("2d");g.clearRect(0,0,W,H);
+ const cx=W*.76,cy=H*.5,R=H*.17,w=st.spin*Math.PI*2;
+ g.fillStyle="#555";g.fillRect(cx-W*.004,cy,W*.008,H*.36);
+ const n=Math.max(1,Math.min(48,Math.ceil(w*t/.06)));
+ for(let s=0;s<n;s++){const a=w*(time-t*(s/n));g.globalAlpha=1/(s+1);
+  for(let b=0;b<4;b++){const aa=a+b*Math.PI/2;g.fillStyle=["#ff5a1f","#ffd23f","#2f9bd6","#3fbf6f"][b];g.beginPath();g.moveTo(cx,cy);g.lineTo(cx+Math.cos(aa)*R,cy+Math.sin(aa)*R);g.lineTo(cx+Math.cos(aa+.45)*R*.7,cy+Math.sin(aa+.45)*R*.7);g.closePath();g.fill()}}
+ g.globalAlpha=1;g.fillStyle="#eee";g.beginPath();g.arc(cx,cy,W*.008,0,7);g.fill()}
+function blurDraw(dst,src,px){if(px<.4){dst.drawImage(src,0,0);return}
+ if(hasFilter){dst.filter=`blur(${px}px)`;dst.drawImage(src,0,0);dst.filter="none";return}
+ const k=Math.max(1,px/2),w=Math.max(8,Math.round(W/k)),h=Math.max(8,Math.round(H/k));tmp.width=w;tmp.height=h;const t=tmp.getContext("2d");t.drawImage(src,0,0,w,h);dst.imageSmoothingEnabled=true;dst.drawImage(tmp,0,0,W,H);tmp.width=W;tmp.height=H}
+let seed=1;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+function frame(now){
+ const v=vals(),o=off(),time=now/1000;
+ ctx.clearRect(0,0,W,H);
+ const dof=W*.05*st.dev.sensor*(1.4/v.N)*(st.dev.sensor<.5?.6:1)*Math.min(1.8,st.bgd/2);
+ const shake=st.tri?0:Math.max(0,Math.log2(v.t*60))*W*.004*(1-st.dev.stab);
+ const sc=document.createElement("canvas");sc.width=W;sc.height=H;const s=sc.getContext("2d");s.fillStyle="#aca392";s.fillRect(0,0,W,H);
+ blurDraw(s,bg,dof);s.drawImage(fg,0,0);drawWm(time,v.t);s.drawImage(wm,0,0);
+ blurDraw(ctx,sc,shake);
+ const img=ctx.getImageData(0,0,W,H),d=img.data,f=2**o,tn=st.sc.tint;
+ const sig=3.2*Math.sqrt(v.iso/100)*st.dev.noise,hist=new Uint32Array(64);seed=(Math.floor(time*24)%997)+1;
+ for(let p=0;p<d.length;p+=4){const nz=(rnd()+rnd()-1)*sig;
+  const r=Math.min(255,Math.max(0,d[p]*f*tn[0]+nz)),gg=Math.min(255,Math.max(0,d[p+1]*f*tn[1]+nz)),b=Math.min(255,Math.max(0,d[p+2]*f*tn[2]+nz));
+  d[p]=r;d[p+1]=gg;d[p+2]=b;hist[Math.min(63,((r*.3+gg*.59+b*.11)/4)|0)]++}
+ ctx.putImageData(img,0,0);
+ const hw=hc.width=hc.clientWidth*(devicePixelRatio||1),hh=hc.height=90*(devicePixelRatio||1);let mx=0;for(const c of hist)mx=Math.max(mx,c);
+ hx.fillStyle="#111";hx.fillRect(0,0,hw,hh);hx.fillStyle="#e8e8e8";
+ for(let k=0;k<64;k++){const bh=Math.sqrt(hist[k]/mx)*hh*.95;hx.fillRect(k*hw/64,hh-bh,hw/64-1,bh)}
+ if(hist[63]/(W*H)>.04){hx.fillStyle="#ff5a1f";hx.fillRect(hw-6,0,6,hh)}
+ if(hist[0]/(W*H)>.04){hx.fillStyle="#2f9bd6";hx.fillRect(0,0,6,hh)}
+}
+let last=0;const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function loop(now){if(now-last>40){frame(reduce?0:now);last=now}requestAnimationFrame(loop)}
+const ro=new ResizeObserver(size);ro.observe(cv);
+ui();size();requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
