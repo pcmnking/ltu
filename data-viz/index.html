@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>資料視覺化分析與應用</title>
-<meta name="description" content="用國際貿易、物流、金流與匯率數據，做出一頁看全局的國際商務戰情看板。每週先在模擬系統裡面對情境、做出決策，看到結果之後再回頭讀理論。主要工具是 Power BI。">
+<meta name="description" content="親手做出並上傳一個國際商務戰情看板網站。從第一個網頁開始，學會 CSS 樣式、圖片、DIV 區塊與版型配置，內容用國際貿易、物流、金流與匯率數據。每週搭配一個情境，做出決策、看到結果，再回頭讀理論。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/site.css">
 </head>
 <body class="data-viz">
 <nav class="band"><a href="../">所有課程</a></nav>
-<header class="hero"><div><h1>資料視覺化分析與應用</h1><p>用國際貿易、物流、金流與匯率數據，做出一頁看全局的國際商務戰情看板。每週先在模擬系統裡面對情境、做出決策，看到結果之後再回頭讀理論。主要工具是 Power BI。</p></div>
+<header class="hero"><div><h1>資料視覺化分析與應用</h1><p>親手做出並上傳一個國際商務戰情看板網站。從第一個網頁開始，學會 CSS 樣式、圖片、DIV 區塊與版型配置，內容用國際貿易、物流、金流與匯率數據。每週搭配一個情境，做出決策、看到結果，再回頭讀理論。</p></div>
 <svg viewBox="0 20 600 280" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
 <path d="M0 270H600V300H0Z" fill="#08172f"/><path d="M280 236h40v36h-40z" fill="#0a1c38"/><path d="M230 266h140v8H230z" fill="#2a4a7c"/>
 <rect x="90" y="36" width="420" height="204" rx="8" fill="#08172f"/><rect x="100" y="46" width="400" height="184" rx="3" fill="#123262"/>
@@ -35,24 +35,24 @@
 <p class="note">進度為暫定，實際安排以課堂公告為準。講義、簡報與影片會陸續放進「教材」欄。</p>
 <table><thead><tr><th scope="col">週</th><th scope="col">主題</th><th scope="col">內容</th><th scope="col">實作與作業</th><th scope="col">教材</th></tr></thead>
 <tbody>
-<tr id="week01"><th scope="row"><span>第 </span>1<span> 週</span></th><td class="t">國際商務戰情室導論</td><td data-l="內容">參觀完成版戰情看板，認識公司營運與關鍵指標</td><td data-l="實作與作業">公司健檢筆記</td><td class="m" data-l="教材"><a href="apps/sim-week1.html">戰情室模擬</a></td></tr>
-<tr id="week02"><th scope="row"><span>第 </span>2<span> 週</span></th><td class="t">國際數據地圖與決策流程</td><td data-l="內容">貿易、物流、金流、匯率、指數五大類資料；從數據到洞察、決策與結果</td><td data-l="實作與作業">分析需求單</td><td class="m" data-l="教材"><a href="apps/sim-week2.html">戰情室模擬</a></td></tr>
-<tr id="week03"><th scope="row"><span>第 </span>3<span> 週</span></th><td class="t">取得國際貿易數據</td><td data-l="內容">下載關務署與 UN Comtrade 資料，認識 HS 代碼、國別、FOB 與 CIF</td><td data-l="實作與作業">出口市場資料集</td><td class="m" data-l="教材"><a href="apps/sim-week3.html">戰情室模擬</a></td></tr>
-<tr id="week04"><th scope="row"><span>第 </span>4<span> 週</span></th><td class="t">匯率與金流</td><td data-l="內容">匯率時間序列、多幣別營收換算、匯兌損益</td><td data-l="實作與作業">匯率影響試算</td><td class="m" data-l="教材"><a href="apps/sim-week4.html">戰情室模擬</a></td></tr>
-<tr id="week05"><th scope="row"><span>第 </span>5<span> 週</span></th><td class="t">物流與運價指數</td><td data-l="內容">SCFI、WCI、BDI 趨勢；運費占成本比重</td><td data-l="實作與作業">運費敏感度分析</td><td class="m" data-l="教材"></td></tr>
-<tr id="week06"><th scope="row"><span>第 </span>6<span> 週</span></th><td class="t">景氣與總經指標</td><td data-l="內容">PMI、GDP、通膨、利率與訂單的領先落後關係</td><td data-l="實作與作業">景氣指標對照圖</td><td class="m" data-l="教材"></td></tr>
-<tr id="week07"><th scope="row"><span>第 </span>7<span> 週</span></th><td class="t">國際大數據整理</td><td data-l="內容">Power Query 合併多國、多幣別、不同頻率資料，統一日期與單位</td><td data-l="實作與作業">清洗流程紀錄</td><td class="m" data-l="教材"></td></tr>
-<tr id="week08"><th scope="row"><span>第 </span>8<span> 週</span></th><td class="t">國際數據視覺化原則</td><td data-l="內容">趨勢圖、地圖、瀑布圖（成本拆解）、子彈圖；避免誤導</td><td data-l="實作與作業">圖表改造 Before／After</td><td class="m" data-l="教材"></td></tr>
-<tr id="week09" class="exam"><th scope="row"><span>第 </span>9<span> 週</span></th><td class="t">期中關卡：單一事件決策</td><td data-l="內容">限時 90 分鐘，從事件、數據、圖表到決策</td><td data-l="實作與作業">期中決策報告</td><td class="m" data-l="教材"></td></tr>
-<tr id="week10"><th scope="row"><span>第 </span>10<span> 週</span></th><td class="t">戰情資料模型</td><td data-l="內容">Power BI 星狀結構：訂單、產品、國家、匯率、運價、日期表</td><td data-l="實作與作業">資料模型</td><td class="m" data-l="教材"></td></tr>
-<tr id="week11"><th scope="row"><span>第 </span>11<span> 週</span></th><td class="t">國際商務 KPI</td><td data-l="內容">DAX 計算本幣營收、到岸成本、毛利率、匯兌影響、準時交貨率</td><td data-l="實作與作業">KPI 量值庫</td><td class="m" data-l="教材"></td></tr>
-<tr id="week12"><th scope="row"><span>第 </span>12<span> 週</span></th><td class="t">戰情看板設計</td><td data-l="內容">一頁看全局：KPI 卡、紅黃綠燈號、世界地圖、趨勢、下鑽</td><td data-l="實作與作業">戰情看板 v1</td><td class="m" data-l="教材"></td></tr>
-<tr id="week13"><th scope="row"><span>第 </span>13<span> 週</span></th><td class="t">情境分析與 What-if</td><td data-l="內容">匯率、運價、關稅滑桿；敏感度與損益兩平</td><td data-l="實作與作業">情境模擬看板</td><td class="m" data-l="教材"></td></tr>
-<tr id="week14"><th scope="row"><span>第 </span>14<span> 週</span></th><td class="t">天災與供應鏈中斷</td><td data-l="內容">港口、氣象、交期資料；風險地圖</td><td data-l="實作與作業">風險應變決策書</td><td class="m" data-l="教材"></td></tr>
-<tr id="week15"><th scope="row"><span>第 </span>15<span> 週</span></th><td class="t">複合危機</td><td data-l="內容">匯率、運價、需求同時惡化</td><td data-l="實作與作業">危機決策回顧</td><td class="m" data-l="教材"></td></tr>
-<tr id="week16"><th scope="row"><span>第 </span>16<span> 週</span></th><td class="t">法遵、倫理與 AI 輔助</td><td data-l="內容">出口管制、制裁名單、個資跨境傳輸；用 AI 解讀看板並人工驗證</td><td data-l="實作與作業">法遵檢核表</td><td class="m" data-l="教材"></td></tr>
-<tr id="week17"><th scope="row"><span>第 </span>17<span> 週</span></th><td class="t">期末專案：經營一季</td><td data-l="內容">分組經營公司一季，每週即時決策</td><td data-l="實作與作業">戰情看板與決策日誌</td><td class="m" data-l="教材"></td></tr>
-<tr id="week18" class="exam"><th scope="row"><span>第 </span>18<span> 週</span></th><td class="t">期末董事會簡報</td><td data-l="內容">報告一季決策與結果，現場操作看板</td><td data-l="實作與作業">期末簡報、成果海報</td><td class="m" data-l="教材"></td></tr>
+<tr id="week01"><th scope="row"><span>第 </span>1<span> 週</span></th><td class="t">導論：製作網頁的設定</td><td data-l="內容">編輯器、網站資料夾、HTML 基本結構；情境：新台幣兩天升值 6.2%</td><td data-l="實作與作業">第一個網頁：公司健檢筆記</td><td class="m" data-l="教材"><a href="apps/sim-week1.html">戰情室模擬</a></td></tr>
+<tr id="week02"><th scope="row"><span>第 </span>2<span> 週</span></th><td class="t">導論：架構新網頁</td><td data-l="內容">標題、段落、清單、連結與多頁架構；情境：對美出口大增，預算怎麼分</td><td data-l="實作與作業">網站架構圖與首頁</td><td class="m" data-l="教材"><a href="apps/sim-week2.html">戰情室模擬</a></td></tr>
+<tr id="week03"><th scope="row"><span>第 </span>3<span> 週</span></th><td class="t">網頁編輯：CSS 樣式入門</td><td data-l="內容">文字、顏色、間距；取得貿易數據，兩國官方數字為什麼不同</td><td data-l="實作與作業">有樣式的數據來源說明頁</td><td class="m" data-l="教材"><a href="apps/sim-week3.html">戰情室模擬</a></td></tr>
+<tr id="week04"><th scope="row"><span>第 </span>4<span> 週</span></th><td class="t">網頁編輯：表格與樣式表</td><td data-l="內容">表格與 CSS 樣式表；匯率與金流，日圓貶值時怎麼報價</td><td data-l="實作與作業">匯率影響試算表格頁</td><td class="m" data-l="教材"><a href="apps/sim-week4.html">戰情室模擬</a></td></tr>
+<tr id="week05"><th scope="row"><span>第 </span>5<span> 週</span></th><td class="t">網頁編輯：插入圖片</td><td data-l="內容">圖片格式、尺寸、替代文字；物流與運價指數</td><td data-l="實作與作業">放入運價圖表的分析頁</td><td class="m" data-l="教材"></td></tr>
+<tr id="week06"><th scope="row"><span>第 </span>6<span> 週</span></th><td class="t">網頁編輯：圖片簡易編輯</td><td data-l="內容">裁切、壓縮、加標註；景氣與總經指標</td><td data-l="實作與作業">標註重點的景氣圖頁</td><td class="m" data-l="教材"></td></tr>
+<tr id="week07"><th scope="row"><span>第 </span>7<span> 週</span></th><td class="t">區塊功能：DIV 入門</td><td data-l="內容">DIV 的寬高、邊框、內外距；國際數據整理，統一日期、幣別與單位</td><td data-l="實作與作業">分區塊的數據頁</td><td class="m" data-l="教材"></td></tr>
+<tr id="week08"><th scope="row"><span>第 </span>8<span> 週</span></th><td class="t">區塊功能：DIV 並排與巢狀</td><td data-l="內容">圖表區與說明區；視覺化原則，選對圖表、避免誤導</td><td data-l="實作與作業">圖表改造 Before／After 頁</td><td class="m" data-l="教材"></td></tr>
+<tr id="week09" class="exam"><th scope="row"><span>第 </span>9<span> 週</span></th><td class="t">期中關卡：DIV 區塊製作</td><td data-l="內容">限時用 DIV 區塊完成一頁事件分析網頁，事件隨機抽選</td><td data-l="實作與作業">期中決策網頁</td><td class="m" data-l="教材"></td></tr>
+<tr id="week10"><th scope="row"><span>第 </span>10<span> 週</span></th><td class="t">區塊功能：KPI 卡與燈號</td><td data-l="內容">用 DIV 製作 KPI 卡與紅黃綠燈號；毛利率、到岸成本、準時交貨率</td><td data-l="實作與作業">KPI 區塊</td><td class="m" data-l="教材"></td></tr>
+<tr id="week11"><th scope="row"><span>第 </span>11<span> 週</span></th><td class="t">版型配置：繪製網頁版型</td><td data-l="內容">看板草圖與視覺動線；一眼看出哪裡出事</td><td data-l="實作與作業">版型草圖</td><td class="m" data-l="教材"></td></tr>
+<tr id="week12"><th scope="row"><span>第 </span>12<span> 週</span></th><td class="t">版型配置：佈局網頁元件</td><td data-l="內容">頁首、導覽列、主內容、側欄；戰情看板設計</td><td data-l="實作與作業">戰情看板 v1</td><td class="m" data-l="教材"></td></tr>
+<tr id="week13"><th scope="row"><span>第 </span>13<span> 週</span></th><td class="t">版型配置：情境並列與手機版面</td><td data-l="內容">調整元件配置；情境分析，美國加徵關稅怎麼辦</td><td data-l="實作與作業">情境比較頁</td><td class="m" data-l="教材"></td></tr>
+<tr id="week14"><th scope="row"><span>第 </span>14<span> 週</span></th><td class="t">版型配置：統一全站版型</td><td data-l="內容">全站版型與樣式一致；天災與供應鏈中斷</td><td data-l="實作與作業">風險應變頁、戰情看板 v2</td><td class="m" data-l="教材"></td></tr>
+<tr id="week15"><th scope="row"><span>第 </span>15<span> 週</span></th><td class="t">網頁上傳：範本套用與修改</td><td data-l="內容">挑選、套用與修改範本；匯率、運價、需求同時惡化的複合危機</td><td data-l="實作與作業">套用範本的危機決策頁</td><td class="m" data-l="教材"></td></tr>
+<tr id="week16"><th scope="row"><span>第 </span>16<span> 週</span></th><td class="t">網頁上傳：發布網站</td><td data-l="內容">檔案整理、上傳、檢查連結與圖片；圖文著作權、個資、AI 內容的人工驗證</td><td data-l="實作與作業">公開網址與上線檢核表</td><td class="m" data-l="教材"></td></tr>
+<tr id="week17"><th scope="row"><span>第 </span>17<span> 週</span></th><td class="t">期末專案：經營一季</td><td data-l="內容">更新並重新上傳網站；分組經營公司一季，處理隨機事件</td><td data-l="實作與作業">戰情看板網站與決策日誌</td><td class="m" data-l="教材"></td></tr>
+<tr id="week18" class="exam"><th scope="row"><span>第 </span>18<span> 週</span></th><td class="t">期末董事會簡報</td><td data-l="內容">報告一季決策與結果，現場操作已上線的網站</td><td data-l="實作與作業">期末簡報、成果海報</td><td class="m" data-l="教材"></td></tr>
 </tbody></table>
 </section>
 </main>
