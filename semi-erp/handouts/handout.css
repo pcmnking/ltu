@@ -91,3 +91,8 @@ nav.band{color:#fff}nav.band a{margin-right:6px}
 @media print{.yt{display:none}}
 .cmp{border-top:4px solid #ffc83d;padding-top:6px}.cmp h2::before{content:"";}
 .cmp .q{background:#fff6d8;border-radius:8px;padding:12px 14px;font-weight:500}
+.plain{background:#eef8f5;border-left:5px solid #0e7a6f;border-radius:0 10px 10px 0;padding:14px 18px;margin:18px 0 26px}
+.plain h4{margin:0 0 8px;color:#063f3b;font-size:16px}
+.plain p,.plain li{font-size:16.5px;line-height:1.85}
+.plain ol,.plain ul{padding-left:1.3em}
+@media print{.plain{break-inside:avoid}}
