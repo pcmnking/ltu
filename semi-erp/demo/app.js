@@ -56,7 +56,7 @@ const intro = (title, text, wk) => `<div class="intro"><h1>${esc(title)}</h1>${w
 
 const PAGES = {};
 const NAV = [
-  ['', [['dash', '營運儀表板', '總覽'], ['arch', '系統架構導覽', '從這裡開始']]],
+  ['', [['flow', '一張訂單走到底', '新手先看'], ['dash', '營運儀表板', '總覽'], ['arch', '系統架構導覽', '從這裡開始']]],
   ['ERP 企業資源規劃', [['master', '主資料', 'W6'], ['orders', '訂單與交期', 'W7'], ['purchase', '採購與庫存', 'W8'], ['mrp', 'MRP 物料需求', 'W10']]],
   ['工廠系統', [['aps', 'APS 排程', 'W10'], ['mes', 'MES 製造現場', 'W12'], ['eap', 'EAP 機台', 'W12'], ['wms', 'WMS 晶圓庫', 'W11']]],
   ['品質與營運', [['qm', '品質與良率', 'W13'], ['integ', '系統串接紀錄', 'W14'], ['events', '事件卡模擬', '全學期']]]
@@ -101,7 +101,7 @@ PAGES.dash = { view() {
   const card = (t, v, d, good) => `<div class="kpi"><span>${t}</span><b>${v}</b><i class="${good ? 'up' : 'down'}">${d}</i></div>`;
   const byStation = S.route.map((r, i) => ({ k: r.st, v: S.lots.filter(l => l.step === i && l.status !== '完成').length * 25, c: i === 1 || i === 4 ? '#e0a400' : '#0e7a6f' }));
   const al = alerts();
-  return intro('營運儀表板', '主管每天早上打開的第一個畫面：五個關鍵數字、趨勢與待處理事項。數字都從下面各系統的資料即時算出來。', '第 14 週') +
+  return intro('營運儀表板', '主管每天早上打開的第一個畫面：五個關鍵數字、趨勢與待處理事項。數字都從下面各系統的資料即時算出來。', '第 14 週') + `<a class="newbie" href="#flow"><b>第一次使用？</b>先看「一張訂單走到底」：跟著一張訂單從客戶詢價走到收款，看懂各系統怎麼串在一起 →</a>` +
   `<div class="kpis">${card('準時交貨率（本週）', last.otd + '%', `目標 95%　上週 ${prev.otd}%`, last.otd >= 95)}${card('總良率（各站相乘）', pct(y), '目標 90%', y >= 0.9)}${card('在製品 WIP', num(w) + ' 片', `${S.lots.filter(l => l.status !== '完成').length} 個批次`, true)}${card('平均週期時間', ct + ' 天', 'Little\'s Law：WIP ÷ 每日產出 50 片', ct < 10)}${card('庫存金額', 'NT$ ' + num(invValue() / 1e6, 1) + ' 百萬', '原物料＋晶圓庫', true)}</div>
   <div class="g2"><div class="card"><h2>近 8 週趨勢</h2>${lineChart([{ name: '準時交貨率 %', c: '#0e7a6f', data: k.map(x => x.otd) }, { name: '良率 %', c: '#e0a400', data: k.map(x => x.yld) }], k.map(x => x.wk), { min: 80, max: 100, label: '準時交貨率與良率趨勢', lines: [{ v: 95, c: '#0e7a6f', t: '目標' }] })}</div>
   <div class="card"><h2>各站 WIP（片）</h2><p class="muted">黃色是微影站，晶圓會回來兩次，是全廠瓶頸。</p>${bars(byStation)}</div></div>
@@ -135,7 +135,7 @@ PAGES.arch = { view() {
     ['ERP', '錢與單：訂單、採購、庫存、成本', '第 5 至 8 週'], ['APS', '有限產能下，決定機台與加工順序', '第 10 週'], ['WMS', '晶圓與材料放在哪個儲位、放多久', '第 11 週'],
     ['MES', '每一批晶圓走到哪一站、做得好不好', '第 12 週'], ['EAP', '機台參數自動收集，異常自動 Hold', '第 12 週'], ['品質', '良率、管制圖、追溯與 8D', '第 13 週'], ['串接與儀表板', '五套系統資料互傳、KPI', '第 14 週']
   ].map(r => `<tr><th>${r[0]}</th><td>${r[1]}</td><td>${r[2]}</td></tr>`))}</div>
-  <div class="explain"><b>建議的展示順序：</b>先到「訂單與交期」試算一張急單 → 到「MRP」看要買多少料 → 到「APS」比較排程規則 → 啟動模擬時鐘，看「MES」批次過站、「EAP」機台數據 → 到「事件卡模擬」觸發一個事件 → 回「營運儀表板」看影響。右上角可以切換角色，看看不同人能看到、能做的事有什麼不同。</div>`;
+  <div class="explain"><b>建議的展示順序：</b>第一次看先走一遍「一張訂單走到底」→ 再到「訂單與交期」試算一張急單 → 到「MRP」看要買多少料 → 到「APS」比較排程規則 → 啟動模擬時鐘，看「MES」批次過站、「EAP」機台數據 → 到「事件卡模擬」觸發一個事件 → 回「營運儀表板」看影響。右上角可以切換角色，看看不同人能看到、能做的事有什麼不同。</div>`;
 } };
 
 // ───── 主資料（第 6 週）
@@ -320,6 +320,150 @@ PAGES.wms = { view() {
     if (!pickSel.length) toast('這個產品目前沒有庫存'); rerender(); });
 } };
 
+// ───── 一張訂單走到底：從詢價到收款的導覽
+const SYS = ['ERP', 'APS', 'MES', 'EAP', 'WMS', 'QM'];
+const SYSN = { ERP: '企業資源規劃', APS: '排程', MES: '製造執行', EAP: '機台自動化', WMS: '倉儲', QM: '品質' };
+const FQ = 500, FLOSS = 25, FLOTS = (FQ + FLOSS) / 25, FCU = 'C001', FIT = 'FG-WF-0001';
+const fNo = (p, list) => p + String(list.length + 1).padStart(3, '0');
+const fNew = () => ({ i: 0, done: -1, st: 0, snap: [], docs: [] });
+const FS = () => S.flow || (S.flow = fNew());
+const kv = rows => `<dl class="kv">${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v}</dd>`).join('')}</dl>`;
+const FSTEPS = [
+  { t: '客戶詢價', who: '業務', sys: ['ERP'], run(F) {
+    const c = cust(FCU), it = item(FIT), open = S.orders.filter(o => o.customer === FCU && o.status !== '已結案').reduce((a, o) => a + o.qty * o.price, 0), amt = FQ * it.price;
+    F.amt = amt;
+    return { plain: `${c.name} 打電話來：「${it.name}，${FQ} 片，越快越好。」業務第一件事不是說好，而是先在 ERP 查這個客戶和這個產品。`,
+      body: kv([['客戶', `${c.id} ${esc(c.name)}（主資料有這個客戶 ✓）`], ['付款條件', c.terms], ['信用額度', num(c.credit) + ' 元'], ['未結訂單金額', num(open) + ' 元'], ['這張訂單金額', `${num(FQ)} 片 × ${num(it.price)} ＝ <b>${num(amt)} 元</b>`], ['判斷', open + amt <= c.credit ? tag('額度足夠，可以接', 'ok') : tag('超過額度，需主管核准', 'red')]]),
+      flow: '只在 ERP 查詢，還沒有產生任何單據', wk: '第 6、7 週：主資料、信用額度' };
+  } },
+  { t: '交期試算', who: '業務', sys: ['ERP', 'APS'], run(F) {
+    const r = calcCtp(FQ, 1), last = r.alloc[r.alloc.length - 1] || { wk: S.capacity[3].wk, i: 3 };
+    F.due = S.today.slice(0, 8) + String(Math.min(28, 7 + last.i * 7 + 3)).padStart(2, '0'); F.capWeek = last.i;
+    return { plain: '客戶問「什麼時候能交？」業務不能憑感覺回答。系統會去看未來幾週的產能還剩多少，算出最快能交貨的日子，這叫 CTP（可承諾產能）。',
+      body: table(['週次', '#產能', '#已承諾', '#剩餘'], S.capacity.map((w, i) => `<tr${i === last.i ? ' class="warn"' : ''}><td>${w.wk}</td><td class="n">${num(w.cap)}</td><td class="n">${num(w.used)}</td><td class="n">${num(w.cap - w.used)}</td></tr>`)) + `<div class="result">第 1 週已經滿了，所以從第 2 週開始找。${r.alloc.map(a => `${a.wk} 排得進 ${num(a.q)} 片`).join('，')}。業務回覆客戶：<b>${F.due} 交貨</b>。</div>`,
+      flow: 'ERP 向 APS 詢問產能', wk: '第 7、10 週：ATP / CTP' };
+  } },
+  { t: '建立銷售訂單', who: '業務', sys: ['ERP'], run(F) {
+    const no = fNo('SO-2703-', S.orders); F.so = no; S.capacity[F.capWeek].used += FQ;
+    S.orders.push({ no, customer: FCU, item: FIT, qty: FQ, price: item(FIT).price, due: F.due, status: '已確認', created: S.today, flow: 1 });
+    F.docs.push(['銷售訂單', no, 'orders']); audit(`建立訂單 ${no}（導覽）`);
+    return { plain: '客戶同意交期，業務在 ERP 建立銷售訂單。從這一刻起，這張訂單有了編號，後面所有系統都會用這個編號追蹤它。',
+      body: kv([['訂單編號', `<b>${no}</b>`], ['客戶', esc(cust(FCU).name)], ['產品', `${FIT} ${esc(item(FIT).name)}`], ['數量', FQ + ' 片'], ['單價', num(item(FIT).price) + ' 元'], ['交期', F.due], ['狀態', tag('已確認')]]) + `<p class="muted">狀態接下來會照順序變化：${FLOW.join(' → ')}。產能表同時扣掉 ${FQ} 片，下一個客戶就不會被重複承諾。</p>`,
+      flow: '新增一筆訂單資料到 ERP', wk: '第 7 週：銷售訂單、狀態機' };
+  } },
+  { t: 'MRP 算材料', who: '生管', sys: ['ERP'], run(F) {
+    const need = FQ + FLOSS, rows = [], buy = [];
+    (S.bom[FIT] || []).forEach(([no, per]) => { const it = item(no), req = Math.ceil(need * per), oh = onHand(no), short = Math.max(0, req - oh);
+      rows.push(`<tr${short ? ' class="warn"' : ''}><td>${esc(it.name)}</td><td class="n">${per}</td><td class="n">${num(req)}</td><td class="n">${num(oh)}</td><td class="n">${short ? '<b>' + num(short) + '</b>' : 0}</td></tr>`);
+      if (short) buy.push([no, short]); });
+    buy.forEach(([no, q]) => { const it = item(no), p = fNo('PO-2703-', S.pos); S.pos.push({ no: p, supplier: it.supplier, item: no, qty: q, price: it.cost, recv: 0, inv: 0, invPrice: 0, status: '已下單' }); F.docs.push(['採購單', p, 'purchase']); log('ERP', supp(it.supplier).name, `採購單 ${p}：${it.name} ${q} ${it.unit}`); });
+    return { plain: `要做 ${FQ} 片，但生產過程會有損耗，所以多投 ${FLOSS} 片，共 ${need} 片。MRP 會照 BOM（配方表）算出每種材料要多少，再扣掉倉庫現有的，不夠的自動建議採購。`,
+      body: table(['材料', '#每片用量', '#需求', '#現有庫存', '#不足'], rows) + `<div class="result">${buy.length ? `有 ${buy.length} 種材料不夠，系統已建立採購單送給供應商。` : '材料都夠，不用採購。'}</div>`,
+      flow: buy.length ? 'ERP 產生採購單送給供應商' : '只在 ERP 計算', wk: '第 8、10 週：BOM、MRP' };
+  } },
+  { t: '開立工單', who: '生管', sys: ['ERP', 'APS'], run(F) {
+    const wo = fNo('WO-2703-', S.workOrders); F.wo = wo;
+    S.workOrders.push({ no: wo, so: F.so, item: FIT, qty: FQ + FLOSS, due: F.due, status: '已開立', hours: 10, dueH: 30, flow: 1 });
+    const o = S.orders.find(x => x.no === F.so); o.status = '生產中';
+    F.docs.push(['生產工單', wo, 'mrp']); log('ERP', 'APS', `工單 ${wo}：${FQ + FLOSS} 片，交期 ${F.due}`);
+    return { plain: `訂單是「客戶要什麼」，工單是「工廠要做什麼」。一張訂單變成一張工單，${FQ + FLOSS} 片晶圓每 25 片裝一盒，拆成 ${FLOTS} 個批次（Lot）在產線上跑。`,
+      body: kv([['工單編號', `<b>${wo}</b>`], ['來源訂單', F.so], ['生產數量', `${FQ + FLOSS} 片（含 ${FLOSS} 片損耗預留）`], ['批次', `${FLOTS} 批，每批 25 片`], ['訂單狀態', `${tag('已確認')} → ${tag('生產中', 'ok')}`]]),
+      flow: `ERP → APS：送出工單 ${wo}`, wk: '第 10 週：工單' };
+  } },
+  { t: 'APS 排程', who: '生管', sys: ['APS'], run(F) {
+    const jobs = S.workOrders.filter(w => w.status !== '已完成'), sch = schedule(jobs, 'EDD'), me = sch.find(j => j.no === F.wo), pos = sch.indexOf(me) + 1;
+    return { plain: '最忙的機台（瓶頸）是微影機，前面已經排了好幾張工單。APS 依「交期最早先做」的規則，把這張工單插進排程。',
+      body: table(['順序', '工單', '#加工(h)', '#開始(h)', '#完成(h)', '#交期(h)'], sch.map((j, k) => `<tr${j.no === F.wo ? ' class="warn"' : ''}><td>${k + 1}</td><td>${j.no}${j.no === F.wo ? ' ← 這張' : ''}</td><td class="n">${j.hours}</td><td class="n">${j.s}</td><td class="n">${j.e}</td><td class="n">${j.dueH}</td></tr>`)) + `<div class="result ${me.late ? 'bad' : ''}">這張工單排在第 ${pos} 順位，第 ${me.s} 小時開始、第 ${me.e} 小時完成，${me.late ? `會晚 ${me.late} 小時，生管要考慮加班或調整。` : '趕得上交期。'}</div>`,
+      flow: `APS → MES：派工 ${F.wo}`, wk: '第 10 週：排程與派工法則' };
+  } },
+  { t: '倉庫發料', who: '倉管', sys: ['WMS', 'MES'], run(F) {
+    const issue = (no, q) => { const out = []; S.stock.filter(b => b.item === no && b.qty > 0).sort((a, b) => a.exp.localeCompare(b.exp)).forEach(b => { if (q <= 0) return; const t = Math.min(q, b.qty); b.qty -= t; q -= t; out.push([b.batch, t]); S.txns.push({ t: S.today, item: no, batch: b.batch, qty: -t, type: '發料', by: '倉管（導覽）' }); }); return out; };
+    const wf = issue('RM-WF-0001', FQ + FLOSS), pr = issue('RM-PR-0001', Math.ceil((FQ + FLOSS) * 0.05));
+    F.mat = pr[0] ? pr[0][0] : ''; F.docs.push(['發料・光阻批號', F.mat || '—', 'purchase']); log('WMS', 'MES', `發料給工單 ${F.wo}：矽晶圓 ${FQ + FLOSS} 片`);
+    return { plain: '倉管照工單把空白晶圓和光阻領出來給產線。先到期的那一批先發（FEFO），每一筆領料都記下批號，將來出問題才查得到。',
+      body: table(['材料', '批號', '#發料數量'], [...wf.map(([b, q]) => `<tr><td>矽晶圓</td><td>${b}</td><td class="n">${num(q)} 片</td></tr>`), ...pr.map(([b, q]) => `<tr><td>KrF 光阻</td><td>${b}</td><td class="n">${q} 瓶</td></tr>`)]) + '<p class="muted">庫存同時減少，異動紀錄多了「發料」，ERP 的庫存數字也跟著變。</p>',
+      flow: 'WMS → MES：材料到產線；WMS → ERP：庫存減少', wk: '第 8、11 週：FEFO、異動紀錄' };
+  } },
+  { t: 'MES 生產', who: '工程師', sys: ['MES', 'EAP'], sub: true, run(F) {
+    if (F.st === 0) { F.lot = 'LX2703-F01'; F.hist = []; F.good = 25;
+      S.lots.push({ id: F.lot, wo: F.wo, item: FIT, qty: 25, step: 0, eq: S.route[0].eq[0], status: '加工中', hold: '', hist: [], flow: 1 }); F.docs.push(['第一批批號', F.lot, 'mes']); }
+    const r = S.route[F.st], eq = S.equipment.find(e => e.id === r.eq[0]), v = +(eq.mean + (Math.random() - 0.5) * eq.sd * 2).toFixed(2), bad = Math.random() < 0.25 ? 1 : 0;
+    F.good -= bad; const lot = S.lots.find(l => l.id === F.lot);
+    const h = { step: F.st, st: r.st, eq: eq.id, op: '工程師（導覽）', in: S.today, out: S.today, good: F.good, bad, defect: bad ? '微粒' : '', mat: (F.st === 1 || F.st === 4) ? F.mat : '' };
+    F.hist.push({ ...h, v, unit: eq.unit, param: eq.param, lo: (eq.mean - 3 * eq.sd).toFixed(1), hi: (eq.mean + 3 * eq.sd).toFixed(1) });
+    if (lot) { lot.hist.push(h); lot.qty = F.good; lot.step = F.st + 1; lot.eq = S.route[F.st + 1] ? S.route[F.st + 1].eq[0] : ''; lot.status = S.route[F.st + 1] ? '等待' : '完成'; }
+    eq.series.push(v); eq.series = eq.series.slice(-30); F.st++;
+    const fin = F.st >= S.route.length;
+    return { plain: fin ? `第一批走完全部 ${S.route.length} 站，剩 ${F.good} 片良品。另外 ${FLOTS - 1} 批也用同樣的方式走完。注意微影站走了兩次，這就是重入式流程。` : `跟著第一批 ${F.lot}（25 片）走。每到一站：MES 先確認途程和配方對不對（進站），EAP 自動收集機台參數，做完再記錄良品和不良（出站）。`,
+      body: `<div class="steps">${S.route.map((x, i) => `<span class="${i < F.st ? 'done' : i === F.st ? 'now' : ''}" title="${x.st}"></span>`).join('')}</div>` +
+        table(['站別', '機台', 'EAP 參數', '管制範圍', '#不良', '#剩餘良品'], F.hist.map(x => `<tr${x.bad ? ' class="warn"' : ''}><td>${x.step + 1}. ${x.st}</td><td>${x.eq}</td><td>${x.param} ${x.v} ${x.unit}</td><td>${x.lo}～${x.hi}</td><td class="n">${x.bad}</td><td class="n">${x.good}</td></tr>`)),
+      flow: fin ? 'MES → ERP：工單完工回報' : `EAP → MES：${eq.id} 參數 ${v} ${eq.unit}，在管制範圍內`, wk: '第 12 週：MES、EAP、重入式流程', more: !fin };
+  } },
+  { t: '出貨前檢驗', who: '品保', sys: ['QM'], run(F) {
+    const goods = [F.good, ...Array.from({ length: FLOTS - 1 }, () => 25 - (Math.random() < 0.5 ? 1 : 0) - (Math.random() < 0.15 ? 1 : 0))], tot = goods.reduce((a, b) => a + b, 0);
+    F.total = tot; const y = tot / (FQ + FLOSS);
+    return { plain: `品保把 ${FLOTS} 批的結果加總：投入 ${FQ + FLOSS} 片，最後良品 ${tot} 片。良率夠，而且數量足夠出 ${FQ} 片，才能放行出貨。`,
+      body: kv([['投入', (FQ + FLOSS) + ' 片'], ['良品', `<b>${tot} 片</b>`], ['良率', `<b>${pct(y)}</b>（目標 90%）`], ['夠不夠出貨', tot >= FQ ? tag(`夠，多出 ${tot - FQ} 片留在庫存`, 'ok') : tag(`還差 ${FQ - tot} 片，要補投`, 'red')], ['出貨文件', '附上檢驗報告（COA）']]) + `<p class="muted">如果之前在 EAP 發現異常，批次會被 Hold 住，要等工程師判定才能放行。</p>`,
+      flow: 'MES 的生產紀錄 → QM 計算良率', wk: '第 13 週：良率、品質管制' };
+  } },
+  { t: '完工入庫', who: '倉管', sys: ['MES', 'WMS', 'ERP'], run(F) {
+    const empties = S.bins.filter(b => !b.lot), boxes = Math.ceil(F.total / 25), used = empties.slice(0, boxes);
+    used.forEach((b, k) => Object.assign(b, { lot: k ? `${F.lot.slice(0, -2)}${String(k + 1).padStart(2, '0')}` : F.lot, item: FIT, qty: 25, sys: 25, inDate: S.today, flow: 1 }));
+    const wo = S.workOrders.find(w => w.no === F.wo); if (wo) wo.status = '已完成';
+    F.bins = used.map(b => b.code); log('MES', 'WMS', `工單 ${F.wo} 完工 ${F.total} 片，入庫 ${boxes} 盒`); log('WMS', 'ERP', `成品入庫 ${F.total} 片`);
+    return { plain: '做好的晶圓一盒一盒送進晶圓庫。WMS 會告訴倉管放哪一格，ERP 的成品庫存同時增加。',
+      body: kv([['入庫盒數', boxes + ' 盒'], ['放在', used.length ? used.map(b => b.code).join('、') + (used.length < boxes ? `，其餘 ${boxes - used.length} 盒放在出貨暫存區` : '') : '出貨暫存區'], ['工單狀態', tag('已完成', 'ok')]]) + '<p class="muted">到「WMS 晶圓庫」頁可以在地圖上看到剛放進去的格子（綠色、0 天）。</p>',
+      flow: 'MES → WMS：入庫；WMS → ERP：成品庫存增加', wk: '第 11 週：儲位管理' };
+  } },
+  { t: '揀貨出貨', who: '倉管', sys: ['WMS', 'ERP'], run(F) {
+    const n = FQ / 25, pick = (F.bins || []).slice(0, n);
+    pick.forEach(c => { const b = S.bins.find(x => x.code === c); Object.assign(b, { lot: '', item: '', qty: 0, sys: 0, inDate: '', flow: 0 }); });
+    const o = S.orders.find(x => x.no === F.so); if (o) o.status = '已出貨';
+    const dn = 'DN-2703-' + F.so.slice(-3); F.dn = dn; F.docs.push(['出貨單', dn, 'wms']); log('WMS', 'ERP', `訂單 ${F.so} 出貨 ${FQ} 片（${dn}）`);
+    return { plain: `ERP 通知倉庫出貨 ${FQ} 片。WMS 產生揀貨單告訴倉管去哪幾格拿，掃描條碼確認沒拿錯，裝箱出貨。`,
+      body: kv([['出貨單', `<b>${dn}</b>`], ['數量', `${FQ} 片（${n} 盒）`], ['揀貨儲位', pick.join('、') + (pick.length < n ? `，加上出貨暫存區 ${n - pick.length} 盒` : '')], ['訂單狀態', `${tag('生產中')} → ${tag('已出貨', 'ok')}`]]),
+      flow: 'ERP → WMS：出貨指示；WMS → ERP：出貨完成、庫存減少', wk: '第 7、11 週：出貨、揀貨' };
+  } },
+  { t: '開發票與收款', who: '會計', sys: ['ERP'], run(F) {
+    const o = S.orders.find(x => x.no === F.so), tax = Math.round(F.amt * 0.05), inv = 'IV-2703-' + F.so.slice(-3);
+    if (o) o.status = '已結案'; F.docs.push(['發票', inv, 'orders']); audit(`開立發票 ${inv}、收款，訂單 ${F.so} 結案（導覽）`);
+    return { plain: `貨出去了，會計開發票給客戶。${cust(FCU).name} 的付款條件是${cust(FCU).terms}，錢進來之後，這張訂單才算真正結束。`,
+      body: kv([['發票號碼', inv], ['未稅金額', num(F.amt) + ' 元'], ['營業稅 5%', num(tax) + ' 元'], ['應收總額', `<b>${num(F.amt + tax)} 元</b>`], ['訂單狀態', `${tag('已出貨')} → ${tag('已開票')} → ${tag('已結案', 'ok')}`]]),
+      flow: '出貨資料 → ERP 財務：應收帳款', wk: '第 7 週：訂單到收款' };
+  } }
+];
+const fDo = () => { const F = FS(), k = F.done + 1, s = FSTEPS[k]; if (!s) return;
+  const r = s.run(F); F.snap[k] = r; if (!r.more) { F.done = k; } F.i = k; };
+const fNext = () => { const F = FS(), lim = F.snap[F.done + 1] ? F.done + 1 : F.done; if (F.i < lim) { F.i++; return; } fDo(); };
+const fReset = () => {
+  S.orders = S.orders.filter(o => !o.flow); S.workOrders = S.workOrders.filter(w => !w.flow); S.lots = S.lots.filter(l => !l.flow);
+  S.bins.filter(b => b.flow).forEach(b => Object.assign(b, { lot: '', item: '', qty: 0, sys: 0, inDate: '', flow: 0 }));
+  S.flow = fNew();
+};
+let fTimer = null;
+const fStop = () => { clearInterval(fTimer); fTimer = null; };
+PAGES.flow = { view() {
+  const F = FS(), cur = F.snap[F.i], s = FSTEPS[F.i], over = F.done >= FSTEPS.length - 1;
+  const list = FSTEPS.map((x, k) => `<li class="${k <= F.done ? 'done' : ''} ${k === F.i && F.snap[k] ? 'now' : ''}">${k <= F.done || (k === F.done + 1 && F.snap[k]) ? `<button data-act="fGo" data-k="${k}">` : '<span>'}<b>${k + 1}</b>${x.t}<small>${x.who}・${x.sys.join('、')}</small>${k <= F.done || F.snap[k] ? '</button>' : '</span>'}</li>`).join('');
+  const lane = `<div class="lane">${SYS.map(x => `<div class="${cur && s.sys.includes(x) ? 'on' : ''}"><b>${x}</b><small>${SYSN[x]}</small></div>`).join('')}</div>`;
+  const nextLabel = !cur ? '開始：客戶來詢價' : F.i < F.done ? '下一步' : cur.more ? '做下一站' : over ? '' : `下一步：${FSTEPS[F.done + 1].t}`;
+  const main = !cur ? `<div class="card"><h2>跟著一張訂單，從客戶詢價走到收款</h2><p>晨星微電子要買 ${FQ} 片 28 奈米晶圓。按下面的按鈕，一步一步看這張訂單經過哪些人、哪些系統，每一步資料怎麼變。</p><p>總共 ${FSTEPS.length} 步：${FSTEPS.map(x => x.t).join(' → ')}。</p><p class="muted">每一步都會真的寫進示範資料。走完之後到其他頁面，都找得到這張訂單留下的紀錄。</p></div>`
+    : `<div class="card"><div class="fhead"><span class="wk">第 ${F.i + 1} 步／共 ${FSTEPS.length} 步</span><h2>${s.t}</h2><span class="muted">負責：${s.who}</span></div>
+      <div class="explain">${cur.plain}</div>${cur.body}
+      <div class="handoff"><b>資料流向</b>${esc(cur.flow)}</div><p class="muted">對應課程：${esc(cur.wk)}</p></div>`;
+  const docs = F.docs.length ? `<div class="card"><h2>這張訂單目前留下的單據</h2><div class="docs">${F.docs.map(([k, v, p]) => `<a href="#${p}"><small>${k}</small><b>${v}</b></a>`).join('<span>→</span>')}</div>${over ? '<p class="muted">每一張單據都帶著前一張的編號，所以從發票可以一路追回是哪張訂單、哪個工單、哪一批晶圓、用了哪一批光阻。這就是系統整合的價值。</p>' : ''}</div>` : '';
+  return intro('一張訂單走到底', '第一次使用建議從這裡開始：跟著一張訂單，看它從客戶詢價到收款，經過哪些系統。', '新手導覽') +
+  `<div class="flow"><ol class="fsteps">${list}</ol><div>${lane}${main}
+  <div class="row fbtns">${nextLabel ? `<button class="btn teal" data-act="fNext">${nextLabel} →</button>` : '<span class="tag ok">這張訂單已經走完全程</span>'}${!over ? `<button class="btn" data-act="fAuto">${fTimer ? '⏸ 暫停自動播放' : '▶ 自動播放'}</button>` : ''}${F.done >= 0 || F.snap.length ? '<button class="btn ghost" style="color:#063f3b" data-act="fReset">從頭再走一次</button>' : ''}</div>
+  ${docs}</div></div>`;
+} };
+const FLOW_ACT = {
+  fNext: () => { fNext(); },
+  fGo: d => { FS().i = +d.k; },
+  fReset: () => { fStop(); fReset(); },
+  fAuto: () => { if (fTimer) { fStop(); return; } fTimer = setInterval(() => { const F = FS(); if (page !== 'flow' || F.done >= FSTEPS.length - 1) { fStop(); rerender(); return; } fNext(); save(); rerender(); }, 1800); }
+};
+
 // ───── 品質與良率（第 13 週）
 let trace = '';
 PAGES.qm = { view() {
@@ -416,6 +560,7 @@ const ACT = {
   evRansom: () => { evLog('勒索病毒：依 3-2-1 原則從離線備份還原。若備份是一週前，RPO 就是一週；請依維運手冊補登交易'); toast('請參考第 16 週：隔離 → 保全證據 → 通報 → 復原 → 檢討'); },
   evRecall: () => { trace = 'PR-B2702-01'; evLog('客訴：追溯材料批號 PR-B2702-01 用在哪些批次，決定 Hold 範圍與是否通知其他客戶'); location.hash = 'qm'; }
 };
+Object.assign(ACT, FLOW_ACT);
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
   const f = ACT[b.dataset.act]; if (!f) return;
@@ -433,7 +578,7 @@ const tick = () => {
   save(); if (['dash', 'mes', 'eap', 'wms', 'qm', 'integ'].includes(page) && !document.activeElement?.matches('input,select')) rerender();
 };
 $('#clock').addEventListener('click', () => { if (timer) { clearInterval(timer); timer = null; $('#clock').textContent = '▶ 啟動模擬時鐘'; } else { timer = setInterval(tick, 2500); tick(); $('#clock').textContent = '⏸ 暫停模擬時鐘'; } });
-$('#reset').addEventListener('click', () => { S = clone(window.SEED); ctp = null; selLot = null; pickSel = []; trace = ''; save(); toast('已重設為初始示範資料'); rerender(); });
+$('#reset').addEventListener('click', () => { fStop(); S = clone(window.SEED); ctp = null; selLot = null; pickSel = []; trace = ''; save(); toast('已重設為初始示範資料'); rerender(); });
 $('#role').addEventListener('change', e => { role = e.target.value; toast(`已切換為「${role}」`); rerender(); });
 window.addEventListener('hashchange', () => { render(); scrollTo(0, 0); });
 render();
