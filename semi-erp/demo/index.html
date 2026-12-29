@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>嶺芯半導體整合營運系統 Demo</title>
+<meta name="claude:search" content="虛構晶圓代工廠「嶺芯半導體」的整合營運系統示範，包含 ERP、APS、MES、EAP、WMS、品質與營運儀表板。可切換角色、啟動模擬時鐘、觸發事件卡，所有數字皆為模擬資料。深綠色系的企業系統後台介面。">
+<meta name="description" content="半導體ERP營運課程的整合系統示範：ERP、APS、MES、EAP、WMS、品質與營運儀表板，全部使用模擬資料。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#dash"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#57c9b4"/><path d="M11 11h6v6h-6zM20 11h9v6h-9zM11 20h18v9H11z" fill="#063f3b"/><path d="M14 23h5v3h-5z" fill="#ffc83d"/></svg><span><b>嶺芯半導體</b> 整合營運系統</span></a>
+  <span class="demo">教學 Demo・模擬資料</span>
+  <div class="tools">
+    <label>角色 <select id="role"><option>主管</option><option>業務</option><option>生管</option><option>倉管</option><option>工程師</option></select></label>
+    <button id="clock" type="button" class="btn">▶ 啟動模擬時鐘</button>
+    <button id="reset" type="button" class="btn ghost">重設資料</button>
+  </div>
+</header>
+<div class="shell">
+  <nav class="nav" id="nav" aria-label="系統選單"></nav>
+  <main id="main" tabindex="-1"><p class="loading">載入中…</p></main>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

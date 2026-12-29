@@ -1,0 +1,440 @@
+/* 嶺芯半導體整合營運系統 Demo：純前端、模擬資料，狀態只存在這台瀏覽器 */
+{
+'use strict';
+const KEY = 'lingxin-demo-v1';
+const clone = o => JSON.parse(JSON.stringify(o));
+let S;
+try { S = JSON.parse(localStorage.getItem(KEY)) || clone(window.SEED); } catch { S = clone(window.SEED); }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const num = (n, d = 0) => Number(n).toLocaleString('zh-TW', { maximumFractionDigits: d, minimumFractionDigits: d });
+const pct = (n, d = 1) => (n * 100).toFixed(d) + '%';
+const item = no => S.items.find(i => i.no === no) || { name: no, unit: '' };
+const cust = id => S.customers.find(c => c.id === id) || { name: id };
+const supp = id => S.suppliers.find(c => c.id === id) || { name: id };
+const now = () => { const d = new Date(); return `${S.today} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+const daysBetween = (a, b) => Math.round((new Date(b) - new Date(a)) / 864e5);
+const tag = (t, c = '') => `<span class="tag ${c}">${esc(t)}</span>`;
+const table = (heads, rows, cls = '') => `<div class="tbl"><table class="${cls}"><thead><tr>${heads.map(h => `<th${/^[#＃]/.test(h) ? ' class="n"' : ''}>${esc(h.replace(/^[#＃]/, ''))}</th>`).join('')}</tr></thead><tbody>${rows.join('') || `<tr><td colspan="${heads.length}" class="muted">沒有資料</td></tr>`}</tbody></table></div>`;
+const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 2600); };
+
+// 角色與權限（RBAC）：第 7、16 週
+const ROLE = { 主管: ['price', 'order', 'master', 'buy', 'pay', 'mes', 'hold', 'wms', 'event'], 業務: ['price', 'order'], 生管: ['mes', 'order-due', 'aps'], 倉管: ['wms', 'buy-recv'], 工程師: ['mes', 'hold'] };
+let role = '主管';
+const can = p => ROLE[role].includes(p);
+const deny = p => { if (can(p)) return false; toast(`「${role}」沒有這個權限。這就是第 7 週的角色權限控管。`); return true; };
+const log = (from, to, what, status = '已處理') => S.msgs.unshift({ id: 'MSG-' + String(S.msgs.length + 1).padStart(4, '0'), t: now(), from, to, what, status });
+const audit = what => S.audit.unshift({ t: now(), who: `${role}`, what });
+
+// 庫存與安全庫存（第 8 週）
+const onHand = no => S.stock.filter(b => b.item === no).reduce((a, b) => a + b.qty, 0);
+const onOrder = no => S.pos.filter(p => p.item === no && p.recv < p.qty).reduce((a, p) => a + p.qty - p.recv, 0);
+const ss = it => Math.round(1.65 * it.sd * Math.sqrt(it.lead));
+const rop = it => it.daily * it.lead + ss(it);
+const lowItems = () => S.items.filter(i => i.type === 'RM' && onHand(i.no) <= rop(i));
+// 三方比對
+const match3 = p => p.recv === 0 && p.inv === 0 ? '尚未收料' : (p.qty === p.recv && p.recv === p.inv && p.price === p.invPrice ? '一致' : '不一致');
+
+// 簡易圖表
+const lineChart = (series, labels, opt = {}) => {
+  const W = 640, H = opt.h || 220, P = 36, all = series.flatMap(s => s.data);
+  const lo = opt.min ?? Math.min(...all), hi = opt.max ?? Math.max(...all), span = hi - lo || 1;
+  const x = i => P + i * (W - P * 2) / Math.max(1, labels.length - 1), y = v => H - 26 - (v - lo) / span * (H - 50);
+  const lines = (opt.lines || []).map(l => `<path d="M${P} ${y(l.v)}H${W - P}" stroke="${l.c}" stroke-dasharray="5 4" stroke-width="1.5"/><text x="${W - P + 4}" y="${y(l.v) + 4}" font-size="11" fill="${l.c}">${esc(l.t)}</text>`).join('');
+  return `<svg class="chart" viewBox="0 0 ${W + 30} ${H}" role="img" aria-label="${esc(opt.label || '折線圖')}">${lines}
+  ${series.map(s => `<polyline fill="none" stroke="${s.c}" stroke-width="2.5" points="${s.data.map((v, i) => x(i) + ',' + y(v)).join(' ')}"/>${s.data.map((v, i) => `<circle cx="${x(i)}" cy="${y(v)}" r="${(opt.flag && opt.flag(v, i, s)) ? 5.5 : 3}" fill="${(opt.flag && opt.flag(v, i, s)) ? '#e0442c' : s.c}"/>`).join('')}`).join('')}
+  ${labels.map((l, i) => (labels.length < 16 || i % 3 === 0) ? `<text x="${x(i)}" y="${H - 6}" font-size="11" text-anchor="middle" fill="#5b6a67">${esc(l)}</text>` : '').join('')}
+  <text x="4" y="${y(hi) + 4}" font-size="11" fill="#5b6a67">${esc(opt.fmt ? opt.fmt(hi) : hi)}</text><text x="4" y="${y(lo) + 4}" font-size="11" fill="#5b6a67">${esc(opt.fmt ? opt.fmt(lo) : lo)}</text>
+  ${series.length > 1 ? series.map((s, i) => `<text x="${P + i * 130}" y="12" font-size="12" fill="${s.c}">● ${esc(s.name)}</text>`).join('') : ''}</svg>`;
+};
+const bars = (rows, opt = {}) => {
+  const max = opt.max || Math.max(...rows.map(r => r.v), 1);
+  return `<div class="bars">${rows.map(r => `<div style="display:grid;grid-template-columns:minmax(70px,26%) 1fr auto;gap:8px;align-items:center;margin:5px 0;font-size:13.5px"><span>${esc(r.k)}</span><span style="background:#eef1f1;border-radius:4px;height:16px;overflow:hidden"><span style="display:block;height:100%;width:${Math.max(1, r.v / max * 100)}%;background:${r.c || '#0e7a6f'}"></span></span><b style="font-variant-numeric:tabular-nums">${esc(opt.fmt ? opt.fmt(r.v) : num(r.v))}</b></div>`).join('')}</div>`;
+};
+const intro = (title, text, wk) => `<div class="intro"><h1>${esc(title)}</h1>${wk ? `<span class="wk">${esc(wk)}</span>` : ''}<p>${text}</p></div>`;
+
+const PAGES = {};
+const NAV = [
+  ['', [['dash', '營運儀表板', '總覽'], ['arch', '系統架構導覽', '從這裡開始']]],
+  ['ERP 企業資源規劃', [['master', '主資料', 'W6'], ['orders', '訂單與交期', 'W7'], ['purchase', '採購與庫存', 'W8'], ['mrp', 'MRP 物料需求', 'W10']]],
+  ['工廠系統', [['aps', 'APS 排程', 'W10'], ['mes', 'MES 製造現場', 'W12'], ['eap', 'EAP 機台', 'W12'], ['wms', 'WMS 晶圓庫', 'W11']]],
+  ['品質與營運', [['qm', '品質與良率', 'W13'], ['integ', '系統串接紀錄', 'W14'], ['events', '事件卡模擬', '全學期']]]
+];
+const badges = () => ({ purchase: lowItems().length, mes: S.lots.filter(l => l.status === 'Hold').length, integ: S.msgs.filter(m => /^待處理/.test(m.status)).length });
+const renderNav = cur => {
+  const b = badges();
+  $('#nav').innerHTML = NAV.map(([h, list]) => (h ? `<h4>${esc(h)}</h4>` : '') + list.map(([id, t, s]) => `<a href="#${id}"${id === cur ? ' aria-current="page"' : ''}><span>${esc(t)}</span>${b[id] ? `<span class="badge">${b[id]}</span>` : `<small>${esc(s)}</small>`}</a>`).join('')).join('');
+};
+let page = 'dash';
+const render = () => {
+  page = (location.hash.slice(1) || 'dash');
+  if (!PAGES[page]) page = 'dash';
+  renderNav(page);
+  $('#main').innerHTML = PAGES[page].view();
+  PAGES[page].after && PAGES[page].after();
+};
+const rerender = () => { const y = scrollY; render(); scrollTo(0, y); };
+
+// ───── 營運儀表板（第 14 週）
+const wipNow = () => S.lots.filter(l => l.status !== '完成').reduce((a, l) => a + l.qty, 0);
+const yieldNow = () => {
+  const byStep = S.route.map((r, i) => { let g = 0, t = 0; S.lots.forEach(l => l.hist.filter(h => h.step === i).forEach(h => { g += h.good; t += h.good + h.bad; })); return t ? g / t : 1; });
+  return byStep.reduce((a, b) => a * b, 1);
+};
+const invValue = () => S.stock.reduce((a, b) => a + b.qty * item(b.item).cost, 0) + S.bins.reduce((a, b) => a + b.qty * (item(b.item).cost || 0), 0);
+const alerts = () => {
+  const a = [];
+  lowItems().forEach(i => a.push(['red', `${i.name} 庫存 ${num(onHand(i.no))} ${i.unit}，低於再訂購點 ${num(rop(i))}`, 'purchase']));
+  S.lots.filter(l => l.status === 'Hold').forEach(l => a.push(['red', `批次 ${l.id} 被 Hold：${l.hold}`, 'mes']));
+  S.pos.filter(p => match3(p) === '不一致').forEach(p => a.push(['gold', `${p.no} 三方比對不一致，暫停付款`, 'purchase']));
+  S.stock.filter(b => daysBetween(S.today, b.exp) < 60).forEach(b => a.push(['gold', `${item(b.item).name} 批號 ${b.batch} 將於 ${b.exp} 到期`, 'purchase']));
+  const aged = S.bins.filter(b => b.lot && daysBetween(b.inDate, S.today) > 120).length;
+  if (aged) a.push(['gold', `晶圓庫有 ${aged} 個儲位庫齡超過 120 天`, 'wms']);
+  S.equipment.filter(e => e.state === '故障').forEach(e => a.push(['red', `機台 ${e.id} 故障停機`, 'eap']));
+  S.msgs.filter(m => /^待處理/.test(m.status)).forEach(m => a.push(['gold', `串接訊息待處理：${m.what}`, 'integ']));
+  return a;
+};
+PAGES.dash = { view() {
+  const k = S.kpi, last = k[k.length - 1], prev = k[k.length - 2];
+  const y = yieldNow(), w = wipNow(), ct = (w / 50).toFixed(1);
+  const card = (t, v, d, good) => `<div class="kpi"><span>${t}</span><b>${v}</b><i class="${good ? 'up' : 'down'}">${d}</i></div>`;
+  const byStation = S.route.map((r, i) => ({ k: r.st, v: S.lots.filter(l => l.step === i && l.status !== '完成').length * 25, c: i === 1 || i === 4 ? '#e0a400' : '#0e7a6f' }));
+  const al = alerts();
+  return intro('營運儀表板', '主管每天早上打開的第一個畫面：五個關鍵數字、趨勢與待處理事項。數字都從下面各系統的資料即時算出來。', '第 14 週') +
+  `<div class="kpis">${card('準時交貨率（本週）', last.otd + '%', `目標 95%　上週 ${prev.otd}%`, last.otd >= 95)}${card('總良率（各站相乘）', pct(y), '目標 90%', y >= 0.9)}${card('在製品 WIP', num(w) + ' 片', `${S.lots.filter(l => l.status !== '完成').length} 個批次`, true)}${card('平均週期時間', ct + ' 天', 'Little\'s Law：WIP ÷ 每日產出 50 片', ct < 10)}${card('庫存金額', 'NT$ ' + num(invValue() / 1e6, 1) + ' 百萬', '原物料＋晶圓庫', true)}</div>
+  <div class="g2"><div class="card"><h2>近 8 週趨勢</h2>${lineChart([{ name: '準時交貨率 %', c: '#0e7a6f', data: k.map(x => x.otd) }, { name: '良率 %', c: '#e0a400', data: k.map(x => x.yld) }], k.map(x => x.wk), { min: 80, max: 100, label: '準時交貨率與良率趨勢', lines: [{ v: 95, c: '#0e7a6f', t: '目標' }] })}</div>
+  <div class="card"><h2>各站 WIP（片）</h2><p class="muted">黃色是微影站，晶圓會回來兩次，是全廠瓶頸。</p>${bars(byStation)}</div></div>
+  <div class="card"><h2>待處理事項 ${al.length ? tag(al.length + ' 件', 'red') : tag('無', 'ok')}</h2><ul class="log">${al.map(([c, t, p]) => `<li>${tag(c === 'red' ? '緊急' : '注意', c)} ${esc(t)}　<a href="#${p}">前往處理</a></li>`).join('') || '<li class="muted">目前沒有異常。</li>'}</ul></div>
+  <p class="muted">本 Demo 所有數字均為教學用模擬資料，公司與客戶名稱皆為虛構。</p>`;
+} };
+
+// ───── 系統架構導覽（第 1、4 週）
+PAGES.arch = { view() {
+  const box = (x, y, w, h, fill, t, sub, href, dark = true) => `<a href="#${href}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="${fill}"/><text x="${x + w / 2}" y="${y + h / 2 - 2}" text-anchor="middle" font-size="18" font-weight="700" fill="${dark ? '#fff' : '#063f3b'}">${t}</text><text x="${x + w / 2}" y="${y + h / 2 + 18}" text-anchor="middle" font-size="12.5" fill="${dark ? '#c9efe4' : '#063f3b'}">${sub}</text></a>`;
+  return intro('系統架構導覽', '這是學生一學期要親手做出來的整套系統。點任何一個方塊，就能進入那個系統的畫面。', '第 1、4、14 週') +
+  `<div class="card arch"><svg class="chart" viewBox="0 0 900 420" role="img" aria-label="嶺芯半導體系統架構圖">
+  <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#063f3b"/></marker></defs>
+  <g font-family="Noto Sans TC,sans-serif">
+  <text x="20" y="34" font-size="13" fill="#5b6a67">ISA-95 第 4 層：企業規劃（天、週、月）</text>
+  <text x="20" y="214" font-size="13" fill="#5b6a67">第 3 層：製造營運（小時、分鐘）</text>
+  <text x="20" y="364" font-size="13" fill="#5b6a67">第 2 層以下：設備（秒）</text>
+  <path d="M10 180H890M10 330H890" stroke="#dbe5e3" stroke-dasharray="6 5"/>
+  ${box(40, 60, 170, 80, '#ffc83d', '模擬平台', '客戶下單、事件卡', 'events', false)}
+  ${box(330, 50, 240, 100, '#063f3b', 'ERP', '主資料・訂單・採購庫存・MRP', 'master')}
+  ${box(660, 60, 190, 80, '#0e7a6f', '營運儀表板', 'KPI 與待處理事項', 'dash')}
+  ${box(110, 225, 170, 80, '#0e7a6f', 'APS 排程', '機台與順序', 'aps')}
+  ${box(365, 225, 170, 80, '#0e7a6f', 'MES 現場', '批次過站・Hold', 'mes')}
+  ${box(620, 225, 170, 80, '#0e7a6f', 'WMS 晶圓庫', '儲位・庫齡・盤點', 'wms')}
+  ${box(365, 345, 170, 64, '#57c9b4', 'EAP 機台', '參數・SPC', 'eap', false)}
+  ${box(620, 345, 170, 64, '#e7f4f1', '品質與良率', '良率・追溯・8D', 'qm', false)}
+  <g stroke="#063f3b" stroke-width="2.2" fill="none" marker-end="url(#ar)">
+  <path d="M210 100H326"/><path d="M570 100H656"/><path d="M380 150L250 221"/><path d="M280 265H361"/><path d="M450 341V309"/><path d="M535 265H616"/><path d="M520 150V221"/><path d="M705 225L560 154"/><path d="M535 377H616"/></g>
+  <g font-size="12" fill="#063f3b"><text x="230" y="92">訂單</text><text x="262" y="182">工單</text><text x="290" y="258">排程</text><text x="458" y="330">機台數據</text><text x="545" y="258">完工入庫</text><text x="528" y="196">完工回報</text><text x="610" y="180">出貨</text><text x="548" y="370">品質數據</text></g></g></svg></div>
+  <div class="card">${table(['系統', '在做什麼', '學生在哪一週做'], [
+    ['ERP', '錢與單：訂單、採購、庫存、成本', '第 5 至 8 週'], ['APS', '有限產能下，決定機台與加工順序', '第 10 週'], ['WMS', '晶圓與材料放在哪個儲位、放多久', '第 11 週'],
+    ['MES', '每一批晶圓走到哪一站、做得好不好', '第 12 週'], ['EAP', '機台參數自動收集，異常自動 Hold', '第 12 週'], ['品質', '良率、管制圖、追溯與 8D', '第 13 週'], ['串接與儀表板', '五套系統資料互傳、KPI', '第 14 週']
+  ].map(r => `<tr><th>${r[0]}</th><td>${r[1]}</td><td>${r[2]}</td></tr>`))}</div>
+  <div class="explain"><b>建議的展示順序：</b>先到「訂單與交期」試算一張急單 → 到「MRP」看要買多少料 → 到「APS」比較排程規則 → 啟動模擬時鐘，看「MES」批次過站、「EAP」機台數據 → 到「事件卡模擬」觸發一個事件 → 回「營運儀表板」看影響。右上角可以切換角色，看看不同人能看到、能做的事有什麼不同。</div>`;
+} };
+
+// ───── 主資料（第 6 週）
+let mTab = 'items', mq = '';
+PAGES.master = { view() {
+  const tabs = [['items', '料號'], ['bom', '物料清單 BOM'], ['cust', '客戶'], ['supp', '供應商'], ['audit', '稽核軌跡']];
+  const f = s => !mq || JSON.stringify(s).includes(mq);
+  let body = '';
+  if (mTab === 'items') body = table(['料號', '名稱', '類別', '單位', '#標準成本', can('price') ? '#售價' : '售價'], S.items.filter(f).map(i => `<tr><td>${esc(i.no)}</td><td>${esc(i.name)}</td><td>${i.type === 'FG' ? tag('成品') : tag('原物料', 'gray')}</td><td>${esc(i.unit)}</td><td class="n">${num(i.cost)}</td><td class="n">${i.price ? (can('price') ? num(i.price) : '🔒 無權限') : '—'}</td></tr>`)) +
+    `<form class="row" id="newItem"><label>新增料號名稱<input id="niName" placeholder="例如：KrF 光阻（新廠牌）" required></label><label>類別<select id="niType"><option value="RM">原物料</option><option value="FG">成品</option></select></label><button class="btn teal" type="submit">新增料號</button></form><p class="muted">新增前系統會自動找名稱相似的料號，避免同一種東西被建成兩個料號（防呆）。只有主管可以新增。</p>`;
+  if (mTab === 'bom') body = S.items.filter(i => i.type === 'FG').map(fg => `<div class="card"><h3>${esc(fg.no)}　${esc(fg.name)}</h3>${table(['原物料', '名稱', '#每片用量', '單位'], S.bom[fg.no].map(([no, q]) => `<tr><td>${no}</td><td>${esc(item(no).name)}</td><td class="n">${q}</td><td>${esc(item(no).unit)}</td></tr>`))}</div>`).join('');
+  if (mTab === 'cust') body = table(['編號', '客戶', '付款條件', '#信用額度'], S.customers.filter(f).map(c => `<tr><td>${c.id}</td><td>${esc(c.name)}</td><td>${esc(c.terms)}</td><td class="n">${can('price') ? num(c.credit) : '🔒'}</td></tr>`));
+  if (mTab === 'supp') body = table(['編號', '供應商', '供應品項', '#前置時間（天）', '付款帳戶', ''], S.suppliers.filter(f).map(s => `<tr><td>${s.id}</td><td>${esc(s.name)}</td><td>${esc(s.items)}</td><td class="n">${s.lead}</td><td>${s.pending ? tag('待主管核准：' + s.pending, 'gold') : esc(s.account)}</td><td>${s.pending ? `<button class="btn sm teal" data-act="approveAcct" data-id="${s.id}">核准</button>` : `<button class="btn sm ghost" data-act="chgAcct" data-id="${s.id}" style="color:#063f3b">修改帳戶</button>`}</td></tr>`)) + '<div class="explain">修改供應商的付款帳戶，要第二個人核准才生效（雙人覆核）。這是防止「假冒供應商要求換帳戶」詐騙的內部控制。</div>';
+  if (mTab === 'audit') body = table(['時間', '誰', '做了什麼'], S.audit.map(a => `<tr><td>${esc(a.t)}</td><td>${esc(a.who)}</td><td>${esc(a.what)}</td></tr>`)) + '<p class="muted">每一次修改主資料都會留下紀錄，會計師查帳時看的就是這裡。</p>';
+  return intro('主資料', '料號、BOM、客戶、供應商是整套系統的地基，訂單、採購、生產都會引用它們。', '第 6 週') +
+    `<div class="tabs">${tabs.map(([k, t]) => `<button data-act="mTab" data-k="${k}" aria-pressed="${k === mTab}">${t}</button>`).join('')}</div>${['items', 'cust', 'supp'].includes(mTab) ? `<div class="row"><label>搜尋<input id="mq" value="${esc(mq)}" placeholder="輸入名稱或編號"></label></div>` : ''}<div class="card">${body}</div>`;
+}, after() {
+  const q = $('#mq'); if (q) q.addEventListener('input', () => { mq = q.value; const p = q.selectionStart; rerender(); const n = $('#mq'); n.focus(); n.setSelectionRange(p, p); });
+  const f = $('#newItem'); if (f) f.addEventListener('submit', e => {
+    e.preventDefault(); if (deny('master')) return;
+    const name = $('#niName').value.trim(), type = $('#niType').value;
+    const key = name.replace(/[（(].*?[)）]|\s/g, '');
+    const sim = S.items.find(i => i.name.replace(/\s/g, '').includes(key.slice(0, 4)) || key.includes(i.name.replace(/\s/g, '').slice(0, 4)));
+    if (sim && !f.dataset.ok) { f.dataset.ok = 1; toast(`可能重複：已有「${sim.no} ${sim.name}」。確定要新增請再按一次。`); return; }
+    const pre = type === 'FG' ? 'FG-WF-' : 'RM-XX-';
+    const no = pre + String(S.items.filter(i => i.no.startsWith(pre)).length + 1).padStart(4, '0');
+    S.items.push({ no, name, type, unit: type === 'FG' ? '片' : '件', cost: 0, lead: 14, daily: 0, sd: 0, supplier: 'S02' });
+    audit(`新增料號 ${no} ${name}`); save(); toast(`已新增 ${no}`); rerender();
+  });
+} };
+
+// ───── 訂單與交期（第 7 週）
+const FLOW = ['草稿', '已確認', '生產中', '已出貨', '已開票', '已結案'];
+let ctp = null;
+const calcCtp = (qty, fromWeek) => {
+  let left = qty; const alloc = [];
+  S.capacity.forEach((w, i) => { if (i < fromWeek || left <= 0) return; const free = w.cap - w.used, take = Math.min(free, left); if (take > 0) { alloc.push({ wk: w.wk, i, q: take }); left -= take; } });
+  return { alloc, left };
+};
+PAGES.orders = { view() {
+  const pr = can('price');
+  const rows = S.orders.slice().reverse().map(o => { const i = FLOW.indexOf(o.status), next = FLOW[i + 1];
+    return `<tr><td>${o.no}</td><td>${esc(cust(o.customer).name)}</td><td>${esc(item(o.item).name)}</td><td class="n">${num(o.qty)}</td><td class="n">${pr ? num(o.qty * o.price) : '🔒'}</td><td>${o.due}</td><td>${tag(o.status, o.status === '草稿' ? 'gray' : o.status === '已結案' ? 'ok' : '')}</td><td>${next ? `<button class="btn sm teal" data-act="nextSt" data-id="${o.no}">→ ${next}</button>` : ''} ${['草稿', '已確認'].includes(o.status) ? `<button class="btn sm ghost" style="color:#063f3b" data-act="cancelSo" data-id="${o.no}">取消</button>` : ''}</td></tr>`; });
+  const cap = S.capacity.map(w => `<tr><td>${w.wk}</td><td class="n">${num(w.cap)}</td><td class="n">${num(w.used)}</td><td class="n"><b>${num(w.cap - w.used)}</b></td></tr>`);
+  return intro('訂單與交期', '業務接單、當場試算能不能交貨（CTP），訂單狀態只能照規則一步一步往下走（狀態機）。', '第 7 週') +
+  `<div class="g2"><div class="card"><h2>交期試算（CTP）</h2>
+  <form class="row" id="ctpF"><label>客戶<select id="cCu">${S.customers.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></label><label>產品<select id="cIt">${S.items.filter(i => i.type === 'FG').map(i => `<option value="${i.no}">${esc(i.name)}</option>`).join('')}</select></label><label>數量（片）<input id="cQ" type="number" min="25" step="25" value="${ctp ? ctp.qty : 1500}"></label><label>最快要第幾週<select id="cW">${S.capacity.map((w, i) => `<option value="${i}"${ctp && ctp.from === i ? ' selected' : ''}>${w.wk}</option>`).join('')}</select></label><button class="btn teal">試算</button></form>
+  ${ctp ? `<div class="result ${ctp.left > 0 ? 'bad' : ''}">${ctp.alloc.map(a => `${a.wk} 可交 <b>${num(a.q)}</b> 片`).join('，') || '指定週次之後都沒有剩餘產能'}${ctp.left > 0 ? `，還差 <b>${num(ctp.left)}</b> 片排不進來，需和客戶討論或加班。` : '。'}<br>${ctp.alloc.length > 1 ? `建議：分批交貨，或在 ${ctp.alloc[ctp.alloc.length - 1].wk} 一次交齊。` : ctp.alloc.length ? '可以如期交貨。' : ''}
+  ${ctp.left === 0 ? `<div style="margin-top:8px"><button class="btn sm teal" data-act="mkSo">依此建立訂單</button></div>` : ''}</div>` : ''}
+  </div><div class="card"><h2>未來四週產能</h2>${table(['週次', '#產能', '#已承諾', '#剩餘可承諾'], cap)}<p class="muted">剩餘可承諾 ＝ 產能 － 已承諾。示範數字以全廠每週 7,000 片計。</p></div></div>
+  <div class="card"><h2>訂單清單</h2>${table(['訂單', '客戶', '產品', '#數量', pr ? '#金額' : '#金額', '交期', '狀態', '動作'], rows)}<p class="muted">狀態順序：${FLOW.join(' → ')}。生產中之後就不能直接取消，要走變更流程。切換成「倉管」角色會看不到金額。</p></div>`;
+}, after() {
+  $('#ctpF').addEventListener('submit', e => { e.preventDefault(); const qty = Math.max(25, +$('#cQ').value || 0), from = +$('#cW').value; ctp = { qty, from, cu: $('#cCu').value, it: $('#cIt').value, ...calcCtp(qty, from) }; rerender(); });
+  if (ctp) { $('#cCu').value = ctp.cu; $('#cIt').value = ctp.it; }
+} };
+
+// ───── 採購與庫存（第 8 週）
+PAGES.purchase = { view() {
+  const rm = S.items.filter(i => i.type === 'RM' && i.daily);
+  const rows = rm.map(i => { const oh = onHand(i.no), r = rop(i), low = oh <= r; return `<tr class="${low ? 'warn' : ''}"><td>${esc(i.name)}</td><td class="n">${num(oh)}</td><td class="n">${num(onOrder(i.no))}</td><td class="n">${i.daily}</td><td class="n">${i.sd}</td><td class="n">${i.lead}</td><td class="n">${num(ss(i))}</td><td class="n">${num(r)}</td><td>${low ? tag('低於再訂購點', 'red') + ` <button class="btn sm teal" data-act="mkPo" data-id="${i.no}">建立請購</button>` : tag('正常', 'ok')}</td></tr>`; });
+  const batches = S.stock.slice().sort((a, b) => a.item.localeCompare(b.item) || a.exp.localeCompare(b.exp)).map((b, i, arr) => { const first = arr.findIndex(x => x.item === b.item) === i, d = daysBetween(S.today, b.exp); return `<tr><td>${esc(item(b.item).name)}</td><td>${b.batch}</td><td class="n">${num(b.qty)}</td><td>${b.exp}</td><td>${d < 60 ? tag(`${d} 天後到期`, 'gold') : ''} ${first ? tag('FEFO 優先領用') : ''}</td></tr>`; });
+  const po = S.pos.map(p => { const m = match3(p); return `<tr class="${m === '不一致' ? 'warn' : ''}"><td>${p.no}</td><td>${esc(supp(p.supplier).name)}</td><td>${esc(item(p.item).name)}</td><td class="n">${num(p.qty)}</td><td class="n">${num(p.recv)}</td><td class="n">${num(p.inv)}</td><td>${m === '一致' ? tag('一致', 'ok') : m === '不一致' ? tag('不一致', 'red') : tag(m, 'gray')}</td><td>${tag(p.status, p.status === '已付款' ? 'ok' : 'gray')}</td><td>${p.recv < p.qty ? `<button class="btn sm teal" data-act="recv" data-id="${p.no}">收料</button>` : ''} ${p.status === '待付款' ? `<button class="btn sm" data-act="pay" data-id="${p.no}">付款</button>` : ''}</td></tr>`; });
+  const tx = S.txns.slice(-8).reverse().map(t => `<tr><td>${t.t}</td><td>${esc(item(t.item).name)}</td><td>${t.batch}</td><td>${t.type}</td><td class="n ${t.qty < 0 ? 'down' : 'up'}">${t.qty > 0 ? '+' : ''}${num(t.qty)}</td><td>${esc(t.by)}</td></tr>`);
+  return intro('採購與庫存', '安全庫存與再訂購點自動計算，低於就提醒請購；付款前做三方比對；庫存由每一筆異動加總而來。', '第 8 週') +
+  `<div class="card"><h2>原物料庫存與補貨提醒</h2>${table(['原物料', '#現有', '#在途', '#日均用量', '#用量標準差', '#前置天數', '#安全庫存', '#再訂購點', '狀態'], rows)}<p class="muted">安全庫存 ＝ 1.65 × 用量標準差 × √前置天數（服務水準 95%）；再訂購點 ＝ 日均用量 × 前置天數 ＋ 安全庫存。</p></div>
+  <div class="card"><h2>採購單與三方比對</h2>${table(['採購單', '供應商', '品項', '#訂購', '#實收', '#發票數量', '三方比對', '狀態', '動作'], po)}<p class="muted">PO-2703-003 訂 100 瓶、只收到 95 瓶，發票卻請 100 瓶：系統會擋下付款。</p></div>
+  <div class="g2"><div class="card"><h2>批號與效期（FEFO）</h2>${table(['品項', '批號', '#數量', '到期日', ''], batches)}</div><div class="card"><h2>最近庫存異動</h2>${table(['日期', '品項', '批號', '類型', '#數量', '經手人'], tx)}<p class="muted">沒有人能直接改「庫存數量」，每次變動都要新增一筆異動，就像存摺。</p></div></div>`;
+} };
+
+// ───── MRP（第 10 週）
+const mrpCalc = () => {
+  const need = {};
+  S.workOrders.filter(w => w.status === '已開立').forEach(w => S.bom[w.item].forEach(([no, q]) => { need[no] = (need[no] || 0) + w.qty * q; }));
+  S.orders.filter(o => o.status === '已確認' && !S.workOrders.some(w => w.so === o.no)).forEach(o => S.bom[o.item].forEach(([no, q]) => { need[no] = (need[no] || 0) + o.qty * q; }));
+  return Object.entries(need).map(([no, g]) => { const oh = onHand(no), oo = onOrder(no); return { no, g: Math.ceil(g), oh, oo, net: Math.max(0, Math.ceil(g - oh - oo)) }; });
+};
+PAGES.mrp = { view() {
+  const m = mrpCalc(), noWo = S.orders.filter(o => o.status === '已確認' && !S.workOrders.some(w => w.so === o.no));
+  return intro('MRP 物料需求', 'ERP 依訂單、BOM 和庫存，自動算出要生產什麼（工單）、要買多少料（採購建議）。', '第 10 週') +
+  `<div class="explain">流程：銷售訂單（ERP）→ 主生產排程 → <b>MRP</b> → 生產工單交給 APS 與 MES、採購建議交給採購。ERP 決定「做什麼、做多少、何時要」。</div>
+  <div class="card"><h2>已確認、還沒開工單的訂單</h2>${table(['訂單', '客戶', '產品', '#數量', '交期', ''], noWo.map(o => `<tr><td>${o.no}</td><td>${esc(cust(o.customer).name)}</td><td>${esc(item(o.item).name)}</td><td class="n">${num(o.qty)}</td><td>${o.due}</td><td><button class="btn sm teal" data-act="mkWo" data-id="${o.no}">開立工單</button></td></tr>`))}</div>
+  <div class="card"><h2>物料淨需求</h2>${table(['原物料', '#毛需求', '#現有庫存', '#在途', '#淨需求', ''], m.map(r => `<tr class="${r.net ? 'warn' : ''}"><td>${esc(item(r.no).name)}</td><td class="n">${num(r.g)}</td><td class="n">${num(r.oh)}</td><td class="n">${num(r.oo)}</td><td class="n"><b>${num(r.net)}</b></td><td>${r.net ? `<button class="btn sm teal" data-act="mkPo" data-id="${r.no}" data-q="${r.net}">轉採購單</button>` : tag('足夠', 'ok')}</td></tr>`))}<p class="muted">淨需求 ＝ 毛需求 － 現有庫存 － 在途，小於 0 以 0 計。毛需求 ＝ 工單數量 × BOM 用量。</p></div>
+  <div class="card"><h2>生產工單</h2>${table(['工單', '來源訂單', '產品', '#數量', '交期', '狀態'], S.workOrders.map(w => `<tr><td>${w.no}</td><td>${w.so}</td><td>${esc(item(w.item).name)}</td><td class="n">${num(w.qty)}</td><td>${w.due}</td><td>${tag(w.status, w.status === '生產中' ? 'ok' : '')}</td></tr>`))}</div>`;
+} };
+
+// ───── APS（第 10 週）
+let rule = 'EDD';
+const RULES = { FIFO: '先到先做', EDD: '交期最早先做', SPT: '加工最短先做', CR: '緊急比率最小先做' };
+const schedule = (jobs, r) => {
+  const q = jobs.slice();
+  if (r === 'EDD') q.sort((a, b) => a.dueH - b.dueH);
+  if (r === 'SPT') q.sort((a, b) => a.hours - b.hours);
+  if (r === 'CR') q.sort((a, b) => a.dueH / a.hours - b.dueH / b.hours);
+  let t = 0; return q.map(j => { const s = t; t += j.hours; return { ...j, s, e: t, late: Math.max(0, t - j.dueH) }; });
+};
+const metrics = sch => ({ avg: sch.reduce((a, j) => a + j.e, 0) / (sch.length || 1), late: sch.filter(j => j.late).length, tot: sch.reduce((a, j) => a + j.late, 0), max: Math.max(0, ...sch.map(j => j.late)) });
+PAGES.aps = { view() {
+  const jobs = S.workOrders.filter(w => w.status !== '已完成');
+  const sch = schedule(jobs, rule), m = metrics(sch), end = Math.max(...sch.map(j => j.e), ...sch.map(j => j.dueH)), W = 760, px = (W - 120) / end;
+  const gantt = `<svg class="chart" viewBox="0 0 ${W} ${sch.length * 34 + 40}" role="img" aria-label="甘特圖"><g font-family="Noto Sans TC,sans-serif" font-size="12">
+  ${sch.map((j, i) => `<text x="0" y="${i * 34 + 26}" fill="#14211f">${j.no.slice(-3)} ${esc(item(j.item).name.slice(0, 6))}</text><rect x="${110 + j.s * px}" y="${i * 34 + 10}" width="${Math.max(2, j.hours * px)}" height="22" rx="4" fill="${j.late ? '#e0442c' : '#0e7a6f'}"/><path d="M${110 + j.dueH * px} ${i * 34 + 6}v30" stroke="#ffb400" stroke-width="2.5"/>`).join('')}
+  ${Array.from({ length: Math.floor(end / 8) + 1 }, (_, k) => `<text x="${110 + k * 8 * px}" y="${sch.length * 34 + 32}" fill="#5b6a67" text-anchor="middle">${k * 8}h</text>`).join('')}</g></svg>`;
+  const cmp = Object.keys(RULES).map(r => { const x = metrics(schedule(jobs, r)); return `<tr${r === rule ? ' class="warn"' : ''}><th>${r} ${RULES[r]}</th><td class="n">${x.avg.toFixed(1)}</td><td class="n">${x.late}</td><td class="n">${x.tot}</td><td class="n">${x.max}</td></tr>`; });
+  return intro('APS 排程', '瓶頸站微影機前面排了很多張工單，要先做哪一張？換一個派工法則，結果就不一樣。', '第 10 週') +
+  `<div class="tabs">${Object.keys(RULES).map(r => `<button data-act="rule" data-k="${r}" aria-pressed="${r === rule}">${r}　${RULES[r]}</button>`).join('')}</div>
+  <div class="card"><h2>微影機甘特圖（${rule}）</h2>${gantt}<div class="legend"><span><i style="background:#0e7a6f"></i>準時</span><span><i style="background:#e0442c"></i>會延誤</span><span><i style="background:#ffb400"></i>交期</span></div></div>
+  <div class="kpis"><div class="kpi"><span>平均完成時間</span><b>${m.avg.toFixed(1)} h</b></div><div class="kpi"><span>延誤張數</span><b>${m.late}</b></div><div class="kpi"><span>總延誤時數</span><b>${m.tot} h</b></div><div class="kpi"><span>最嚴重延誤</span><b>${m.max} h</b></div></div>
+  <div class="card"><h2>四種規則比較</h2>${table(['規則', '#平均完成(h)', '#延誤張數', '#總延誤(h)', '#最嚴重延誤(h)'], cmp)}<p class="muted">沒有一種規則每項都最好：先決定目標（平均等待短？延誤最少？），再選規則。這就是限制理論說的「管好瓶頸」。</p></div>`;
+} };
+
+// ───── MES（第 12 週）
+let selLot = null;
+const STEPCOL = s => S.route[s] ? S.route[s].st : '完成';
+const trackOut = (l, bad = 0, defect = '') => {
+  l.hist.push({ step: l.step, st: S.route[l.step].st, eq: l.eq, op: role, in: S.today, out: S.today, good: l.qty - bad, bad, defect, mat: l.step === 1 || l.step === 4 ? S.stock.filter(b => b.item === 'RM-PR-0001').sort((a, b) => a.exp.localeCompare(b.exp))[0]?.batch || '' : '' });
+  l.qty -= bad; l.step++;
+  if (l.step >= S.route.length) { l.status = '完成'; l.eq = ''; toWms(l); return; }
+  l.status = '等待'; l.eq = S.route[l.step].eq[0];
+};
+const toWms = l => {
+  const b = S.bins.find(x => !x.lot); if (!b) return;
+  Object.assign(b, { lot: l.id, item: l.item, qty: l.qty, sys: l.qty, inDate: S.today });
+  log('MES', 'WMS', `批次 ${l.id} 完工，入庫上架 ${b.code}`); log('MES', 'ERP', `批次 ${l.id} 完工 ${l.qty} 片，更新工單 ${l.wo}`);
+};
+PAGES.mes = { view() {
+  const cols = S.route.map((r, i) => `<div class="col"><h3><span>${i + 1}. ${r.st}</span><span class="muted">${S.lots.filter(l => l.step === i).length}</span></h3>${S.lots.filter(l => l.step === i).map(l => `<button class="chip ${l.status === '加工中' ? 'run' : l.status === 'Hold' ? 'hold' : ''} ${selLot === l.id ? 'sel' : ''}" data-act="lot" data-id="${l.id}">${l.id}<small>${l.status}${l.eq ? '・' + l.eq : ''}</small></button>`).join('')}</div>`).join('');
+  const l = S.lots.find(x => x.id === selLot);
+  const detail = l ? `<div class="card"><h2>批次 ${l.id}　${tag(l.status, l.status === 'Hold' ? 'red' : l.status === '加工中' ? 'ok' : '')}</h2>
+    <p class="muted">工單 ${l.wo}・${esc(item(l.item).name)}・${l.qty} 片・目前：${STEPCOL(l.step)}${l.eq ? '（' + l.eq + '）' : ''}${l.hold ? '・Hold 原因：' + esc(l.hold) : ''}</p>
+    <div class="steps">${S.route.map((r, i) => `<span class="${i < l.step ? 'done' : i === l.step ? 'now' : ''}" title="${r.st}"></span>`).join('')}</div>
+    <div class="row">${l.status === '等待' ? `<button class="btn teal" data-act="tin" data-id="${l.id}">Track-in 進站</button>` : ''}${l.status === '加工中' ? `<button class="btn teal" data-act="tout" data-id="${l.id}">Track-out 出站</button>` : ''}${l.status !== 'Hold' && l.status !== '完成' ? `<button class="btn red" data-act="hold" data-id="${l.id}">Hold 暫停</button>` : ''}${l.status === 'Hold' ? `<button class="btn" data-act="release" data-id="${l.id}">工程判定：放行</button>` : ''}</div>
+    <h3>批次履歷</h3>${table(['站別', '機台', '操作人員', '#良品', '#不良', '不良類型', '材料批號'], l.hist.map(h => `<tr><td>${h.st}</td><td>${h.eq}</td><td>${esc(h.op)}</td><td class="n">${h.good}</td><td class="n">${h.bad}</td><td>${h.defect || ''}</td><td>${h.mat || ''}</td></tr>`))}</div>` : '<div class="card muted">點一個批次，看它的途程進度、進出站與完整履歷。</div>';
+  return intro('MES 製造現場', '每一批晶圓現在在哪一站、哪台機台、做得好不好。進站、出站、Hold 都在這裡。', '第 12 週') +
+  `<div class="explain">晶圓會兩次回到微影站（第 2、5 站），這就是重入式流程。啟動右上角的模擬時鐘，批次會自己往前走。</div><div class="board">${cols}</div>${detail}`;
+} };
+
+// ───── EAP（第 12 週）
+let selEq = 'DP-01';
+const spc = e => {
+  const ucl = e.mean + 3 * e.sd, lcl = e.mean - 3 * e.sd, s = e.series, out = [];
+  s.forEach((v, i) => { if (v > ucl || v < lcl) out.push([i, '超出管制界限']); });
+  for (let i = 6; i < s.length; i++) { const w = s.slice(i - 6, i + 1); if (w.every(v => v > e.mean) || w.every(v => v < e.mean)) out.push([i, '連續 7 點在中心線同一側']); }
+  for (let i = 5; i < s.length; i++) { const w = s.slice(i - 5, i + 1); if (w.every((v, k) => !k || v > w[k - 1])) out.push([i, '連續 6 點上升']); }
+  return { ucl, lcl, out };
+};
+const oee = e => e.avail * e.perf * e.yield;
+PAGES.eap = { view() {
+  const tiles = S.equipment.map(e => { const v = e.series[e.series.length - 1]; return `<button class="tile ${selEq === e.id ? 'sel' : ''}" data-act="eq" data-id="${e.id}"><b><span class="dot ${e.state === '故障' ? 'down' : e.state === '保養' ? 'pm' : e.state === '待機' ? 'idle' : ''}"></span>${e.id}</b><div class="muted">${e.name}・${e.state}</div><div>${e.param} <b>${v}</b> ${e.unit}</div></button>`; }).join('');
+  const e = S.equipment.find(x => x.id === selEq), c = spc(e), bad = new Set(c.out.map(o => o[0]));
+  return intro('EAP 機台', '機台參數由 EAP 自動收集，送進 SPC 管制圖判斷；一出現異常，正在這台機台上的批次會被自動 Hold。', '第 12、13 週') +
+  `<div class="tiles">${tiles}</div>
+  <div class="card" style="margin-top:14px"><h2>${e.id} ${e.name}：${e.param}（${e.unit}）管制圖</h2>${lineChart([{ name: e.param, c: '#0e7a6f', data: e.series }], e.series.map((_, i) => '#' + (i + 1)), { min: Math.min(c.lcl, ...e.series) - e.sd * 0.5, max: Math.max(c.ucl, ...e.series) + e.sd * 0.5, label: '管制圖', lines: [{ v: c.ucl, c: '#e0442c', t: 'UCL' }, { v: e.mean, c: '#063f3b', t: 'CL' }, { v: c.lcl, c: '#e0442c', t: 'LCL' }], flag: (v, i) => bad.has(i), fmt: v => v.toFixed(1) })}
+  <div class="result ${c.out.length ? 'bad' : ''}">${c.out.length ? '偵測到異常：' + [...new Set(c.out.map(o => o[1]))].join('、') + '（紅點）' : '製程穩定，沒有異常規則被觸發。'}</div>
+  <div class="row" style="margin-top:10px"><button class="btn red" data-act="drift" data-id="${e.id}">模擬參數慢慢偏移</button><button class="btn" data-act="breakEq" data-id="${e.id}">${e.state === '故障' ? '修復機台' : '模擬機台故障'}</button></div></div>
+  <div class="card"><h2>機台效率 OEE</h2>${table(['機台', '狀態', '#可用率', '#效能', '#良率', '#OEE'], S.equipment.map(x => `<tr><td>${x.id} ${x.name}</td><td>${x.state}</td><td class="n">${pct(x.avail)}</td><td class="n">${pct(x.perf)}</td><td class="n">${pct(x.yield)}</td><td class="n"><b>${pct(oee(x))}</b></td></tr>`))}<p class="muted">OEE ＝ 可用率 × 效能 × 良率。三個都不錯，乘起來常常只剩七成多。</p></div>`;
+} };
+const eapCheck = e => {
+  const c = spc(e), lastBad = c.out.some(o => o[0] === e.series.length - 1);
+  if (!lastBad) return;
+  const hit = S.lots.filter(l => l.eq === e.id && l.status !== 'Hold' && l.status !== '完成');
+  hit.forEach(l => { l.status = 'Hold'; l.hold = `EAP：${e.id} ${e.param}異常（${c.out.find(o => o[0] === e.series.length - 1)[1]}）`; });
+  log('EAP', 'MES', `${e.id} ${e.param}觸發 SPC 規則，自動 Hold ${hit.length} 批`, '已處理');
+  toast(hit.length ? `EAP 偵測 ${e.id} 異常，已自動 Hold ${hit.length} 批` : `EAP 偵測 ${e.id} 異常，已通知工程師（目前沒有批次在這台機台上）`);
+};
+
+// ───── WMS（第 11 週）
+let pickSel = [], selBin = null;
+const age = b => daysBetween(b.inDate, S.today);
+PAGES.wms = { view() {
+  const map = z => `<h3>${z} 區</h3><div class="map">${S.bins.filter(b => b.code.includes('-' + z + '-')).map(b => `<button class="bin ${b.lot ? 'a' + (age(b) > 120 ? 2 : age(b) > 60 ? 1 : 0) : ''} ${pickSel.includes(b.code) ? 'pick' : ''} ${b.qty !== b.sys ? 'diff' : ''}" data-act="bin" data-id="${b.code}" title="${b.code}">${b.code.slice(-4)}${b.lot ? '<br>' + age(b) + '天' : ''}</button>`).join('')}</div>`;
+  const b = S.bins.find(x => x.code === selBin);
+  const diffs = S.bins.filter(x => x.qty !== x.sys);
+  return intro('WMS 晶圓庫', 'ERP 只知道「晶圓庫有幾片」，WMS 知道「哪一盒放在哪一格、放了幾天」。', '第 11 週') +
+  `<div class="g2"><div class="card">${map('A')}${map('B')}<div class="legend"><span><i style="background:#cdeedd"></i>60 天內</span><span><i style="background:#fff1c4"></i>60–120 天</span><span><i style="background:#fcd3ca"></i>超過 120 天</span><span><i style="background:#eef1f1"></i>空儲位</span><span><i style="border:2px dashed #e0442c"></i>帳實不符</span></div><p class="muted">儲位碼 WB-A-02-5 ＝ 晶圓庫、A 區、第 2 排、第 5 格。</p></div>
+  <div><div class="card"><h2>揀貨出庫（先進先出）</h2><form class="row" id="pickF"><label>產品<select id="pIt">${S.items.filter(i => i.type === 'FG').map(i => `<option value="${i.no}">${esc(i.name)}</option>`).join('')}</select></label><label>盒數<input id="pN" type="number" min="1" max="10" value="3"></label><button class="btn teal">產生揀貨單</button></form>
+  ${pickSel.length ? `<div class="result">請到以下儲位取貨（入庫最早的優先）：<b>${pickSel.join('、')}</b><div style="margin-top:8px"><button class="btn sm teal" data-act="doPick">確認出庫</button></div></div>` : ''}</div>
+  <div class="card"><h2>儲位資訊</h2>${b ? (b.lot ? `<p><b>${b.code}</b>　批號 ${b.lot}<br>${esc(item(b.item).name)}<br>帳上 ${b.sys} 片、實際 ${b.qty} 片<br>入庫 ${b.inDate}（${age(b)} 天）</p>` : `<p>${b.code}：空儲位</p>`) : '<p class="muted">點地圖上的儲位查看內容。</p>'}</div>
+  <div class="card"><h2>循環盤點差異</h2>${diffs.length ? table(['儲位', '#帳上', '#實際', ''], diffs.map(x => `<tr class="warn"><td>${x.code}</td><td class="n">${x.sys}</td><td class="n">${x.qty}</td><td><button class="btn sm" data-act="adjust" data-id="${x.code}">查明後調整</button></td></tr>`)) : '<p class="muted">帳實相符。</p>'}<p class="muted">發現差異先查異動紀錄找原因，再新增一筆「盤點調整」，不能直接改數字。</p></div></div></div>`;
+}, after() {
+  $('#pickF').addEventListener('submit', e => { e.preventDefault(); const it = $('#pIt').value, n = Math.max(1, +$('#pN').value || 1);
+    pickSel = S.bins.filter(b => b.lot && b.item === it).sort((a, b) => a.inDate.localeCompare(b.inDate)).slice(0, n).map(b => b.code);
+    if (!pickSel.length) toast('這個產品目前沒有庫存'); rerender(); });
+} };
+
+// ───── 品質與良率（第 13 週）
+let trace = '';
+PAGES.qm = { view() {
+  const st = S.route.map((r, i) => { let g = 0, t = 0; S.lots.forEach(l => l.hist.filter(h => h.step === i).forEach(h => { g += h.good; t += h.good + h.bad; })); return { k: r.st, v: t ? g / t : 1, t }; });
+  const total = st.reduce((a, s) => a * s.v, 1);
+  const byEq = {}; S.lots.forEach(l => l.hist.forEach(h => { const e = byEq[h.eq] = byEq[h.eq] || { g: 0, t: 0 }; e.g += h.good; e.t += h.good + h.bad; }));
+  const eqRows = Object.entries(byEq).filter(([, e]) => e.t).map(([k, e]) => ({ k, v: e.g / e.t })).sort((a, b) => a.v - b.v);
+  const worst = eqRows[0];
+  const def = {}; S.lots.forEach(l => l.hist.forEach(h => { if (h.bad) def[h.defect] = (def[h.defect] || 0) + h.bad; }));
+  const dRows = Object.entries(def).sort((a, b) => b[1] - a[1]), dTot = dRows.reduce((a, d) => a + d[1], 0) || 1;
+  let cum = 0;
+  const q = trace.trim().toUpperCase();
+  const lot = S.lots.find(l => l.id === q), byMat = q ? S.lots.filter(l => l.hist.some(h => h.mat === q)) : [];
+  return intro('品質與良率', '用 MES 和 EAP 收集到的資料，算出良率、找出問題機台、一鍵追溯批次。', '第 13 週') +
+  `<div class="kpis"><div class="kpi"><span>總良率（各站相乘）</span><b>${pct(total)}</b><i class="${total >= 0.9 ? 'up' : 'down'}">目標 90%</i></div><div class="kpi"><span>最低良率機台</span><b>${worst ? worst.k : '—'}</b><i class="down">${worst ? pct(worst.v) : ''}</i></div><div class="kpi"><span>不良總數</span><b>${num(dTot)} 片</b></div></div>
+  <div class="g2"><div class="card"><h2>各站良率</h2>${bars(st.map(s => ({ k: s.k, v: s.v * 100, c: s.v < 0.97 ? '#e0442c' : '#0e7a6f' })), { max: 100, fmt: v => v.toFixed(1) + '%' })}</div>
+  <div class="card"><h2>依機台分組比較</h2>${bars(eqRows.map(r => ({ k: r.k, v: r.v * 100, c: r === worst ? '#e0442c' : '#0e7a6f' })), { max: 100, fmt: v => v.toFixed(1) + '%' })}<p class="muted">分層比較：同一站兩台機台差很多，問題多半出在那台機台。這份模擬資料埋了一個問題，你找到了嗎？</p></div></div>
+  <div class="g2"><div class="card"><h2>不良類型柏拉圖</h2>${table(['不良類型', '#數量', '#累積比例'], dRows.map(([k, v]) => { cum += v; return `<tr><td>${esc(k)}</td><td class="n">${v}</td><td class="n">${pct(cum / dTot, 0)}</td></tr>`; }))}<p class="muted">先處理前面一兩項，通常就能解決大部分的不良。</p></div>
+  <div class="card"><h2>批次追溯</h2><div class="row"><label>輸入批號或材料批號<input id="tq" value="${esc(trace)}" placeholder="例如 ${S.lots[0].id} 或 PR-B2702-01"></label><button class="btn teal" data-act="trace">查詢</button></div>
+  ${lot ? table(['站別', '機台', '人員', '#不良', '材料批號'], lot.hist.map(h => `<tr><td>${h.st}</td><td>${h.eq}</td><td>${esc(h.op)}</td><td class="n">${h.bad}</td><td>${h.mat}</td></tr>`)) : byMat.length ? `<p>用了材料批號 <b>${esc(q)}</b> 的批次共 ${byMat.length} 批：</p>${table(['批號', '工單', '目前狀態'], byMat.map(l => `<tr><td>${l.id}</td><td>${l.wo}</td><td>${l.status}</td></tr>`))}` : q ? '<p class="muted">查無資料。</p>' : '<p class="muted">往回查：這批走過哪些機台、用了哪批材料。往前查：同一批材料還用在哪些批次（客訴召回時最重要）。</p>'}</div></div>`;
+} };
+
+// ───── 系統串接紀錄（第 14 週）
+PAGES.integ = { view() {
+  return intro('系統串接紀錄', '五套系統之間每一筆資料交換都記錄在這裡。重複的訊息會被略過（冪等性），格式錯誤的放進待處理。', '第 14 週') +
+  `<div class="row"><button class="btn teal" data-act="sendOrder">模擬平台送一張新訂單</button><button class="btn" data-act="resend">把上一張再送一次（網路重送）</button><button class="btn ghost" style="color:#063f3b" data-act="badFmt">送一張日期格式錯誤的訂單</button></div>
+  <div class="card">${table(['訊息編號', '時間', '從', '到', '內容', '處理結果'], S.msgs.slice(0, 40).map(m => `<tr class="${/^待處理/.test(m.status) ? 'warn' : ''}"><td>${m.id}</td><td>${esc(m.t)}</td><td>${esc(m.from)}</td><td>${esc(m.to)}</td><td>${esc(m.what)}</td><td>${/重複/.test(m.status) ? tag(m.status, 'gold') : /^待處理/.test(m.status) ? tag(m.status, 'red') + ` <button class="btn sm" data-act="fixMsg" data-id="${m.id}">人工修正</button>` : tag(m.status, 'ok')}</td></tr>`))}</div>`;
+} };
+
+// ───── 事件卡（全學期）
+const EVENTS = [
+  ['機台', '瓶頸微影機故障', '微影機 LT-01 突然故障，預計修 10 小時。所有晶圓都要經過微影兩次，影響會擴散到整條產線。', 'evBreak'],
+  ['訂單', '最大客戶急單插隊', '晨星微電子要求 3,000 片在第 2 週交貨。產能夠嗎？會擠掉誰？', 'evRush'],
+  ['供應鏈', '光阻供應商延遲交貨', '瑞光化學通知 KrF 光阻要晚 10 天才能到。現有庫存撐得住嗎？', 'evLate'],
+  ['品質', '薄膜沉積參數慢慢偏移', 'DP-01 的膜厚一點一點往上爬，還沒超規格。系統會在什麼時候發現？', 'evDrift'],
+  ['資安', '勒索病毒攻擊', '週六凌晨 ERP 主機檔案被加密。備份是什麼時候的？週一能出貨嗎？', 'evRansom'],
+  ['法律', '客訴退貨與召回', '客戶退回一批晶片，懷疑材料問題。同一批光阻還用在哪些批次？', 'evRecall']
+];
+PAGES.events = { view() {
+  return intro('事件卡模擬', '真實工廠每天都有意外。按下事件卡，系統會模擬事件發生，帶你去看影響、做決策。', '全學期') +
+  `<div class="events">${EVENTS.map(([c, t, d, a]) => `<div class="ev"><span>${c}</span><h3>${t}</h3><p>${d}</p><button class="btn" data-act="${a}">觸發事件</button></div>`).join('')}</div>
+  <div class="card" style="margin-top:14px"><h2>事件紀錄</h2><ul class="log">${S.events.map(e => `<li>${esc(e)}</li>`).join('') || '<li class="muted">尚未觸發事件。</li>'}</ul></div>`;
+} };
+const evLog = t => S.events.unshift(`${now()}　${t}`);
+
+// ───── 所有按鈕動作
+const ACT = {
+  mTab: d => { mTab = d.k; },
+  chgAcct: d => { if (deny('master')) return; const s = supp(d.id); s.pending = '****-' + String(1000 + Math.floor(Math.random() * 9000)); audit(`申請修改 ${s.id} 付款帳戶為 ${s.pending}`); toast('已送出，需另一位主管核准才會生效'); },
+  approveAcct: d => { if (deny('master')) return; const s = supp(d.id); audit(`核准 ${s.id} 付款帳戶 ${s.account} → ${s.pending}`); s.account = s.pending; delete s.pending; toast('已核准並留下稽核紀錄'); },
+  nextSt: d => { const o = S.orders.find(x => x.no === d.id), i = FLOW.indexOf(o.status), nx = FLOW[i + 1];
+    if (o.status === '草稿' ? deny('order') : nx === '生產中' ? !can('mes') && !can('order') && deny('mes') : deny('order')) return;
+    if (nx === '生產中' && !S.workOrders.some(w => w.so === o.no)) { toast('要先到 MRP 開立工單，才能進入生產中'); return; }
+    o.status = nx; audit(`訂單 ${o.no} 狀態改為 ${nx}`); if (nx === '已出貨') log('WMS', 'ERP', `訂單 ${o.no} 出貨 ${o.qty} 片`); toast(`${o.no} → ${nx}`); },
+  cancelSo: d => { if (deny('order')) return; const o = S.orders.find(x => x.no === d.id); o.status = '已結案'; o.cancel = true; audit(`取消訂單 ${o.no}`); toast(`${o.no} 已取消`); },
+  mkSo: () => { if (deny('order')) return; const no = 'SO-2703-' + String(S.orders.length + 1).padStart(3, '0'), it = item(ctp.it), last = ctp.alloc[ctp.alloc.length - 1];
+    S.orders.push({ no, customer: ctp.cu, item: ctp.it, qty: ctp.qty, price: it.price, due: S.today.slice(0, 8) + String(Math.min(28, 7 + last.i * 7)).padStart(2, '0'), status: '已確認', created: S.today });
+    ctp.alloc.forEach(a => { S.capacity[a.i].used += a.q; }); log('ERP', 'ERP', `建立訂單 ${no}，占用產能 ${ctp.qty} 片`); toast(`已建立 ${no}，產能已扣除`); ctp = null; },
+  mkPo: d => { if (deny('buy')) return; const it = item(d.id), q = +d.q || Math.ceil(it.daily * it.lead / 10) * 10; const no = 'PO-2703-' + String(S.pos.length + 1).padStart(3, '0');
+    S.pos.push({ no, supplier: it.supplier, item: it.no, qty: q, price: it.cost, recv: 0, inv: 0, invPrice: 0, status: '已下單' }); log('ERP', supp(it.supplier).name, `採購單 ${no}：${it.name} ${q} ${it.unit}`); toast(`已建立 ${no}`); },
+  recv: d => { if (!can('buy') && deny('buy-recv')) return; const p = S.pos.find(x => x.no === d.id), q = p.qty - p.recv, it = item(p.item);
+    p.recv = p.qty; p.inv = p.qty; p.invPrice = p.price; p.status = '待付款';
+    const batch = it.no.slice(3, 5) + '-B2703-' + String(Math.floor(Math.random() * 90) + 10); S.stock.push({ item: it.no, batch, qty: q, exp: '2027-09-30' });
+    S.txns.push({ t: S.today, item: it.no, batch, qty: q, type: '收料', by: role }); toast(`收料 ${q} ${it.unit}，新增異動紀錄`); },
+  pay: d => { if (deny('pay')) return; const p = S.pos.find(x => x.no === d.id); if (match3(p) !== '一致') { toast('三方比對不一致，系統擋下付款。請先和供應商確認數量。'); return; } p.status = '已付款'; audit(`付款 ${p.no}`); toast(`${p.no} 已付款`); },
+  mkWo: d => { if (!can('order') && deny('mes')) return; const o = S.orders.find(x => x.no === d.id); const no = 'WO-2703-' + String(S.workOrders.length + 1).padStart(3, '0');
+    S.workOrders.push({ no, so: o.no, item: o.item, qty: o.qty, due: o.due, status: '已開立', hours: 4 + (o.qty / 250 | 0), dueH: 12 + Math.floor(Math.random() * 30) }); log('ERP', 'APS', `工單 ${no} 開立，等待排程`); toast(`已開立 ${no}，交給 APS 排程`); },
+  rule: d => { rule = d.k; },
+  lot: d => { selLot = selLot === d.id ? null : d.id; },
+  tin: d => { if (deny('mes')) return; const l = S.lots.find(x => x.id === d.id), e = S.equipment.find(x => S.route[l.step].eq.includes(x.id) && x.state !== '故障');
+    if (!e) { toast('這一站的機台都停機中，無法進站'); return; } l.eq = e.id; l.status = '加工中'; toast(`${l.id} 進站 ${e.id}，MES 已確認途程與配方`); },
+  tout: d => { if (deny('mes')) return; const l = S.lots.find(x => x.id === d.id), bad = Math.random() < 0.3 ? 1 : 0; trackOut(l, bad, bad ? '微粒' : ''); toast(`${l.id} 出站${bad ? '（1 片不良）' : ''}，前往 ${STEPCOL(l.step)}`); },
+  hold: d => { if (deny('hold')) return; const l = S.lots.find(x => x.id === d.id); l.status = 'Hold'; l.hold = `${role} 手動暫停`; log('MES', 'MES', `批次 ${l.id} Hold`); },
+  release: d => { if (deny('hold')) return; const l = S.lots.find(x => x.id === d.id); l.status = '等待'; audit(`放行批次 ${l.id}（原因：${l.hold}）`); l.hold = ''; toast(`${l.id} 已放行`); },
+  eq: d => { selEq = d.id; },
+  drift: d => { const e = S.equipment.find(x => x.id === d.id); for (let k = 0; k < 7; k++) e.series.push(+(e.mean + e.sd * (0.6 + k * 0.45) + (Math.random() - 0.5) * e.sd * 0.3).toFixed(2)); e.series = e.series.slice(-30); eapCheck(e); },
+  breakEq: d => { const e = S.equipment.find(x => x.id === d.id); e.state = e.state === '故障' ? '生產中' : '故障'; e.avail = e.state === '故障' ? Math.max(0.5, e.avail - 0.2) : e.avail;
+    S.lots.filter(l => l.eq === e.id && l.status === '加工中').forEach(l => { l.status = '等待'; }); log('EAP', 'MES', `${e.id} 狀態：${e.state}`); },
+  bin: d => { selBin = d.id; },
+  doPick: () => { if (deny('wms')) return; pickSel.forEach(c => { const b = S.bins.find(x => x.code === c); log('WMS', 'ERP', `出庫 ${b.lot}（${b.code}）${b.qty} 片`); Object.assign(b, { lot: '', item: '', qty: 0, sys: 0, inDate: '' }); }); toast(`已出庫 ${pickSel.length} 盒`); pickSel = []; },
+  adjust: d => { if (deny('wms')) return; const b = S.bins.find(x => x.code === d.id); S.txns.push({ t: S.today, item: b.item, batch: b.lot, qty: b.qty - b.sys, type: '盤點調整', by: role }); audit(`盤點調整 ${b.code}：${b.sys} → ${b.qty}`); b.sys = b.qty; toast('已新增盤點調整紀錄'); },
+  trace: () => { trace = $('#tq').value; },
+  sendOrder: () => { const n = S.orders.length + 1, id = 'MSG-' + String(S.msgs.length + 1).padStart(4, '0'), it = S.items[n % 3], cu = S.customers[n % 4];
+    const no = 'SO-2703-' + String(n).padStart(3, '0'); S.orders.push({ no, customer: cu.id, item: it.no, qty: 500, price: it.price, due: '2027-04-20', status: '已確認', created: S.today });
+    S.msgs.unshift({ id, t: now(), from: '模擬平台', to: 'ERP', what: `新訂單 ${no}（${cu.name} ${it.name} 500 片）`, status: '已轉入', raw: no }); toast(`${no} 已自動轉入 ERP`); },
+  resend: () => { const m = S.msgs.find(x => x.raw); if (!m) { toast('請先送一張訂單'); return; } S.msgs.unshift({ ...m, t: now(), what: m.what + '（網路重送）', status: '重複，已略過', raw: '' }); toast('同一個訊息編號已處理過，系統略過，不會重複建單'); },
+  badFmt: () => { log('模擬平台', 'ERP', '新訂單，日期格式 20/04/2027', '待處理：日期格式錯誤'); toast('格式不符，放進待處理，不會直接寫入'); },
+  fixMsg: d => { const m = S.msgs.find(x => x.id === d.id && /^待處理/.test(x.status)); m.status = '已人工修正並轉入'; audit(`人工修正訊息 ${m.id}`); },
+  evBreak: () => { ACT.breakEq({ id: 'LT-01' }); const e = S.equipment.find(x => x.id === 'LT-01'); if (e.state !== '故障') ACT.breakEq({ id: 'LT-01' });
+    evLog('微影機 LT-01 故障：瓶頸站產能減半，請到 APS 看延誤、到 MES 看排隊的批次'); selEq = 'LT-01'; location.hash = 'eap'; },
+  evRush: () => { ctp = { qty: 3000, from: 1, cu: 'C001', it: 'FG-WF-0001', ...calcCtp(3000, 1) }; evLog(`急單 3,000 片：第 2 週只剩 ${num(S.capacity[1].cap - S.capacity[1].used)} 片產能`); location.hash = 'orders'; },
+  evLate: () => { const it = item('RM-PR-0001'), oh = onHand(it.no); evLog(`KrF 光阻延遲 10 天：現有 ${oh} 瓶，每天用 ${it.daily} 瓶，約可撐 ${(oh / it.daily).toFixed(1)} 天${oh / it.daily < 10 ? '，撐不到新貨到，需緊急找替代來源或調整排程' : ''}`); location.hash = 'purchase'; },
+  evDrift: () => { selEq = 'DP-01'; ACT.drift({ id: 'DP-01' }); evLog('DP-01 膜厚連續上升：SPC 在超規之前就觸發警報並自動 Hold'); location.hash = 'eap'; },
+  evRansom: () => { evLog('勒索病毒：依 3-2-1 原則從離線備份還原。若備份是一週前，RPO 就是一週；請依維運手冊補登交易'); toast('請參考第 16 週：隔離 → 保全證據 → 通報 → 復原 → 檢討'); },
+  evRecall: () => { trace = 'PR-B2702-01'; evLog('客訴：追溯材料批號 PR-B2702-01 用在哪些批次，決定 Hold 範圍與是否通知其他客戶'); location.hash = 'qm'; }
+};
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const f = ACT[b.dataset.act]; if (!f) return;
+  e.preventDefault(); const h = location.hash; f(b.dataset); save();
+  if (location.hash === h) rerender();
+});
+
+// ───── 模擬時鐘：機台數據與批次自動前進
+let timer = null;
+const tick = () => {
+  S.equipment.forEach(e => { if (e.state === '故障') return; e.series.push(+(e.series.slice(-3).reduce((a, b) => a + b, 0) / 3 * 0.3 + e.mean * 0.7 + (Math.random() - 0.5) * 2 * e.sd).toFixed(2)); e.series = e.series.slice(-30); eapCheck(e); });
+  S.lots.forEach(l => { if (l.status === '完成' || l.status === 'Hold') return; const r = Math.random();
+    if (l.status === '等待' && r < 0.35) { const e = S.equipment.find(x => S.route[l.step].eq.includes(x.id) && x.state !== '故障'); if (e) { l.eq = e.id; l.status = '加工中'; } }
+    else if (l.status === '加工中' && r < 0.25) { const bad = Math.random() < (l.eq === 'ET-02' ? 0.5 : 0.1) ? 1 : 0; trackOut(l, bad, bad ? (l.eq === 'ET-02' ? '微粒' : '刮傷') : ''); } });
+  save(); if (['dash', 'mes', 'eap', 'wms', 'qm', 'integ'].includes(page) && !document.activeElement?.matches('input,select')) rerender();
+};
+$('#clock').addEventListener('click', () => { if (timer) { clearInterval(timer); timer = null; $('#clock').textContent = '▶ 啟動模擬時鐘'; } else { timer = setInterval(tick, 2500); tick(); $('#clock').textContent = '⏸ 暫停模擬時鐘'; } });
+$('#reset').addEventListener('click', () => { S = clone(window.SEED); ctp = null; selLot = null; pickSel = []; trace = ''; save(); toast('已重設為初始示範資料'); rerender(); });
+$('#role').addEventListener('change', e => { role = e.target.value; toast(`已切換為「${role}」`); rerender(); });
+window.addEventListener('hashchange', () => { render(); scrollTo(0, 0); });
+render();
+}
