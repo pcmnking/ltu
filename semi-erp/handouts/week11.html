@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 11 週：模組五：Wafer Banking 與 WMS｜半導體ERP營運</title>
+<meta name="description" content="晶圓做好之後，不一定馬上送去封裝。這週認識 Wafer Banking（晶圓庫）的策略，並做出一套簡易 WMS：管理每一盒晶圓放在哪個儲位、入出庫、盤點與庫齡，再和 ERP 串起來。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="handout.css">
+</head>
+<body class="semi-erp" data-week="11">
+<nav class="band"><a href="../../">所有課程</a>／<a href="../">半導體ERP營運</a></nav>
+<header class="wk"><div class="in"><small>第 11 週講義</small><h1>模組五：Wafer Banking 與 WMS</h1><p>晶圓做好之後，不一定馬上送去封裝。這週認識 Wafer Banking（晶圓庫）的策略，並做出一套簡易 WMS：管理每一盒晶圓放在哪個儲位、入出庫、盤點與庫齡，再和 ERP 串起來。</p><div class="meta"><span>講授 1 小時｜實作 2 小時｜模擬第 5 關：晶圓何時存庫、何時出貨</span></div></div></header>
+<div class="hw">
+<aside class="side" aria-label="週次"></aside>
+<article class="doc">
+<section class="goal"><h2>本週目標</h2><ol>
+<li>說明 Wafer Bank 與 Die Bank 的意義，以及為什麼要設中間庫存。</li>
+<li>理解推拉邊界與延遲差異化的策略。</li>
+<li>設計儲位編碼，完成入庫上架、揀貨出庫、盤點畫面。</li>
+<li>做出庫齡報表，並讓 ERP 的出庫指令傳到 WMS 執行。</li>
+</ol></section>
+
+<section><h2>課前預習</h2><ul>
+<li>想想圖書館怎麼讓你在幾萬本書裡找到一本書？書背上的索書號就是一種「儲位」。</li>
+<li>複習第 8 週庫存異動的觀念，WMS 會讓它更細：不只記「有多少」，還記「在哪裡」。</li>
+</ul></section>
+
+<section class="case"><h2>本週個案：晶圓該先存起來，還是直接送封裝？</h2>
+<p>嶺芯幫一家 IC 設計公司生產同一款晶片，這顆晶片之後會封裝成三種不同規格，分別賣給手機、車用和工控客戶。客戶的需求預測每個月都在變。如果晶圓一做好就照預測封裝，常常某一種規格賣不完、另一種又缺貨。</p>
+<p>有人提議：晶圓先存在「晶圓庫」，等客戶確定要哪一種，再拿出來封裝。但存放晶圓要氮氣櫃、要占空間，放太久還有品質風險。</p>
+<p class="q">晶圓要存多少、存多久？什麼時候該拿出來封裝？這個決定該由誰來做？</p>
+</section>
+
+<section><h2>講授重點</h2>
+<h3>1. Wafer Bank 與 Die Bank</h3>
+<figure class="fig"><svg viewBox="0 0 760 170" role="img" aria-label="晶圓製造、晶圓庫、切割、晶粒庫、封裝測試、出貨的流程">
+<defs><marker id="a11" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#063f3b"/></marker></defs>
+<g font-family="Noto Sans TC,sans-serif" text-anchor="middle" font-size="15">
+<rect x="10" y="50" width="110" height="56" rx="8" fill="#0e7a6f"/><text x="65" y="83" fill="#fff">晶圓製造</text>
+<rect x="150" y="40" width="120" height="76" rx="8" fill="#ffc83d"/><text x="210" y="74" font-weight="900" fill="#063f3b">Wafer Bank</text><text x="210" y="96" fill="#063f3b" font-size="13">晶圓庫</text>
+<rect x="300" y="50" width="100" height="56" rx="8" fill="#0e7a6f"/><text x="350" y="83" fill="#fff">切割</text>
+<rect x="430" y="40" width="120" height="76" rx="8" fill="#ffc83d"/><text x="490" y="74" font-weight="900" fill="#063f3b">Die Bank</text><text x="490" y="96" fill="#063f3b" font-size="13">晶粒庫</text>
+<rect x="580" y="50" width="100" height="56" rx="8" fill="#0e7a6f"/><text x="630" y="83" fill="#fff">封裝測試</text>
+<rect x="700" y="50" width="54" height="56" rx="8" fill="#063f3b"/><text x="727" y="83" fill="#fff" font-size="13">出貨</text>
+<path d="M120 78h26M270 78h26M400 78h26M550 78h26M680 78h16" stroke="#063f3b" stroke-width="2.5" marker-end="url(#a11)"/>
+<path d="M150 136H550" stroke="#f2553d" stroke-width="2" stroke-dasharray="6 4"/><text x="350" y="158" fill="#f2553d" font-size="14">推拉邊界：之前依預測生產（推），之後依訂單生產（拉）</text></g></svg></figure>
+<p><dfn>Wafer Bank</dfn>（晶圓庫）是存放已完成、尚未切割封裝晶圓的中間庫存；<dfn>Die Bank</dfn>（晶粒庫）則是切割後、尚未封裝的晶粒。這兩個「庫」是半導體供應鏈的緩衝區：前面長達一到三個月的晶圓製程照預測做，後面較短的封裝依實際訂單做。</p>
+
+<h3>2. 推拉邊界與延遲差異化</h3>
+<p>依預測先生產叫「推式」，接到訂單才生產叫「拉式」。兩者的分界點稱為<dfn>推拉邊界</dfn>。把讓產品「變得不一樣」的步驟盡量往後延，稱為<dfn>延遲差異化</dfn>。在個案裡，晶圓是共用的，封裝才分出三種規格，所以把晶圓存在晶圓庫，等需求確定再封裝，就能用同一批晶圓應付三種需求。</p>
+<div class="tbl"><table><thead><tr><th>庫存放在</th><th>好處</th><th>代價</th></tr></thead><tbody>
+<tr><th>晶圓庫（較前面）</th><td>彈性大，可以轉做不同規格</td><td>交貨要再加上封裝時間</td></tr>
+<tr><th>成品庫（較後面）</th><td>接單馬上出貨</td><td>規格固定，猜錯就賣不掉</td></tr>
+</tbody></table></div>
+
+<h3>3. WMS 在管什麼</h3>
+<p>ERP 知道「晶圓庫有 3,200 片」，但不知道「第 3 排第 2 層的氮氣櫃裡有哪幾盒」。<dfn>WMS</dfn> 管的是實體的位置與動作：</p>
+<ul>
+<li><dfn>儲位</dfn>編碼：例如 <code>WB-A-03-2-05</code> 表示晶圓庫、A 區、第 3 排、第 2 層、第 5 格。</li>
+<li>入庫上架：收到一盒晶圓，系統建議放哪個儲位，掃描確認。</li>
+<li>揀貨出庫：依 ERP 的出庫指令，告訴倉管去哪裡拿哪幾盒。</li>
+<li>盤點：定期核對系統數量和實際數量。</li>
+<li><dfn>庫齡</dfn>分析：每盒晶圓在庫裡放了多久。</li>
+</ul>
+<p class="tip">晶圓通常以「盒」為單位存放，一盒常見裝 25 片，放在充氮氣的儲存櫃中，以減少氧化與汙染。</p>
+
+<h3>4. 盤點與帳實不符</h3>
+<p>系統的數量叫「帳」，倉庫的實物叫「實」。兩者不同就是<dfn>帳實不符</dfn>。除了每年一兩次的全面盤點，很多工廠會做<dfn>循環盤點</dfn>：每天抽一部分儲位盤，高價值的物料盤得更頻繁。</p>
+
+<h3>5. ERP 與 WMS 怎麼分工</h3>
+<figure class="fig"><svg viewBox="0 0 760 150" role="img" aria-label="ERP 發出出庫指令給 WMS，WMS 揀貨完成後回報 ERP">
+<defs><marker id="a11b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#063f3b"/></marker></defs>
+<g font-family="Noto Sans TC,sans-serif" text-anchor="middle">
+<rect x="30" y="30" width="220" height="90" rx="10" fill="#063f3b"/><text x="140" y="68" fill="#fff" font-size="20" font-weight="900">ERP</text><text x="140" y="94" fill="#9fe3d4" font-size="14">管數量與帳：出貨 300 片</text>
+<rect x="510" y="30" width="220" height="90" rx="10" fill="#0e7a6f"/><text x="620" y="68" fill="#fff" font-size="20" font-weight="900">WMS</text><text x="620" y="94" fill="#c9efe4" font-size="14">管位置與動作：拿哪 12 盒</text>
+<path class="flow" d="M252 58H506" stroke="#063f3b" stroke-width="3" marker-end="url(#a11b)"/><text x="380" y="48" font-size="14" fill="#063f3b">出庫指令（料號、數量、出貨單號）</text>
+<path class="flow" d="M506 100H252" stroke="#f2553d" stroke-width="3" marker-end="url(#a11b)"/><text x="380" y="126" font-size="14" fill="#f2553d">完成回報（實際批號、片數）→ ERP 扣庫存</text></g></svg></figure>
+</section>
+
+<section><h2>實作步驟</h2>
+<ol class="steps">
+<li><b>建立儲位資料表</b>
+<div class="prompt">請幫我在 Supabase 建立簡易 WMS 用的資料表與畫面：
+1. locations：儲位代碼（例如 WB-A-03-2-05）、區域、容量（盒）、是否為氮氣櫃。
+2. wms_stock：哪一個批號、幾片、放在哪個儲位、入庫日期。
+3. wms_tasks：作業單（入庫上架、揀貨出庫、盤點），狀態為待處理、進行中、完成。
+畫面：
+- 儲位地圖：用格子顯示每個儲位，空的、半滿、滿用不同顏色，點一格顯示裡面的批號。
+- 入庫上架：輸入批號與片數，系統建議一個有空位的氮氣櫃儲位。
+- 揀貨出庫：依出庫指令列出要拿的批號與儲位，採先入庫先出（同批晶圓），完成後扣減 wms_stock。
+請沿用現有版型與角色權限，只有倉管和主管可以操作。</div></li>
+<li><b>串接 ERP 出貨</b>請 AI 讓訂單模組的「出貨」按鈕產生一張 WMS 揀貨作業單；倉管在 WMS 完成揀貨後，自動在 ERP 的 <code>inventory_txns</code> 寫入出庫異動，並把訂單改成「已出貨」。</li>
+<li><b>做盤點功能</b>選一個區域產生盤點單，倉管輸入實際數量，系統列出差異。差異要填原因，主管核准後才寫入「盤點調整」異動。</li>
+<li><b>做庫齡報表</b>依入庫日期把晶圓分成 0–30 天、31–90 天、91–180 天、180 天以上，用長條圖顯示，超過 180 天的標紅色。</li>
+<li><b>對照 SAP</b>觀看老師示範 SAP 的倉儲管理（EWM）儲位與庫存查詢，比較它和你的 WMS。</li>
+</ol>
+<p class="warn">本週繳交：WMS 網址、儲位地圖與庫齡報表截圖、一次完整「ERP 出貨 → WMS 揀貨 → ERP 扣帳」的操作錄影或截圖。</p>
+</section>
+
+<section><h2>模擬關卡與事件卡</h2>
+<div class="sim"><h3>第 5 關：晶圓何時存庫、何時出貨</h3>
+<p>模擬平台會每週更新三種封裝規格的需求預測，預測會變動。你要決定每週有多少晶圓進晶圓庫、多少送去封裝成哪一種規格。平台模擬 8 週，依缺貨損失、庫存持有成本和呆滯報廢計分。</p>
+<div class="card"><span>事件卡</span><b>盤點少了兩盒</b><p>盤點發現晶圓庫少了兩盒（50 片）。系統的作業紀錄能查出最後一次是誰、什麼時候動過那個儲位嗎？在查清楚之前，帳要不要先調整？</p></div>
+<div class="card"><span>事件卡</span><b>呆滯庫存要跌價</b><p>一批晶圓放了 200 天，客戶的產品已經停產。依會計準則，存貨要用「成本與淨變現價值孰低」評價，這批晶圓可能要認列跌價損失。你的庫齡報表能讓財務及早發現嗎？</p></div>
+<div class="card"><span>事件卡</span><b>晶圓在運送途中破片</b><p>送到封裝廠的晶圓有 3 片破損。是運輸公司、嶺芯還是封裝廠的責任？系統要記錄哪些交接資料才說得清楚？</p></div>
+</div>
+</section>
+
+<section><h2>課後理論閱讀</h2><div class="theory">
+<h3>為什麼半導體需要中間庫存</h3>
+<p>晶圓製造的週期長、產能昂貴，不可能等訂單來了才開始做；封裝測試週期較短，可以等需求明朗再做。中間庫存讓兩段用不同的節奏運作，同時降低預測錯誤的風險。</p>
+<h3>WMS 的效益</h3>
+<p>常見效益包括：庫存準確率提升、找料時間縮短、減少放錯與拿錯、空間利用率提升。這些都要靠「每一個動作都即時記錄」，所以條碼或 RFID 掃描是 WMS 的基本配備。</p>
+<h3>存貨評價</h3>
+<p>依國際財務報導準則（IAS 2），存貨要以「成本與淨變現價值孰低」衡量。淨變現價值是預計售價減去完成和銷售所需的成本。當產品過時、價格下跌，就要認列跌價損失。庫齡報表是財務判斷存貨是否跌價的重要依據。</p>
+<h3>智慧倉儲</h3>
+<p>先進的半導體廠用自動化倉儲（Stocker）和天車系統搬運晶圓盒，WMS 和 MES 直接下指令給機器人。本課的 WMS 是人工版，但資料結構和流程與自動化倉儲是一樣的。</p>
+</div></section>
+
+<section class="quiz"><h2>自我檢核</h2>
+<details><summary>1. Wafer Bank 和 Die Bank 分別在哪個階段？</summary><p>Wafer Bank 在晶圓製造完成之後、切割之前；Die Bank 在切割之後、封裝之前。</p></details>
+<details><summary>2. 什麼是延遲差異化？用晶圓庫舉例。</summary><p>把讓產品變得不同的步驟往後延。晶圓先以共用狀態存在晶圓庫，等需求確定再封裝成不同規格。</p></details>
+<details><summary>3. ERP 和 WMS 在出貨時各負責什麼？</summary><p>ERP 決定出貨數量並記帳；WMS 決定從哪些儲位拿哪些批號，完成後回報實際結果給 ERP。</p></details>
+<details><summary>4. 循環盤點和全面盤點有什麼不同？</summary><p>全面盤點一次盤完所有庫存，通常要停止作業；循環盤點每天盤一部分，不用停工，並可依物料價值調整頻率。</p></details>
+</section>
+
+<section class="res"><h2>延伸資源</h2><ul>
+<li><a href="https://www.ifrs.org/issued-standards/list-of-standards/ias-2-inventories/">IAS 2 存貨準則（英文）</a></li>
+<li><a href="https://www.sap.com/products/scm/extended-warehouse-management.html">SAP EWM 倉儲管理介紹</a></li>
+</ul></section>
+<section id="kw"><h2>本週關鍵字</h2><p class="note">內文中有虛線底的詞，點一下就會出現解說。所有學期關鍵字請看<a href="glossary.html">關鍵字總表</a>。</p><div class="kw"></div></section>
+<div class="pn"></div>
+</article>
+</div>
+<script src="glossary.js"></script>
+<script src="handout.js"></script>
+</body>
+</html>

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 16 週：上線維運：權限、備份與 SLA｜半導體ERP營運</title>
+<meta name="description" content="系統上線只是開始。這週學「讓系統一直穩定活著」：誰能看什麼、資料壞了怎麼救、服務水準怎麼約定，以及遇到勒索病毒或供應商出包時怎麼應變。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="handout.css">
+</head>
+<body class="semi-erp" data-week="16">
+<nav class="band"><a href="../../">所有課程</a>／<a href="../">半導體ERP營運</a></nav>
+<header class="wk"><div class="in"><small>第 16 週講義</small><h1>上線維運：權限、備份與 SLA</h1><p>系統上線只是開始。這週學「讓系統一直穩定活著」：誰能看什麼、資料壞了怎麼救、服務水準怎麼約定，以及遇到勒索病毒或供應商出包時怎麼應變。</p><div class="meta"><span>講授 1 小時｜實作 2 小時｜模擬第 9 關：勒索病毒與服務中斷</span></div></div></header>
+<div class="hw">
+<aside class="side" aria-label="週次"></aside>
+<article class="doc">
+<section class="goal"><h2>本週目標</h2><ol>
+<li>用最小權限原則檢查並收緊整套系統的權限。</li>
+<li>理解備份策略、RPO 與 RTO，並實際演練還原。</li>
+<li>會計算可用率，理解 SLA、SLO 的差異。</li>
+<li>認識資安事件應變、個資法與營業秘密的基本責任。</li>
+<li>寫出一份簡單的維運手冊與營運持續計畫。</li>
+</ol></section>
+
+<section><h2>課前預習</h2><ul>
+<li>到 Supabase 後台的 Advisors，看看系統有沒有提出安全性或效能警告，先截圖。</li>
+<li>想一想：如果你的手機今天掉了，哪些資料會永遠找不回來？</li>
+</ul></section>
+
+<section class="case"><h2>本週個案：星期六凌晨的勒索訊息</h2>
+<p>星期六凌晨 3 點，嶺芯值班人員發現 ERP 主機的檔案全部被加密，螢幕上出現勒索訊息，要求支付比特幣才給解密金鑰，否則公開客戶資料。上一次完整備份是一週前，而且備份放在同一個網路裡。工廠週一早上要正常出貨。</p>
+<p class="q">要付錢嗎？要通報誰？週一能不能出貨？如果時間倒轉，事前應該做好哪些準備？</p>
+</section>
+
+<section><h2>講授重點</h2>
+<h3>1. 權限：最小權限原則</h3>
+<p><dfn>最小權限原則</dfn>：每個人、每個程式只拿到完成工作所需的最少權限。整套系統要從三層檢查：</p>
+<ul>
+<li><b>帳號</b>：離職或調職的人，權限要立刻移除；不要多人共用同一個帳號。</li>
+<li><b>角色</b>：第 7 週的 RBAC，檢查每個角色是不是拿到多餘的權限。</li>
+<li><b>資料庫</b>：每張資料表都要開啟 RLS，政策要和角色一致；secret key 絕對不能出現在前端與 GitHub。</li>
+</ul>
+<p>重要的動作（刪除主資料、修改價格、放行 Hold 批次）要留稽核軌跡，必要時要兩個人核准，這叫<dfn>職能分工</dfn>：同一個人不能同時建立供應商又核准付款。</p>
+
+<h3>2. 備份：RPO 與 RTO</h3>
+<figure class="fig"><svg viewBox="0 0 760 200" role="img" aria-label="時間軸：最後備份、事故發生、恢復服務，標示 RPO 與 RTO">
+<defs><marker id="a16" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#063f3b"/></marker></defs>
+<g font-family="Noto Sans TC,sans-serif" font-size="14" text-anchor="middle">
+<path d="M30 110H730" stroke="#063f3b" stroke-width="3" marker-end="url(#a16)"/>
+<circle cx="170" cy="110" r="10" fill="#0e7a6f"/><text x="170" y="150" fill="#063f3b" font-weight="700">最後一次備份</text>
+<circle cx="380" cy="110" r="12" fill="#f2553d"/><text x="380" y="150" fill="#f2553d" font-weight="700">事故發生</text>
+<circle cx="610" cy="110" r="10" fill="#57c9b4"/><text x="610" y="150" fill="#063f3b" font-weight="700">恢復服務</text>
+<rect x="170" y="56" width="210" height="34" rx="6" fill="#fde3de"/><text x="275" y="79" fill="#9a2a1a">RPO：最多遺失多少資料</text>
+<rect x="380" y="56" width="230" height="34" rx="6" fill="#d9f2ed"/><text x="495" y="79" fill="#063f3b">RTO：多久內要恢復</text>
+<text x="380" y="186" fill="#565d66" font-size="12.5">備份越頻繁，RPO 越小；還原演練越熟練，RTO 越短</text></g></svg></figure>
+<p><dfn>RPO</dfn>（復原點目標）是可以接受遺失多少時間的資料；<dfn>RTO</dfn>（復原時間目標）是要在多久內恢復服務。個案中備份是一週前，代表可能遺失一整週的交易。</p>
+<p>業界常用 <dfn>3-2-1 備份原則</dfn>：至少 3 份資料、存在 2 種不同媒介、其中 1 份放在異地或離線。勒索病毒會連同網路上的備份一起加密，所以離線或不可修改的備份特別重要。</p>
+<p class="warn">沒有演練過還原的備份，等於沒有備份。一定要定期實際還原一次，確認資料真的救得回來。</p>
+
+<h3>3. 服務水準：SLA、SLO 與可用率</h3>
+<p><dfn>SLA</dfn>（服務水準協議）是服務提供者和客戶之間白紙黑字的承諾，未達成通常要賠償；<dfn>SLO</dfn>（服務水準目標）是內部設定的目標，通常比 SLA 更嚴格，留一點緩衝。</p>
+<p><dfn>可用率</dfn> ＝ 正常服務時間 ÷ 總時間。差一個小數點，差很多：</p>
+<div class="tbl"><table><thead><tr><th>可用率</th><th>每月最多停機（以 30.4 天計）</th><th>每年最多停機</th></tr></thead><tbody>
+<tr><th>99%</th><td>約 7.3 小時</td><td>約 3.65 天</td></tr>
+<tr><th>99.9%</th><td>約 43.8 分鐘</td><td>約 8.8 小時</td></tr>
+<tr><th>99.99%</th><td>約 4.4 分鐘</td><td>約 53 分鐘</td></tr>
+</tbody></table></div>
+<p>要注意：你的系統建在 Supabase 和 Vercel 上，它們的可用率就是你的上限。兩個服務串在一起時，整體可用率約等於兩者相乘，所以會比任何一個都低。</p>
+<p>IT 服務管理的國際框架 <dfn>ITIL</dfn>，把維運工作分成事件管理、問題管理、變更管理等流程。上週學的「先恢復、再找原因」就是事件管理和問題管理的分工。</p>
+
+<h3>4. 資安事件應變與法律責任</h3>
+<ol>
+<li><b>隔離</b>：拔網路、隔離受感染的主機，阻止擴散。</li>
+<li><b>保全證據</b>：保留紀錄，不要急著重灌。</li>
+<li><b>通報</b>：依公司規定通報主管與資安單位；涉及個資外洩時，依<dfn>個人資料保護法</dfn>應通知當事人，並依規定向主管機關通報；必要時報警。</li>
+<li><b>復原</b>：從乾淨的備份還原，確認漏洞已修補才恢復上線。</li>
+<li><b>檢討</b>：寫事件報告，修改流程與系統。</li>
+</ol>
+<p>政府與資安機關普遍建議不要支付贖金：付了不保證拿回資料，還可能被再次勒索。</p>
+<p>另外，晶圓廠的製程配方、良率數據、客戶訂單都是<dfn>營業秘密</dfn>。依營業秘密法，未經授權取得或洩漏要負民事賠償，甚至刑事責任；涉及國家核心關鍵技術的，罰則更重。系統權限設計，本身就是保護營業秘密的「合理保密措施」。</p>
+
+<h3>5. 營運持續計畫</h3>
+<p><dfn>營運持續計畫</dfn>（BCP）是在系統或工廠出事時，業務還能用什麼方式繼續運作。例如 ERP 停擺時，用紙本或離線表單記錄出貨，恢復後再補登，並事先約定誰負責補登、怎麼對帳。</p>
+</section>
+
+<section><h2>實作步驟</h2>
+<ol class="steps">
+<li><b>權限總檢查</b>
+<div class="prompt">請幫我檢查我的 Supabase 專案安全設定：
+1. 列出所有資料表，標示哪些沒有開 RLS，哪些 RLS 政策過於寬鬆（例如所有登入使用者都能修改）。
+2. 依我的角色（業務、生管、倉管、工程師、主管、模擬平台串接帳號）建立一張權限矩陣表：每個角色對每張表能否查詢、新增、修改、刪除。
+3. 檢查我的前端程式碼與 GitHub 歷史紀錄裡，有沒有出現 secret key 或 service_role key。
+4. 針對發現的問題，提供修正用的 SQL 與步驟。</div></li>
+<li><b>修正並驗證</b>依 AI 建議修正，再用不同角色帳號實際登入，測試「不該做的事情做不到」。修完再看一次 Supabase Advisors。</li>
+<li><b>備份與還原演練</b>匯出主要資料表（或用 Supabase CLI 的 db dump）存一份到本機，再建一個測試用的 Supabase 專案，把資料還原進去，記錄花了多少時間，這就是你的 RTO 實測值。</li>
+<li><b>監控頁面</b>請 AI 加一個「系統健康」頁面：顯示最近一次備份時間、串接失敗筆數、近 24 小時錯誤數、資料表筆數變化。</li>
+<li><b>寫維運手冊</b>在 GitHub 專案新增 <code>OPERATIONS.md</code>：系統架構、各角色權限矩陣、備份與還原步驟、RPO 與 RTO 目標、你給使用者的 SLO、事件通報流程，以及 ERP 停擺時的替代作業方式。</li>
+</ol>
+<p class="warn">本週繳交：權限矩陣、修正前後的 Advisors 截圖、還原演練紀錄、OPERATIONS.md 連結。</p>
+</section>
+
+<section><h2>模擬關卡與事件卡</h2>
+<div class="sim"><h3>第 9 關：勒索病毒與服務中斷</h3>
+<p>模擬平台宣布你的系統「遭到攻擊」，並在指定時間點「清除」部分資料。你要依自己的維運手冊，從備份還原、補登遺失的交易，並在平台上回報 RPO 與 RTO 實際值。</p>
+<div class="card"><span>事件卡</span><b>雲端供應商違反 SLA</b><p>你使用的雲端服務停機 5 小時，遠超過它承諾的 99.9%。合約只賠償當月費用的一部分，但你的工廠損失了一整個班的出貨。你從這件事學到什麼？下一份外包合約要怎麼談？</p></div>
+<div class="card"><span>事件卡</span><b>離職工程師帶走資料</b><p>一位工程師離職前三天，大量下載了良率數據和製程配方。你的系統有紀錄嗎？他的帳號在離職當天有被停用嗎？公司可以採取什麼法律行動？</p></div>
+<div class="card"><span>事件卡</span><b>釣魚郵件</b><p>採購收到一封看似供應商寄來的信，要求把付款帳戶改到新的銀行帳號。系統應該怎麼設計，才能防止這類詐騙？</p></div>
+</div>
+</section>
+
+<section><h2>課後理論閱讀</h2><div class="theory">
+<h3>資訊安全三要素</h3>
+<p>機密性（不該看的人看不到）、完整性（資料不被竄改）、可用性（需要時能用）。權限設計顧機密性，稽核軌跡與職能分工顧完整性，備份與 SLA 顧可用性。</p>
+<h3>ISO/IEC 27001</h3>
+<p>國際資訊安全管理系統標準。台灣半導體大廠與許多供應商都取得驗證，客戶也常要求供應鏈夥伴符合一定的資安水準。半導體業另有 SEMI E187 設備資安標準，要求機台出廠前符合基本資安要求。</p>
+<h3>委外與雲端的責任分擔</h3>
+<p>使用雲端服務時，供應商負責基礎設施的安全，你負責自己的帳號、權限、資料與程式。這叫責任共擔模型。把系統建在雲上，不代表資安責任也交給了別人。</p>
+<h3>個資法的基本要求</h3>
+<p>蒐集個資要告知目的，只能在目的範圍內使用，並採取適當的安全措施。發生外洩時應查明後通知當事人。員工資料、客戶聯絡人資料都屬於個資。</p>
+</div></section>
+
+<section class="quiz"><h2>自我檢核</h2>
+<details><summary>1. 99.9% 可用率，每月大約可以停機多久？</summary><p>約 43.8 分鐘。</p></details>
+<details><summary>2. RPO 和 RTO 有什麼差別？</summary><p>RPO 是可接受遺失多少時間的資料；RTO 是要在多久內恢復服務。</p></details>
+<details><summary>3. 什麼是 3-2-1 備份原則？為什麼對勒索病毒特別重要？</summary><p>3 份資料、2 種媒介、1 份異地或離線。勒索病毒會加密網路上能存取的備份，離線備份才救得回來。</p></details>
+<details><summary>4. 為什麼「建立供應商」和「核准付款」不應該由同一個人負責？</summary><p>職能分工可以防止舞弊，例如自己建立假供應商再付款給自己。</p></details>
+</section>
+
+<section class="res"><h2>延伸資源</h2><ul>
+<li><a href="https://supabase.com/docs/guides/platform/backups">Supabase 備份說明</a></li>
+<li><a href="https://supabase.com/docs/guides/database/database-advisors">Supabase Advisors 說明</a></li>
+<li><a href="https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=I0050021">全國法規資料庫：個人資料保護法</a></li>
+<li><a href="https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=J0080028">全國法規資料庫：營業秘密法</a></li>
+</ul></section>
+<section id="kw"><h2>本週關鍵字</h2><p class="note">內文中有虛線底的詞，點一下就會出現解說。所有學期關鍵字請看<a href="glossary.html">關鍵字總表</a>。</p><div class="kw"></div></section>
+<div class="pn"></div>
+</article>
+</div>
+<script src="glossary.js"></script>
+<script src="handout.js"></script>
+</body>
+</html>

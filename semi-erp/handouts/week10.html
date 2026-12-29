@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 10 週：模組四：生產工單與 APS 排程｜半導體ERP營運</title>
+<meta name="description" content="訂單接了、材料備了，接著要開工。這週你要從訂單產生生產工單、設定途程，並做一個簡易的 APS 排程器：用不同規則排出機台的生產順序，比較哪一種最能準時交貨。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="handout.css">
+</head>
+<body class="semi-erp" data-week="10">
+<nav class="band"><a href="../../">所有課程</a>／<a href="../">半導體ERP營運</a></nav>
+<header class="wk"><div class="in"><small>第 10 週講義</small><h1>模組四：生產工單與 APS 排程</h1><p>訂單接了、材料備了，接著要開工。這週你要從訂單產生生產工單、設定途程，並做一個簡易的 APS 排程器：用不同規則排出機台的生產順序，比較哪一種最能準時交貨。</p><div class="meta"><span>講授 1 小時｜實作 2 小時｜模擬第 4 關：產能有限下的排程</span></div></div></header>
+<div class="hw">
+<aside class="side" aria-label="週次"></aside>
+<article class="doc">
+<section class="goal"><h2>本週目標</h2><ol>
+<li>說明主生產排程、MRP、工單、途程之間的關係。</li>
+<li>會做一次 MRP 淨需求計算。</li>
+<li>比較 FIFO、EDD、SPT、CR 四種排程規則的效果。</li>
+<li>完成工單與途程畫面，以及可以切換規則的簡易 APS 甘特圖。</li>
+</ol></section>
+
+<section><h2>課前預習</h2><ul>
+<li>想一想：去影印店，老闆是照「先來先印」，還是「張數少的先印」？哪一種讓大家等最少？</li>
+<li>確認你的訂單模組有幾張「已確認」的訂單，這週要把它們變成工單。</li>
+</ul></section>
+
+<section class="case"><h2>本週個案：交期優先，還是產量優先？</h2>
+<p>嶺芯的微影機台是整條產線最忙的地方。生管課長習慣「先來先做」；業務希望「交期最近的先做」；廠長則說：「先做快的，機台才不會空著，產量才衝得上去。」三種做法各有道理，每次排程會議都吵很久。</p>
+<p class="q">有沒有一種排法是「最好的」？你要用什麼數據說服他們？</p>
+</section>
+
+<section><h2>講授重點</h2>
+<h3>1. 從訂單到工單</h3>
+<figure class="fig"><svg viewBox="0 0 760 140" role="img" aria-label="銷售訂單、主生產排程、MRP、生產工單與採購建議的流程">
+<defs><marker id="a10" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#063f3b"/></marker></defs>
+<g font-family="Noto Sans TC,sans-serif" text-anchor="middle" font-size="15">
+<rect x="10" y="44" width="130" height="52" rx="8" fill="#e7f4f1" stroke="#063f3b"/><text x="75" y="75">銷售訂單</text>
+<rect x="170" y="44" width="130" height="52" rx="8" fill="#e7f4f1" stroke="#063f3b"/><text x="235" y="75">主生產排程</text>
+<rect x="330" y="44" width="110" height="52" rx="8" fill="#ffc83d"/><text x="385" y="75" font-weight="700">MRP</text>
+<rect x="480" y="10" width="140" height="50" rx="8" fill="#0e7a6f"/><text x="550" y="40" fill="#fff">生產工單</text>
+<rect x="480" y="80" width="140" height="50" rx="8" fill="#0e7a6f"/><text x="550" y="110" fill="#fff">採購建議</text>
+<rect x="650" y="10" width="100" height="50" rx="8" fill="#063f3b"/><text x="700" y="40" fill="#fff">APS 排程</text>
+<path d="M140 70h26M300 70h26M440 62L476 40M440 78L476 100M620 35h26" stroke="#063f3b" stroke-width="2.5" fill="none" marker-end="url(#a10)"/></g></svg></figure>
+<ul>
+<li><dfn>主生產排程</dfn>（<dfn>MPS</dfn>）：每週要完成多少片哪種產品。</li>
+<li>MRP：依 BOM 和庫存，算出要生產多少、要買多少料、什麼時候要。</li>
+<li><dfn>工單</dfn>：一張正式的生產指令，例如「FG-WF-0001 生產 1,000 片，4 月 30 日前完成」。</li>
+<li><dfn>途程</dfn>（Routing）：這個產品要依序經過哪些站、每站用哪種機台、要多久。</li>
+</ul>
+
+<h3>2. MRP 淨需求計算</h3>
+<p class="tip">淨需求 ＝ 毛需求 － 現有庫存 － 已在途的量，若結果小於 0 就是 0。<br>下單時間 ＝ 需要日期往前推「前置時間」。</p>
+<div class="tbl"><table><thead><tr><th>項目</th><th>8 吋矽晶圓（教學示意）</th></tr></thead><tbody>
+<tr><th>毛需求</th><td>本月工單共 3,000 片成品 × BOM 用量 1 ＝ 3,000 片</td></tr>
+<tr><th>現有庫存</th><td>1,200 片</td></tr>
+<tr><th>已在途採購</th><td>800 片</td></tr>
+<tr><th>淨需求</th><td>3,000 － 1,200 － 800 ＝ 1,000 片</td></tr>
+<tr><th>前置時間</th><td>21 天，所以最晚要在需要日期前 21 天下單</td></tr>
+</tbody></table></div>
+
+<h3>3. APS：在有限產能下排程</h3>
+<p>MRP 有個大假設：產能無限。現實中機台就那幾台，所以需要 <dfn>APS</dfn>（先進排程系統）在「有限產能」下排出每台機台的生產順序。APS 最基本的工具是<dfn>派工法則</dfn>：</p>
+<div class="tbl"><table><thead><tr><th>法則</th><th>做法</th><th>適合的目標</th></tr></thead><tbody>
+<tr><th><dfn>FIFO</dfn> 先到先做</th><td>依工單到達順序</td><td>公平、簡單</td></tr>
+<tr><th><dfn>EDD</dfn> 交期優先</th><td>交期最早的先做</td><td>減少最嚴重的延誤</td></tr>
+<tr><th><dfn>SPT</dfn> 最短作業優先</th><td>加工時間最短的先做</td><td>減少平均等待時間</td></tr>
+<tr><th><dfn>CR</dfn> 緊急比率</th><td>（交期－現在）÷ 剩餘加工時間，比值最小的先做</td><td>兼顧交期與工作量</td></tr>
+</tbody></table></div>
+<h3>4. 用數字比較：同一批工單，四種結果</h3>
+<p>一台機台有四張工單：A（加工 4 小時，第 6 小時要交）、B（2 小時，第 9 小時）、C（6 小時，第 10 小時）、D（3 小時，第 5 小時）。</p>
+<figure class="fig"><svg viewBox="0 0 760 230" role="img" aria-label="FIFO、EDD、SPT 三種規則的甘特圖比較">
+<g font-family="Noto Sans TC,sans-serif" font-size="14">
+<g fill="#063f3b" font-weight="700"><text x="10" y="52">FIFO</text><text x="10" y="112">EDD</text><text x="10" y="172">SPT</text></g>
+<g transform="translate(70,30)"><rect width="160" height="34" fill="#0e7a6f"/><rect x="160" width="80" height="34" fill="#57c9b4"/><rect x="240" width="240" height="34" fill="#ffc83d"/><rect x="480" width="120" height="34" fill="#f2553d"/></g>
+<g transform="translate(70,90)"><rect width="120" height="34" fill="#f2553d"/><rect x="120" width="160" height="34" fill="#0e7a6f"/><rect x="280" width="80" height="34" fill="#57c9b4"/><rect x="360" width="240" height="34" fill="#ffc83d"/></g>
+<g transform="translate(70,150)"><rect width="80" height="34" fill="#57c9b4"/><rect x="80" width="120" height="34" fill="#f2553d"/><rect x="200" width="160" height="34" fill="#0e7a6f"/><rect x="360" width="240" height="34" fill="#ffc83d"/></g>
+<g fill="#fff" font-weight="700" text-anchor="middle"><text x="150" y="52">A</text><text x="270" y="52" fill="#063f3b">B</text><text x="430" y="52" fill="#063f3b">C</text><text x="610" y="52">D</text>
+<text x="130" y="112">D</text><text x="270" y="112">A</text><text x="390" y="112" fill="#063f3b">B</text><text x="550" y="112" fill="#063f3b">C</text>
+<text x="110" y="172" fill="#063f3b">B</text><text x="210" y="172">D</text><text x="350" y="172">A</text><text x="550" y="172" fill="#063f3b">C</text></g>
+<path d="M70 196H670" stroke="#063f3b"/><g fill="#565d66" text-anchor="middle" font-size="12"><text x="70" y="214">0</text><text x="190" y="214">3</text><text x="310" y="214">6</text><text x="430" y="214">9</text><text x="550" y="214">12</text><text x="670" y="214">15 小時</text></g>
+</g></svg></figure>
+<div class="tbl"><table><thead><tr><th>規則</th><th>平均完成時間</th><th>延誤張數</th><th>總延誤時數</th><th>最嚴重延誤</th></tr></thead><tbody>
+<tr><th>FIFO（A→B→C→D）</th><td>9.25 小時</td><td>2</td><td>12</td><td>D 延誤 10 小時</td></tr>
+<tr><th>EDD（D→A→B→C）</th><td>8.5 小時</td><td>2</td><td>6</td><td>C 延誤 5 小時</td></tr>
+<tr><th>SPT（B→D→A→C）</th><td>7.75 小時</td><td>2</td><td>8</td><td>C 延誤 5 小時</td></tr>
+</tbody></table></div>
+<p>沒有一種規則在每個指標都最好：SPT 讓平均等待最短，EDD 讓總延誤最少。這就是排程的本質：<b>先決定目標，再選規則</b>。</p>
+</section>
+
+<section><h2>實作步驟</h2>
+<ol class="steps">
+<li><b>建立機台與途程</b>在 <code>equipment</code> 輸入模擬平台提供的機台（例如 3 台微影機、2 台蝕刻機），在 <code>routings</code> 設定每個成品依序經過的站別、機台群組與加工時間。</li>
+<li><b>從訂單產生工單</b>
+<div class="prompt">請幫我新增「生產管理」頁面，使用 Supabase 的 sales_orders、order_lines、work_orders、routings、boms、items、inventory_txns 資料表。
+1. 從「已確認」的訂單一鍵產生工單（工單號、成品料號、數量、交期），訂單狀態改為「生產中」。
+2. 產生工單時做 MRP：依 BOM 計算材料毛需求，扣掉現有庫存與在途採購，列出淨需求與最晚下單日；淨需求大於 0 的材料可一鍵轉成請購。
+3. 工單詳細頁顯示它的途程：每一站、機台群組、加工時間。
+請沿用現有版型與角色權限。</div></li>
+<li><b>做簡易 APS</b>
+<div class="prompt">請在生產管理頁新增「APS 排程」分頁：
+1. 列出所有未完工工單在「微影」站的作業（加工時間、交期）。
+2. 提供下拉選單切換排程規則：FIFO、EDD、SPT、CR。
+3. 依選擇的規則，把作業分配到可用的微影機台，用甘特圖顯示每台機台的時間軸（可用 HTML 長條或 Chart.js）。
+4. 下方顯示指標：平均完成時間、延誤張數、總延誤時數、機台利用率。
+5. 可以同時比較四種規則的指標表格。</div></li>
+<li><b>用講義的例子驗證</b>輸入講義裡 A、B、C、D 四張工單，檢查你的 APS 算出來的結果是否和表格一致。不一致就請 AI 找出原因。</li>
+<li><b>對照 SAP</b>觀看老師示範 SAP 的 MRP 執行與生產工單（CO01），比較你的 MRP 與它的結果呈現。</li>
+</ol>
+<p class="warn">本週繳交：生產模組網址、四種規則比較的截圖，以及你選擇哪一種規則的理由（三句話）。</p>
+</section>
+
+<section><h2>模擬關卡與事件卡</h2>
+<div class="sim"><h3>第 4 關：產能有限下的排程</h3>
+<p>模擬平台送來 12 張工單和一週的機台產能。你要用自己的 APS 排出計畫並提交，平台會模擬一週生產，依準時交貨率與機台利用率計分。你可以中途換規則，但每換一次要付出「重新安排」的成本。</p>
+<div class="card"><span>事件卡</span><b>急單插隊打亂排程</b><p>週三下午，主管要求一張急單插到最前面。你的排程有哪些工單會因此延誤？要不要通知客戶？誰來決定犧牲哪一張？</p></div>
+</div>
+</section>
+
+<section><h2>課後理論閱讀</h2><div class="theory">
+<h3>生產計畫（PP）</h3>
+<p>SAP 的 PP 模組包括需求管理、主生產排程、MRP、產能規劃和生產工單。工單下達後，領料、報工、完工入庫都會回寫到 ERP，計算實際成本。</p>
+<h3>MRP 的三個輸入</h3>
+<p>主生產排程（要做什麼、做多少）、BOM（每個要用什麼料）、庫存狀態（現有多少、在途多少）。三者有任何一個不準，MRP 算出來的結果就不準，這也是為什麼前面幾週要那麼重視主資料和庫存異動。</p>
+<h3>限制理論</h3>
+<p>以色列學者高德拉特提出的<dfn>限制理論</dfn>（<dfn>TOC</dfn>）認為：整個系統的產出由最慢的那一站（瓶頸）決定。改善非瓶頸站，對整體產出沒有幫助。所以排程的重點是讓瓶頸機台不要閒置，並控制送進產線的量。半導體廠的微影機台常常就是瓶頸。</p>
+<h3>為什麼排程這麼難</h3>
+<p>工單數量一多，可能的排列方式會爆炸性增加：10 張工單就有超過 360 萬種順序。真正的 APS 會用最佳化演算法或模擬來找「夠好」的解，派工法則則是簡單、快速、容易解釋的起點。</p>
+</div></section>
+
+<section class="quiz"><h2>自我檢核</h2>
+<details><summary>1. MRP 為什麼需要 APS 補強？</summary><p>MRP 假設產能無限，只算需要多少、何時要；APS 考慮實際機台產能，排出可執行的順序與時間。</p></details>
+<details><summary>2. 毛需求 3,000、庫存 1,200、在途 800，淨需求是多少？</summary><p>1,000 片。</p></details>
+<details><summary>3. 想讓客戶平均等待時間最短，應該選哪一種規則？</summary><p>SPT（最短作業優先）。</p></details>
+<details><summary>4. 依限制理論，要提升整廠產出，應該先改善哪裡？</summary><p>瓶頸站。非瓶頸站的改善不會增加整體產出。</p></details>
+</section>
+
+<section class="res"><h2>延伸資源</h2><ul>
+<li><a href="https://www.chartjs.org/docs/latest/">Chart.js 官方文件</a></li>
+<li><a href="https://www.tocico.org/">TOC 國際認證組織（英文）</a></li>
+</ul></section>
+<section id="kw"><h2>本週關鍵字</h2><p class="note">內文中有虛線底的詞，點一下就會出現解說。所有學期關鍵字請看<a href="glossary.html">關鍵字總表</a>。</p><div class="kw"></div></section>
+<div class="pn"></div>
+</article>
+</div>
+<script src="glossary.js"></script>
+<script src="handout.js"></script>
+</body>
+</html>

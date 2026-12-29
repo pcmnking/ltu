@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 8 週：模組三：採購與庫存｜半導體ERP營運</title>
+<meta name="description" content="接了單就要備料。這週做出請購、採購、收料入庫的完整流程，讓系統自動算出目前庫存，並在低於安全庫存時提醒你。半導體材料一斷，整條產線就停，這一關最考驗規劃能力。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="handout.css">
+</head>
+<body class="semi-erp" data-week="8">
+<nav class="band"><a href="../../">所有課程</a>／<a href="../">半導體ERP營運</a></nav>
+<header class="wk"><div class="in"><small>第 8 週講義</small><h1>模組三：採購與庫存</h1><p>接了單就要備料。這週做出請購、採購、收料入庫的完整流程，讓系統自動算出目前庫存，並在低於安全庫存時提醒你。半導體材料一斷，整條產線就停，這一關最考驗規劃能力。</p><div class="meta"><span>講授 1 小時｜實作 2 小時｜模擬第 3 關：關鍵材料不斷料</span></div></div></header>
+<div class="hw">
+<aside class="side" aria-label="週次"></aside>
+<article class="doc">
+<section class="goal"><h2>本週目標</h2><ol>
+<li>說出採購到付款（P2P）的流程與三方比對。</li>
+<li>會計算安全庫存與再訂購點。</li>
+<li>理解先進先出與先到期先出的差別。</li>
+<li>完成請購、採購、收料入庫畫面，並以異動紀錄自動計算庫存。</li>
+</ol></section>
+
+<section><h2>課前預習</h2><ul>
+<li>想想家裡的衛生紙：你通常剩多少的時候會去買？為什麼不是用完才買？</li>
+<li>複習第 5 週「庫存要記錄每筆異動」的觀念。</li>
+</ul></section>
+
+<section class="case"><h2>本週個案：光阻供應商延誤三週</h2>
+<p>嶺芯主要的 KrF 光阻供應商來信：因為日本工廠設備維修，接下來三週無法出貨。倉庫現有庫存只夠用 10 天。光阻有使用期限，平常也不能囤太多。另一家供應商可以供貨，但價格貴 15%，而且新材料要先經過品質驗證才能上線。</p>
+<p class="q">你會怎麼應變？短期怎麼撐過去？長期該怎麼調整安全庫存和供應商策略？</p>
+</section>
+
+<section><h2>講授重點</h2>
+<h3>1. 採購到付款</h3>
+<p>採購流程稱為 <dfn>P2P</dfn>（Procure to Pay，採購到付款），對應 SAP 的 MM 模組：</p>
+<figure class="fig"><svg viewBox="0 0 760 140" role="img" aria-label="採購到付款流程：請購、採購單、收料、發票驗證、付款">
+<defs><marker id="a8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#063f3b"/></marker></defs>
+<g font-family="Noto Sans TC,sans-serif" text-anchor="middle">
+<g fill="#0e7a6f"><rect x="10" y="30" width="128" height="64" rx="10"/><rect x="164" y="30" width="128" height="64" rx="10"/><rect x="318" y="30" width="128" height="64" rx="10"/><rect x="472" y="30" width="128" height="64" rx="10" fill="#ffc83d"/><rect x="626" y="30" width="124" height="64" rx="10"/></g>
+<g fill="#fff" font-size="17" font-weight="700"><text x="74" y="60">請購</text><text x="228" y="60">採購單</text><text x="382" y="60">收料入庫</text><text x="536" y="60" fill="#063f3b">發票驗證</text><text x="688" y="60">付款</text></g>
+<g fill="#c9efe4" font-size="12"><text x="74" y="82">PR｜需要的人提出</text><text x="228" y="82">PO｜採購向供應商下單</text><text x="382" y="82">GR｜倉庫點收</text><text x="536" y="82" fill="#063f3b">三方比對</text><text x="688" y="82">財務付款</text></g>
+<path d="M138 62h22M292 62h22M446 62h22M600 62h22" stroke="#063f3b" stroke-width="2.5" marker-end="url(#a8)"/>
+<text x="380" y="124" fill="#565d66" font-size="14">每一步由不同的人負責，這是內部控制的「職能分工」</text></g></svg></figure>
+<p>付款前要做<dfn>三方比對</dfn>：採購單（訂了多少、什麼價錢）、收料單（實際收到多少）、發票（供應商要收多少錢），三者一致才付款。這能防止多付、重複付或付給沒交貨的廠商。</p>
+
+<h3>2. 安全庫存與再訂購點</h3>
+<p>需求和交貨時間都會波動，所以要多留一些庫存當保險，這就是<dfn>安全庫存</dfn>。常用公式：</p>
+<p class="tip">安全庫存 ＝ Z × 每日需求標準差 × √前置時間（天）<br>再訂購點 ＝ 每日平均需求 × 前置時間 ＋ 安全庫存</p>
+<p>Z 是服務水準係數，希望 95% 的時間不缺料，Z 約為 1.65；99% 約為 2.33。<dfn>前置時間</dfn>是從下單到收到貨的時間。當庫存降到<dfn>再訂購點</dfn>，就該下單了。</p>
+<div class="tbl"><table><thead><tr><th>項目</th><th>KrF 光阻（教學示意）</th></tr></thead><tbody>
+<tr><th>每日平均用量</th><td>40 瓶</td></tr>
+<tr><th>每日用量標準差</th><td>8 瓶</td></tr>
+<tr><th>前置時間</th><td>16 天</td></tr>
+<tr><th>服務水準 95%（Z＝1.65）</th><td>安全庫存 ＝ 1.65 × 8 × √16 ＝ 52.8，約 53 瓶</td></tr>
+<tr><th>再訂購點</th><td>40 × 16 ＋ 53 ＝ 693 瓶</td></tr>
+</tbody></table></div>
+
+<h3>3. 一次買多少：經濟訂購量</h3>
+<p>買太多要付倉儲和資金成本，買太少要常常下單。<dfn>EOQ</dfn>（經濟訂購量）找出兩者總成本最低的訂購量：</p>
+<p class="tip">EOQ ＝ √（2 × 年需求量 × 每次訂購成本 ÷ 每單位年持有成本）</p>
+<p>EOQ 假設需求穩定、價格固定，現實中要再考慮供應商的最低訂購量、價格折扣和材料效期。</p>
+
+<h3>4. 誰先出庫：先進先出與先到期先出</h3>
+<ul>
+<li><dfn>FIFO</dfn>（先進先出）：先入庫的先用。</li>
+<li><dfn>FEFO</dfn>（先到期先出）：先到期的先用。光阻、化學品這類有使用期限的材料，應該用 FEFO。</li>
+</ul>
+
+<h3>5. 庫存是用「異動」算出來的</h3>
+<p>你的 <code>inventory_txns</code> 資料表記錄每一筆入庫（正數）和出庫（負數）。某個料號的目前庫存，就是把它所有異動加總。這樣任何時候都能回答「為什麼是這個數字」。</p>
+</section>
+
+<section><h2>實作步驟</h2>
+<ol class="steps">
+<li><b>補上料號欄位</b>在 <code>items</code> 加上 <code>lead_time_days</code>、<code>daily_usage</code>、<code>usage_std</code>，輸入模擬平台提供的數值。</li>
+<li><b>做請購與採購畫面</b>
+<div class="prompt">請幫我新增「採購管理」頁面，使用 Supabase 的 purchase_orders、po_lines、suppliers、items、inventory_txns 資料表。
+1. 請購：任何人可提出請購（料號、數量、需要日期），狀態為「待核准」。
+2. 採購：採購角色可把核准的請購轉成採購單，選擇供應商與單價。
+3. 收料：倉管角色依採購單點收，輸入實收數量、批號、有效期限，系統自動寫入一筆入庫異動到 inventory_txns。
+4. 三方比對：輸入發票金額時，比對採購單與實收數量，不一致就標紅色並不允許「核准付款」。
+5. 建立請購的人不能核准自己的請購。
+請沿用現有版型與角色權限。</div></li>
+<li><b>做庫存總覽</b>請 AI 用 Supabase 的 view（檢視表）加總 <code>inventory_txns</code>，顯示每個料號的目前庫存、安全庫存、再訂購點。庫存低於再訂購點的料號標黃色，低於安全庫存標紅色。</li>
+<li><b>自動計算安全庫存</b>依上面的公式，讓系統根據每個料號的用量與前置時間，自動算出安全庫存和再訂購點，並可以切換 95% 或 99% 服務水準。</li>
+<li><b>實作 FEFO 出庫</b>出庫時，系統自動建議先用有效期限最早的批號。即將在 30 天內到期的批號另外列出提醒。</li>
+<li><b>對照 SAP</b>觀看老師示範 SAP 建立採購單（ME21N）與收貨（MIGO），對照你的流程。</li>
+</ol>
+<p class="warn">本週繳交：採購庫存模組網址、庫存總覽截圖（要看得到黃色與紅色提醒）。</p>
+</section>
+
+<section><h2>模擬關卡與事件卡</h2>
+<div class="sim"><h3>第 3 關：關鍵材料不斷料</h3>
+<p>模擬平台會用 20 個「模擬日」快轉，每天消耗光阻、特殊氣體、矽晶圓。你要依自己系統的庫存提醒及時下採購單。缺料會造成停線損失，囤太多會產生倉儲成本與報廢。平台依總成本計分。</p>
+<div class="card"><span>事件卡</span><b>供應商斷料</b><p>主要供應商三週無法出貨。你要啟動備用供應商嗎？新材料未經驗證直接上線，可能影響良率，誰要負責決定？</p></div>
+<div class="card"><span>事件卡</span><b>地震停工</b><p>規模 6 地震，某材料供應商停工一週。你的系統查得到哪些產品會受影響嗎？</p></div>
+<div class="card"><span>事件卡</span><b>關稅與衝突礦產</b><p>某進口材料突然被加徵關稅，成本上升 10%。另外，客戶要求你證明所用的錫、鉭、鎢、金不是來自衝突地區。採購資料要多記錄什麼？</p></div>
+</div>
+</section>
+
+<section><h2>課後理論閱讀</h2><div class="theory">
+<h3>物料管理（MM）</h3>
+<p>SAP 的 MM 模組包括物料主檔、採購、庫存管理和發票驗證。它和 SD（銷售）、PP（生產）、FI（財務）緊密相連：收料會增加庫存、產生應付帳款；領料會減少庫存、轉為生產成本。</p>
+<h3>長鞭效應</h3>
+<p><dfn>長鞭效應</dfn>是指終端需求的小波動，往上游傳遞時被層層放大。例如手機銷量小幅增加，品牌商多訂一點，IC 設計公司再多訂一點，到晶圓廠時訂單可能暴增。原因包括需求預測各自為政、批量訂購、價格波動和缺貨時的恐慌搶單。資訊共享是降低長鞭效應最有效的方法。</p>
+<h3>ABC 分析</h3>
+<p>依年使用金額把物料分三類：A 類少數品項卻占大部分金額，要嚴密管理；C 類品項多但金額小，可以簡化管理。這是「80／20 法則」在庫存上的應用。</p>
+<h3>供應鏈韌性</h3>
+<p>疫情、地震、地緣政治讓企業重新思考「低庫存、單一供應商」的做法。提高韌性的方法包括多元供應商、提高關鍵物料安全庫存、近岸生產與供應鏈資訊透明化，但每一項都有成本，需要取捨。</p>
+</div></section>
+
+<section class="quiz"><h2>自我檢核</h2>
+<details><summary>1. 三方比對是比對哪三份文件？</summary><p>採購單、收料單、供應商發票。</p></details>
+<details><summary>2. 每日用量 40、標準差 8、前置時間 16 天、Z＝1.65，再訂購點是多少？</summary><p>安全庫存約 53，再訂購點 ＝ 40 × 16 ＋ 53 ＝ 693。</p></details>
+<details><summary>3. 光阻應該用 FIFO 還是 FEFO？為什麼？</summary><p>FEFO。光阻有使用期限，應優先使用最早到期的批號，減少報廢。</p></details>
+<details><summary>4. 為什麼建立請購的人不能核准自己的請購？</summary><p>這是職能分工，避免一個人就能完成整個採購流程而產生舞弊。</p></details>
+</section>
+
+<section class="vid"><h2>影片輔助</h2><p class="note">以下是英文影片，可在播放器的設定開啟字幕，並選擇自動翻譯成中文。</p><figure class="video"><div class="yt"><iframe src="https://www.youtube-nocookie.com/embed/Lqg4Gh5I4fc" title="Operations Management: Managing Fixed-Quantity Inventory Systems" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div><figcaption><b>Operations Management: Managing Fixed-Quantity Inventory Systems</b><span>The Business Doctor</span>定量訂購系統、再訂購點與安全庫存的計算。 <a href="https://www.youtube.com/watch?v=Lqg4Gh5I4fc">在 YouTube 開啟</a></figcaption></figure><figure class="video"><div class="yt"><iframe src="https://www.youtube-nocookie.com/embed/2nlmkTYZG5s" title="The Bullwhip Effect 101" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div><figcaption><b>The Bullwhip Effect 101</b><span>Dylan van Heerden</span>長鞭效應如何沿供應鏈放大需求波動。 <a href="https://www.youtube.com/watch?v=2nlmkTYZG5s">在 YouTube 開啟</a></figcaption></figure></section>
+
+<section class="res"><h2>延伸資源</h2><ul>
+<li><a href="https://supabase.com/docs/guides/database/tables#views">Supabase 檢視表（View）說明</a></li>
+<li><a href="https://www.responsiblemineralsinitiative.org/">負責任礦產倡議 RMI（英文）</a></li>
+</ul></section>
+<section id="kw"><h2>本週關鍵字</h2><p class="note">內文中有虛線底的詞，點一下就會出現解說。所有學期關鍵字請看<a href="glossary.html">關鍵字總表</a>。</p><div class="kw"></div></section>
+<div class="pn"></div>
+</article>
+</div>
+<script src="glossary.js"></script>
+<script src="handout.js"></script>
+</body>
+</html>

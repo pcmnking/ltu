@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 14 週：全系統串接與營運儀表板｜半導體ERP營運</title>
+<meta name="description" content="這週是整學期的高潮：把 ERP、APS、MES、WMS、EAP 串成一條完整的資料流，讓模擬平台的訂單一路跑到出貨；再做一張營運儀表板，讓主管一眼看懂工廠現在好不好。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="handout.css">
+</head>
+<body class="semi-erp" data-week="14">
+<nav class="band"><a href="../../">所有課程</a>／<a href="../">半導體ERP營運</a></nav>
+<header class="wk"><div class="in"><small>第 14 週講義</small><h1>全系統串接與營運儀表板</h1><p>這週是整學期的高潮：把 ERP、APS、MES、WMS、EAP 串成一條完整的資料流，讓模擬平台的訂單一路跑到出貨；再做一張營運儀表板，讓主管一眼看懂工廠現在好不好。</p><div class="meta"><span>講授 1 小時｜實作 2 小時｜模擬第 8 關：從下單一路跑到出貨</span></div></div></header>
+<div class="hw">
+<aside class="side" aria-label="週次"></aside>
+<article class="doc">
+<section class="goal"><h2>本週目標</h2><ol>
+<li>畫出五套系統之間完整的資料流，並為每種資料指定「以誰為準」。</li>
+<li>理解系統串接常見的錯誤與對帳方法。</li>
+<li>讓模擬平台的訂單透過 API 自動進入你的 ERP。</li>
+<li>設計營運 KPI，完成一張主管用的儀表板。</li>
+</ol></section>
+
+<section><h2>課前預習</h2><ul>
+<li>把第 4 週畫的系統架構圖拿出來，對照現在實際做出來的系統，看看哪裡不一樣。</li>
+<li>想一想：如果你是廠長，每天早上只能看 5 個數字，你要看哪 5 個？</li>
+</ul></section>
+
+<section class="case"><h2>本週個案：MES 和 ERP 的數字對不起來</h2>
+<p>月底結帳，財務發現 ERP 的在製品是 32,000 片，MES 的 WIP 卻是 31,250 片，WMS 的晶圓庫又比 ERP 的成品庫存少 75 片。三個系統各有各的說法。同時，董事長要求下週董事會只放一張圖，說明工廠的營運狀況。</p>
+<p class="q">該相信哪一個系統？差異是怎麼產生的？那張給董事長的圖，你會放什麼？</p>
+</section>
+
+<section><h2>講授重點</h2>
+<h3>1. 完整的資料流</h3>
+<figure class="fig"><svg viewBox="0 0 760 330" role="img" aria-label="模擬平台、ERP、APS、MES、EAP、WMS 之間完整的資料流">
+<defs><marker id="a14" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#063f3b"/></marker></defs>
+<g font-family="Noto Sans TC,sans-serif" text-anchor="middle">
+<rect x="10" y="20" width="140" height="56" rx="8" fill="#ffc83d"/><text x="80" y="54" font-size="16" font-weight="700" fill="#063f3b">模擬平台</text>
+<rect x="300" y="20" width="160" height="56" rx="8" fill="#063f3b"/><text x="380" y="54" font-size="18" font-weight="900" fill="#fff">ERP</text>
+<rect x="590" y="20" width="160" height="56" rx="8" fill="#0e7a6f"/><text x="670" y="54" font-size="17" font-weight="700" fill="#fff">APS</text>
+<rect x="590" y="150" width="160" height="56" rx="8" fill="#0e7a6f"/><text x="670" y="184" font-size="17" font-weight="700" fill="#fff">MES</text>
+<rect x="590" y="262" width="160" height="56" rx="8" fill="#57c9b4"/><text x="670" y="296" font-size="17" font-weight="700" fill="#063f3b">EAP</text>
+<rect x="300" y="150" width="160" height="56" rx="8" fill="#0e7a6f"/><text x="380" y="184" font-size="17" font-weight="700" fill="#fff">WMS</text>
+<g stroke="#063f3b" stroke-width="2.5" fill="none" marker-end="url(#a14)">
+<path class="flow" d="M150 48H296"/><path class="flow" d="M460 40H586"/><path class="flow" d="M670 76V146"/><path class="flow" d="M650 262V210"/><path class="flow" d="M586 186H464"/><path class="flow" d="M380 150V80"/><path class="flow" d="M600 150L460 66"/></g>
+<g font-size="12.5" fill="#063f3b"><text x="223" y="40">訂單</text><text x="523" y="32">工單、交期</text><text x="712" y="114">排程順序</text><text x="604" y="240">機台數據</text><text x="525" y="178">完工入庫</text><text x="420" y="120">出貨回報</text><text x="560" y="100">完工數、不良數</text></g>
+<path d="M300 66H230V110H80V76" stroke="#f2553d" stroke-width="2" fill="none" stroke-dasharray="5 4" marker-end="url(#a14)"/><text x="160" y="128" font-size="12.5" fill="#f2553d">出貨通知</text>
+</g></svg></figure>
+
+<h3>2. 每種資料都要有一個「正本」</h3>
+<p>同一個數字出現在多個系統時，一定要先約定以誰為準，這個系統稱為該資料的<dfn>正本系統</dfn>（System of Record）。</p>
+<div class="tbl"><table><thead><tr><th>資料</th><th>以誰為準</th><th>其他系統怎麼用</th></tr></thead><tbody>
+<tr><th>訂單、價格、客戶</th><td>ERP</td><td>APS、WMS 只讀取</td></tr>
+<tr><th>排程順序</th><td>APS</td><td>MES 依此派工</td></tr>
+<tr><th>WIP、批次位置、過站</th><td>MES</td><td>ERP 定期取用，計算在製品成本</td></tr>
+<tr><th>儲位與實體批號</th><td>WMS</td><td>ERP 記總數</td></tr>
+<tr><th>機台即時數據</th><td>EAP</td><td>MES 判斷是否 Hold</td></tr>
+</tbody></table></div>
+
+<h3>3. 串接最常出的錯，以及怎麼防</h3>
+<ul>
+<li><b>漏傳</b>：網路中斷，一筆完工回報沒送到。對策：失敗要重試，並記錄每一筆傳送狀態。</li>
+<li><b>重複</b>：重試時同一筆送了兩次，庫存被扣兩次。對策：每筆訊息帶唯一編號，收到重複的就忽略，這叫<dfn>冪等性</dfn>。</li>
+<li><b>格式錯</b>：對方送來的日期格式、單位不一樣。對策：先檢查格式，不合格的放進「待處理」區，不直接寫入。</li>
+<li><b>時間差</b>：MES 已出站、ERP 還沒更新。對策：定期<dfn>對帳</dfn>，列出差異並找原因。</li>
+</ul>
+<p class="tip">回到個案：ERP 和 MES 差 750 片，可能是某些出站或報廢紀錄沒傳到 ERP。對帳報表要能列出「MES 有、ERP 沒有」的每一筆，而不是只看總數。</p>
+
+<h3>4. 營運 KPI 與儀表板</h3>
+<p><dfn>KPI</dfn>（關鍵績效指標）要符合 <dfn>SMART</dfn> 原則：具體、可衡量、可達成、和目標相關、有時限。晶圓廠常見的營運 KPI：</p>
+<div class="tbl"><table><thead><tr><th>KPI</th><th>算法</th><th>來源系統</th></tr></thead><tbody>
+<tr><th>準時交貨率</th><td>如期出貨的訂單數 ÷ 應出貨訂單數</td><td>ERP</td></tr>
+<tr><th>總良率</th><td>各站良率相乘</td><td>MES、品質模組</td></tr>
+<tr><th>WIP 與週期時間</th><td>在製片數；WIP ÷ 每日產出</td><td>MES</td></tr>
+<tr><th>OEE</th><td>可用率 × 效能 × 良率</td><td>EAP、MES</td></tr>
+<tr><th>庫存金額與庫存天數</th><td>數量 × 標準成本；庫存 ÷ 每日用量</td><td>ERP、WMS</td></tr>
+</tbody></table></div>
+<p>庫存金額需要每個料號的<dfn>標準成本</dfn>，這就是 SAP FI/CO（財務與管理會計）和營運資料交會的地方。</p>
+<h3>5. 好的儀表板長什麼樣子</h3>
+<ul>
+<li>最重要的 3 到 5 個數字放最上面，旁邊標示和目標或上週比是好是壞。</li>
+<li>一張圖只講一件事：趨勢用折線圖，比較用長條圖，少用圓餅圖。</li>
+<li>用顏色標示「需要注意」，而不是讓每樣東西都很鮮豔。</li>
+<li>可以從總數點進去看明細，找到問題的源頭。</li>
+</ul>
+<p class="warn">指標會驅動行為。如果只看「產出片數」，大家可能會犧牲品質衝數量；KPI 要成組設計，互相制衡。</p>
+</section>
+
+<section><h2>實作步驟</h2>
+<ol class="steps">
+<li><b>建立接單介面</b>新增 <code>inbound_orders</code> 資料表，作為模擬平台送單進來的入口。依老師提供的串接說明設定權限，讓平台只能寫入這張表，不能讀取或修改其他資料。</li>
+<li><b>自動轉成正式訂單</b>
+<div class="prompt">請幫我建立「系統串接」功能：
+1. 模擬平台會把訂單寫入 inbound_orders（欄位：message_id, customer_code, item_no, qty, due_date, received_at, status）。
+2. 每筆進來時自動檢查：客戶與料號是否存在、數量大於 0、日期格式正確。合格就建立 sales_orders 與 order_lines，status 改為「已轉入」；不合格改為「待處理」並記錄原因。
+3. 同一個 message_id 只處理一次，重複的直接標記為「重複」。
+4. 做一個「串接監控」頁面，列出所有進來的訊息與處理狀態，待處理的可以人工修正後重新處理。
+請用 Supabase 的 database function 或 trigger 實作，並解釋運作方式。</div></li>
+<li><b>即時更新</b>請 AI 用 Supabase Realtime 讓 MES 看板和 WMS 儲位地圖在資料變動時自動刷新，不用手動重新整理。</li>
+<li><b>做對帳報表</b>比對 ERP 的在製品與 MES 的 WIP、ERP 成品庫存與 WMS 儲位庫存，列出每一筆差異與可能原因。</li>
+<li><b>做營運儀表板</b>
+<div class="prompt">請幫我新增「營運儀表板」首頁（主管角色登入後的預設頁）：
+1. 最上方 5 個 KPI 卡片：準時交貨率、本週總良率、目前 WIP、平均週期時間、庫存金額，各自顯示與上週相比的變化和目標值，未達標用紅色。
+2. 下方：近 8 週準時交貨率與良率的折線圖、各站 WIP 長條圖、各機台 OEE 長條圖、庫齡分布。
+3. 點任何一張圖可以進入對應模組的明細頁。
+4. 資料來自現有的 Supabase 資料表，用 Chart.js 繪圖。</div></li>
+<li><b>走完一輪</b>從模擬平台送出一張測試訂單，確認它一路經過 ERP 接單、APS 排程、MES 過站（EAP 送數據）、WMS 入庫、出貨回報 ERP，儀表板數字跟著更新。</li>
+</ol>
+<p class="warn">本週繳交：串接監控頁、對帳報表、營運儀表板的網址，以及一張訂單完整走完的截圖紀錄。</p>
+</section>
+
+<section><h2>模擬關卡與事件卡</h2>
+<div class="sim"><h3>第 8 關：從下單一路跑到出貨</h3>
+<p>模擬平台透過 API 連續送單到你的系統，並觀察每一張單在你的五套系統中的處理狀況，最後依完成率與資料一致性計分。關卡結束前 30 分鐘，你要在模擬的「主管會議」上用儀表板報告營運狀況。</p>
+<div class="card"><span>事件卡</span><b>串接中斷</b><p>網路異常 20 分鐘，這段時間 MES 的完工回報都沒有送到 ERP。恢復後，你要怎麼確認沒有漏掉、也沒有重複？</p></div>
+<div class="card"><span>事件卡</span><b>對方改了資料格式</b><p>模擬平台突然把日期格式從 2027-03-15 改成 15/03/2027，你的系統會怎麼反應？是直接出錯，還是安全地放進待處理？</p></div>
+<div class="card"><span>事件卡</span><b>主管要你把數字「調好看一點」</b><p>準時交貨率只有 82%，主管希望報告時把「客戶同意延後」的訂單排除，變成 93%。這樣算合理嗎？在什麼情況下會變成誤導？</p></div>
+</div>
+</section>
+
+<section><h2>課後理論閱讀</h2><div class="theory">
+<h3>系統整合的幾種方式</h3>
+<p>點對點：每兩個系統直接連，系統一多就變成一團亂麻。中介平台：所有系統都透過一個中介層交換資料，較容易管理。共用資料庫：多個系統讀寫同一個資料庫，簡單但耦合高。本課程的五套系統都在同一個 Supabase，屬於共用資料庫的做法；業界大型工廠多半是各系統獨立，再透過中介平台與 API 串接。</p>
+<h3>批次與即時</h3>
+<p>有些資料可以每天晚上整批傳一次（例如成本結算），有些必須即時（例如機台異常要立刻 Hold）。設計串接時，要依資料的時效需求選擇方式。</p>
+<h3>平衡計分卡</h3>
+<p><dfn>平衡計分卡</dfn>由 Kaplan 與 Norton 提出，從財務、顧客、內部流程、學習與成長四個構面設計指標，避免只看財務數字。營運儀表板可以參考這個架構，讓指標彼此平衡。</p>
+<h3>晶圓的成本結構</h3>
+<p>晶圓成本主要來自設備折舊、材料、人工與廠務（水電氣）。先進製程的設備折舊占比特別高，所以機台稼動率與良率對成本影響極大，這也是為什麼 OEE 和良率會出現在財務長的報表上。</p>
+</div></section>
+
+<section class="quiz"><h2>自我檢核</h2>
+<details><summary>1. 什麼是正本系統？WIP 應該以哪個系統為準？</summary><p>某種資料的正式來源系統。WIP 以 MES 為準。</p></details>
+<details><summary>2. 什麼是冪等性？為什麼串接需要它？</summary><p>同一筆訊息處理一次或多次，結果都一樣。網路重試可能造成重複傳送，有冪等性才不會重複扣庫存或重複建單。</p></details>
+<details><summary>3. 為什麼對帳要列出每一筆差異，而不是只比總數？</summary><p>總數可能剛好互相抵銷，看不出問題；逐筆比對才找得到漏傳、重複或錯誤的紀錄。</p></details>
+<details><summary>4. 只用「產出片數」當 KPI 會有什麼問題？</summary><p>可能鼓勵犧牲品質或囤積在製品來衝數量，應該搭配良率、準時交貨率等指標一起看。</p></details>
+</section>
+
+<section class="res"><h2>延伸資源</h2><ul>
+<li><a href="https://supabase.com/docs/guides/realtime">Supabase Realtime 說明</a></li>
+<li><a href="https://supabase.com/docs/guides/database/postgres/triggers">Supabase Trigger 說明</a></li>
+</ul></section>
+<section id="kw"><h2>本週關鍵字</h2><p class="note">內文中有虛線底的詞，點一下就會出現解說。所有學期關鍵字請看<a href="glossary.html">關鍵字總表</a>。</p><div class="kw"></div></section>
+<div class="pn"></div>
+</article>
+</div>
+<script src="glossary.js"></script>
+<script src="handout.js"></script>
+</body>
+</html>

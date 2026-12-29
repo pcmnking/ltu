@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 12 週：模組六：MES 與 EAP｜半導體ERP營運</title>
+<meta name="description" content="工單排好了，晶圓開始在無塵室裡一站一站地走。這週做出簡易 MES，記錄每一批晶圓的過站與 WIP；再做一個 EAP 機台模擬器，讓「機台」自動送出數據，數據異常時自動暫停這批晶圓。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="handout.css">
+</head>
+<body class="semi-erp" data-week="12">
+<nav class="band"><a href="../../">所有課程</a>／<a href="../">半導體ERP營運</a></nav>
+<header class="wk"><div class="in"><small>第 12 週講義</small><h1>模組六：MES 與 EAP</h1><p>工單排好了，晶圓開始在無塵室裡一站一站地走。這週做出簡易 MES，記錄每一批晶圓的過站與 WIP；再做一個 EAP 機台模擬器，讓「機台」自動送出數據，數據異常時自動暫停這批晶圓。</p><div class="meta"><span>講授 1 小時｜實作 2 小時｜模擬第 6 關：機台數據異常</span></div></div></header>
+<div class="hw">
+<aside class="side" aria-label="週次"></aside>
+<article class="doc">
+<section class="goal"><h2>本週目標</h2><ol>
+<li>說明 MES 的主要功能，以及它和 ERP 的分工。</li>
+<li>理解批次進站、出站、暫停、放行與批次履歷。</li>
+<li>用 Little's Law 說明 WIP、產出與週期時間的關係。</li>
+<li>認識 EAP 與 SECS/GEM 的角色，以及機台狀態。</li>
+<li>完成 MES 過站畫面和 EAP 機台模擬器，並讓兩者自動連動。</li>
+</ol></section>
+
+<section><h2>課前預習</h2><ul>
+<li>想想機場行李：從櫃台到行李轉盤，航空公司怎麼知道你的行李現在在哪裡？</li>
+<li>確認第 10 週的工單與途程資料已經建立。</li>
+</ul></section>
+
+<section class="case"><h2>本週個案：WIP 堆滿產線，機台又在報警</h2>
+<p>嶺芯最近 WIP 暴增，產線上到處是等待的晶圓盒，但出貨反而越來越慢。這時 3 號蝕刻機的腔體壓力開始飄高，還沒超過規格，只是越來越接近上限。值班工程師在猶豫：停機檢查會讓更多晶圓卡住；繼續跑，萬一做壞了，整批 25 片都要報廢。</p>
+<p class="q">WIP 越多，為什麼出貨反而越慢？機台數據「接近」規格上限時，該停還是該繼續？這個判斷可以交給系統嗎？</p>
+</section>
+
+<section><h2>講授重點</h2>
+<h3>1. MES 管的是現場</h3>
+<p><dfn>MES</dfn>（製造執行系統）即時掌握每一批晶圓在哪一站、用哪台機台、做得好不好。國際組織 MESA 把 MES 的功能整理成 11 項，稱為 <dfn>MESA-11</dfn>：</p>
+<div class="tbl"><table><thead><tr><th>功能</th><th>白話說明</th></tr></thead><tbody>
+<tr><th>資源配置與狀態</th><td>機台、人員、物料現在可不可以用</td></tr>
+<tr><th>作業排程</th><td>現場細部排程，決定作業順序</td></tr>
+<tr><th>派工</th><td>這批晶圓下一步去哪台機台</td></tr>
+<tr><th>文件管理</th><td>標準作業程序、配方版本</td></tr>
+<tr><th>資料收集</th><td>自動收集機台與量測數據</td></tr>
+<tr><th>人員管理</th><td>誰有資格操作哪台機台</td></tr>
+<tr><th>品質管理</th><td>即時檢查數據是否超出規格</td></tr>
+<tr><th>製程管理</th><td>控制製程依規定進行</td></tr>
+<tr><th>維護管理</th><td>機台保養排程與紀錄</td></tr>
+<tr><th>產品追蹤與履歷</th><td>每一批的完整歷程</td></tr>
+<tr><th>績效分析</th><td>產出、週期時間、稼動率</td></tr>
+</tbody></table></div>
+
+<h3>2. 批次的一生：進站、出站、暫停、放行</h3>
+<p>晶圓以<dfn>批次</dfn>（Lot）為單位移動，一批常見為 25 片。每到一站：</p>
+<ul>
+<li><dfn>Track-in</dfn>（進站）：記錄批號、機台、開始時間、操作人員、使用的配方。</li>
+<li><dfn>Track-out</dfn>（出站）：記錄完成時間、良品與不良數，系統自動把批次送往途程的下一站。</li>
+<li><dfn>Hold</dfn>（暫停）：發現異常時凍結這一批，不能再往下走，直到工程師判定後 Release（放行）或報廢。</li>
+</ul>
+<p>所有過站紀錄串起來就是<dfn>批次履歷</dfn>。日後客戶抱怨品質，可以查出這批晶圓的每一個細節。</p>
+
+<h3>3. Little's Law：WIP 為什麼不是越多越好</h3>
+<p class="tip">WIP ＝ 產出率 × 週期時間，也就是 週期時間 ＝ WIP ÷ 產出率</p>
+<p>這條公式叫 <dfn>Little's Law</dfn>。如果產線一天產出 1,000 片（由瓶頸決定），WIP 是 30,000 片，週期時間就是 30 天；WIP 增加到 45,000 片，產出不變，週期時間就變成 45 天。投更多料不會讓產出增加，只會讓每一片等更久。這就回答了個案的第一個問題。</p>
+
+<h3>4. EAP：讓機台自己說話</h3>
+<p><dfn>EAP</dfn>（設備自動化程式）是 MES 和機台之間的翻譯官：把 MES 的指令（例如「用某配方加工這批」）傳給機台，再把機台的狀態和數據傳回 MES。半導體機台普遍使用 SEMI 制定的 <dfn>SECS/GEM</dfn> 通訊標準，不同廠牌的機台因此可以用同一套方式溝通。</p>
+<figure class="fig"><svg viewBox="0 0 760 190" role="img" aria-label="MES、EAP 與機台之間的指令與數據流">
+<defs><marker id="a12" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#063f3b"/></marker></defs>
+<g font-family="Noto Sans TC,sans-serif" text-anchor="middle">
+<rect x="20" y="50" width="180" height="90" rx="10" fill="#0e7a6f"/><text x="110" y="90" fill="#fff" font-size="20" font-weight="900">MES</text><text x="110" y="116" fill="#c9efe4" font-size="13">批次、站別、規格</text>
+<rect x="290" y="50" width="180" height="90" rx="10" fill="#57c9b4"/><text x="380" y="90" fill="#063f3b" font-size="20" font-weight="900">EAP</text><text x="380" y="116" fill="#063f3b" font-size="13">翻譯指令與數據</text>
+<rect x="560" y="40" width="180" height="110" rx="10" fill="#c9efe4" stroke="#063f3b" stroke-width="2"/><rect x="590" y="60" width="120" height="50" rx="4" fill="#fff" stroke="#063f3b"/><circle cx="650" cy="85" r="16" fill="#ffc83d"/><text x="650" y="136" fill="#063f3b" font-size="15" font-weight="700">蝕刻機</text>
+<g stroke-width="3" fill="none" marker-end="url(#a12)"><path class="flow" d="M202 76H286" stroke="#063f3b"/><path class="flow" d="M472 76H556" stroke="#063f3b"/><path class="flow" d="M556 116H472" stroke="#f2553d"/><path class="flow" d="M286 116H202" stroke="#f2553d"/></g>
+<text x="380" y="30" font-size="14" fill="#063f3b">指令：開始加工、使用配方 ET-0182</text><text x="380" y="176" font-size="14" fill="#f2553d">回報：機台狀態、溫度、壓力、完成訊號（SECS/GEM）</text></g></svg></figure>
+<h3>5. 機台狀態與稼動</h3>
+<p>依 SEMI E10 的概念，機台時間大致分成：生產中、待機、工程使用、計畫停機（保養）、非計畫停機（故障）。統計各狀態的時間，就能算出<dfn>稼動率</dfn>，以及綜合可用率、效能與良率的 <dfn>OEE</dfn>（設備綜合效率）：</p>
+<p class="tip">OEE ＝ 可用率 × 效能 × 良率</p>
+</section>
+
+<section><h2>實作步驟</h2>
+<ol class="steps">
+<li><b>建立批次</b>工單下達後，依數量自動拆成批次（每批 25 片），寫入 <code>lots</code>，並設定第一站。</li>
+<li><b>做 MES 過站畫面</b>
+<div class="prompt">請幫我新增「MES 製造執行」頁面，使用 Supabase 的 lots、lot_moves、routings、equipment、work_orders 資料表。
+1. 站別看板：依途程站別列出目前在該站等待與加工中的批次數，也就是各站 WIP。
+2. 進站：選批號，系統只列出該站可用（狀態為待機）的機台，記錄機台、時間、操作人員、配方，機台狀態改為生產中。
+3. 出站：輸入良品與不良數，系統自動把批次移到途程的下一站；最後一站出站後，觸發 WMS 入庫上架作業。
+4. 暫停與放行：工程師角色可以 Hold 或 Release 批次，必須填寫原因；被 Hold 的批次不能進站。
+5. 批次履歷：輸入批號，用時間軸顯示所有過站紀錄。
+請沿用現有版型與角色權限。</div></li>
+<li><b>做 EAP 機台模擬器</b>
+<div class="prompt">請做一個「EAP 機台模擬器」頁面：
+1. 選一台機台和一個正在該機台加工的批次，按「開始」後，每 3 秒產生一筆模擬數據：溫度、腔體壓力、射頻功率，寫入 Supabase 的 eap_events 資料表。
+2. 數據大部分在規格內隨機波動；提供一個「製造異常」按鈕，讓壓力逐漸往上飄。
+3. 每種參數有規格上下限（設在 equipment 或另一張 specs 表），超出上限時自動把該批次在 MES 中設為 Hold，原因寫「EAP 數據超規」，機台狀態改為非計畫停機。
+4. 用折線圖即時顯示數據與上下限。
+5. 提供「機台故障」按鈕，模擬機台當機，MES 上該機台狀態同步變更。</div></li>
+<li><b>驗證連動</b>在 EAP 模擬器按「製造異常」，切到 MES 頁面確認批次被自動 Hold；工程師放行後，批次才能繼續進下一站。</li>
+<li><b>計算 WIP 與週期時間</b>在 MES 看板加上整體 WIP、平均週期時間，以及各機台的稼動率。</li>
+<li><b>認識業界 MES</b>觀看老師介紹業界 MES 的派工與批次追蹤畫面，比較它和你做的版本。（MES 實務也是鼎新 MES 規劃師證照的範圍。）</li>
+</ol>
+<p class="warn">本週繳交：MES 與 EAP 模擬器網址、一次「數據超規 → 自動 Hold → 放行」的截圖。</p>
+</section>
+
+<section><h2>模擬關卡與事件卡</h2>
+<div class="sim"><h3>第 6 關：機台數據異常</h3>
+<p>模擬平台會接到你的 EAP 模擬器，在一段時間內隨機讓某些機台數據漂移。你要即時判斷：哪些批次該 Hold、哪些機台該停機保養、要不要調整後續派工。平台依報廢片數、停機時間和交期影響計分。</p>
+<div class="card"><span>事件卡</span><b>瓶頸機台當機</b><p>唯一一台某製程機台故障，維修要 18 小時。哪些批次會受影響？要通知哪些客戶？可以改走其他途程嗎？</p></div>
+<div class="card"><span>事件卡</span><b>廠區瞬間停電</b><p>電力公司線路異常，廠區瞬間電壓下降。正在機台裡加工的晶圓怎麼辦？你的 MES 能列出停電當下每台機台裡有哪些批次嗎？</p></div>
+<div class="card"><span>事件卡</span><b>工安事件</b><p>一名操作員在更換化學品時受傷。依《職業安全衛生法》，發生勞工需住院治療等重大職災，雇主應在 8 小時內通報勞動檢查機構。系統可以怎麼幫忙記錄與通報？</p></div>
+</div>
+</section>
+
+<section><h2>課後理論閱讀</h2><div class="theory">
+<h3>MES 與 ERP 的資料交換</h3>
+<p>ERP 把工單（做什麼、做多少、何時要）下給 MES；MES 回報進度、完工數、不良數、實際用料和工時給 ERP，ERP 再據此更新庫存與計算成本。兩者交換的資料格式，ISA-95 第二部分有標準定義。</p>
+<h3>Little's Law 的管理意涵</h3>
+<p>想縮短週期時間，有兩個方向：提高產出率（解決瓶頸），或降低 WIP（控制投料）。很多半導體廠會設定 WIP 上限，產線太滿就暫停投料，這和第 10 週的限制理論是一致的。</p>
+<h3>SECS/GEM 標準</h3>
+<p>SECS/GEM 是 SEMI 組織制定的一系列標準：SECS-II（SEMI E5）定義訊息格式，GEM（SEMI E30）定義機台應具備的通用行為，HSMS（SEMI E37）定義透過網路傳輸。工廠因此可以用一致的方式控制和監控各廠牌設備。</p>
+<h3>批次履歷與品質追溯</h3>
+<p>當客戶回報某批晶片故障，工廠要能往回追：這批晶圓用了哪些材料批號、經過哪些機台、當時的參數是多少。也要能往前追：同一批材料或同一台機台還做了哪些產品，需要一起檢查。這是車用晶片客戶特別重視的能力。</p>
+</div></section>
+
+<section class="quiz"><h2>自我檢核</h2>
+<details><summary>1. 產出率每天 1,000 片，WIP 30,000 片，週期時間是多少？WIP 增加到 45,000 片呢？</summary><p>30 天；產出不變時，WIP 45,000 片的週期時間變成 45 天。</p></details>
+<details><summary>2. Track-in、Track-out、Hold 各記錄什麼？</summary><p>Track-in 記錄進站的機台、時間、人員、配方；Track-out 記錄完成時間與良品、不良數，並送往下一站；Hold 凍結異常批次，需填寫原因。</p></details>
+<details><summary>3. EAP 在 MES 和機台之間做什麼？</summary><p>把 MES 的指令轉給機台，把機台的狀態與數據傳回 MES，通常使用 SECS/GEM 標準。</p></details>
+<details><summary>4. OEE 由哪三個因素組成？</summary><p>可用率、效能、良率。</p></details>
+</section>
+
+<section class="res"><h2>延伸資源</h2><ul>
+<li><a href="https://www.semi.org/en/standards">SEMI 標準（英文）</a></li>
+<li><a href="https://mesa.org/">MESA International（英文）</a></li>
+<li><a href="https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0060001">全國法規資料庫：職業安全衛生法</a></li>
+</ul></section>
+<section id="kw"><h2>本週關鍵字</h2><p class="note">內文中有虛線底的詞，點一下就會出現解說。所有學期關鍵字請看<a href="glossary.html">關鍵字總表</a>。</p><div class="kw"></div></section>
+<div class="pn"></div>
+</article>
+</div>
+<script src="glossary.js"></script>
+<script src="handout.js"></script>
+</body>
+</html>

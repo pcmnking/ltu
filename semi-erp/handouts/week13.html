@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 13 週：模組七：品質與良率｜半導體ERP營運</title>
+<meta name="description" content="良率是晶圓廠的生命線，良率差一個百分點，獲利可能差上億元。這週把 MES 和 EAP 收集到的數據拿來用：自動計算各站與總良率、畫出管制圖、追出問題來源，並學會業界處理客訴的 8D 方法。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="handout.css">
+</head>
+<body class="semi-erp" data-week="13">
+<nav class="band"><a href="../../">所有課程</a>／<a href="../">半導體ERP營運</a></nav>
+<header class="wk"><div class="in"><small>第 13 週講義</small><h1>模組七：品質與良率</h1><p>良率是晶圓廠的生命線，良率差一個百分點，獲利可能差上億元。這週把 MES 和 EAP 收集到的數據拿來用：自動計算各站與總良率、畫出管制圖、追出問題來源，並學會業界處理客訴的 8D 方法。</p><div class="meta"><span>講授 1 小時｜實作 2 小時｜模擬第 7 關：良率突然下跌</span></div></div></header>
+<div class="hw">
+<aside class="side" aria-label="週次"></aside>
+<article class="doc">
+<section class="goal"><h2>本週目標</h2><ol>
+<li>分辨各種良率，並計算總良率。</li>
+<li>理解缺陷密度與良率模型。</li>
+<li>看懂 SPC 管制圖與製程能力指標 Cpk。</li>
+<li>用 8D 與魚骨圖分析品質問題。</li>
+<li>完成檢驗紀錄、良率自動計算、管制圖與追溯查詢。</li>
+</ol></section>
+
+<section><h2>課前預習</h2><ul>
+<li>確認你的 MES 已經有一些過站紀錄（含不良數），EAP 模擬器有累積數據。</li>
+<li>想一想：一顆晶片要經過三關檢查，每關通過率 95%，最後能通過的比例是多少？</li>
+</ul></section>
+
+<section class="case"><h2>本週個案：良率從 92% 掉到 85%</h2>
+<p>嶺芯某款產品的晶粒良率一向穩定在 92% 左右，這週突然掉到 85%。客戶已經發現，要求一週內交出 8D 報告，並暫停接收這款產品。生產部說是材料問題，採購說材料都有檢驗合格，設備部說機台都有定期保養。</p>
+<p class="q">你要從哪裡開始查？需要哪些數據？在找到真正原因之前，要先做什麼，才不會讓更多不良品流到客戶手上？</p>
+</section>
+
+<section><h2>講授重點</h2>
+<h3>1. 晶圓廠的幾種良率</h3>
+<div class="tbl"><table><thead><tr><th>良率</th><th>算法</th><th>在哪裡量</th></tr></thead><tbody>
+<tr><th>製程良率（Line Yield）</th><td>完成的晶圓片數 ÷ 投入的晶圓片數</td><td>晶圓製造過程中（破片、報廢）</td></tr>
+<tr><th>晶粒良率（Die Yield）</th><td>良好晶粒數 ÷ 晶圓上總晶粒數</td><td>晶圓針測（CP）</td></tr>
+<tr><th>封測良率（Final Test Yield）</th><td>通過最終測試的顆數 ÷ 封裝顆數</td><td>封裝後的最終測試（FT）</td></tr>
+</tbody></table></div>
+<p class="tip">總良率 ＝ 各階段良率相乘。例如 98% × 92% × 97% ≈ 87.5%。三關各看起來都不錯，乘起來卻只剩不到九成。</p>
+
+<h3>2. 缺陷密度與良率模型</h3>
+<p>晶圓上的微小缺陷（例如微粒）落在晶粒上，那顆晶粒就可能壞掉。最簡單的良率模型是 <dfn>Poisson 良率模型</dfn>：</p>
+<p class="tip">晶粒良率 ＝ e^（－D × A），D 是<dfn>缺陷密度</dfn>（每平方公分缺陷數），A 是晶粒面積（平方公分）</p>
+<p>如果 D ＝ 0.1、晶粒面積 1 平方公分，良率約 90.5%；晶粒面積變成 2 平方公分，良率掉到約 81.9%。這說明為什麼大晶片特別難做，以及無塵室為什麼要極度乾淨。</p>
+
+<h3>3. SPC 管制圖：分辨「正常波動」和「出事了」</h3>
+<p>任何製程都有波動。<dfn>SPC</dfn>（統計製程管制）用<dfn>管制圖</dfn>判斷波動是「正常的隨機變化」，還是「有特殊原因、需要處理」。</p>
+<figure class="fig"><svg viewBox="0 0 760 250" role="img" aria-label="管制圖：中心線、上下管制界限，最後幾點連續上升並超出上限">
+<g font-family="Noto Sans TC,sans-serif" font-size="13">
+<path d="M60 50H720" stroke="#f2553d" stroke-width="2" stroke-dasharray="6 4"/><text x="724" y="54" fill="#f2553d">UCL</text>
+<path d="M60 130H720" stroke="#063f3b" stroke-width="2"/><text x="724" y="134" fill="#063f3b">CL</text>
+<path d="M60 210H720" stroke="#f2553d" stroke-width="2" stroke-dasharray="6 4"/><text x="724" y="214" fill="#f2553d">LCL</text>
+<polyline fill="none" stroke="#0e7a6f" stroke-width="2.5" points="80,140 120,118 160,150 200,126 240,138 280,112 320,146 360,128 400,120 440,108 480,96 520,84 560,74 600,62 640,40"/>
+<g fill="#0e7a6f"><circle cx="80" cy="140" r="4"/><circle cx="120" cy="118" r="4"/><circle cx="160" cy="150" r="4"/><circle cx="200" cy="126" r="4"/><circle cx="240" cy="138" r="4"/><circle cx="280" cy="112" r="4"/><circle cx="320" cy="146" r="4"/><circle cx="360" cy="128" r="4"/></g>
+<g fill="#ffb400"><circle cx="400" cy="120" r="5"/><circle cx="440" cy="108" r="5"/><circle cx="480" cy="96" r="5"/><circle cx="520" cy="84" r="5"/><circle cx="560" cy="74" r="5"/><circle cx="600" cy="62" r="5"/></g>
+<circle cx="640" cy="40" r="7" fill="#f2553d"/>
+<text x="420" y="160" fill="#b07800">連續上升：還沒超規，但已有異常趨勢</text><text x="560" y="28" fill="#f2553d">超出上限，立即處理</text>
+<text x="60" y="240" fill="#565d66">管制界限通常是平均值 ± 3 個標準差，由製程自己的歷史數據算出，和客戶的規格界限不同。</text></g></svg></figure>
+<p>常見的異常判斷規則：有點超出管制界限；連續多點（常用 7 點）落在中心線同一側；連續多點持續上升或下降。第二、三種情況代表製程正在變化，應該在超規之前就介入，這正是第 12 週個案中「接近上限」的答案。</p>
+
+<h3>4. 製程能力：Cpk</h3>
+<p>管制圖看「穩不穩」，<dfn>Cpk</dfn> 看「準不準、夠不夠好」：製程的實際分布，離規格上下限還有多少空間。</p>
+<p class="tip">Cpk ＝ min（規格上限 － 平均值，平均值 － 規格下限）÷（3 × 標準差）</p>
+<p>業界常以 Cpk ≥ 1.33 為合格，車用等高可靠度產品要求更高。</p>
+
+<h3>5. 8D 問題解決法與魚骨圖</h3>
+<p>客戶要求的 <dfn>8D</dfn> 報告是一套標準的問題解決步驟：</p>
+<div class="tbl"><table><thead><tr><th>步驟</th><th>內容</th></tr></thead><tbody>
+<tr><th>D1</th><td>成立跨部門小組</td></tr>
+<tr><th>D2</th><td>描述問題：什麼產品、多少數量、何時發生</td></tr>
+<tr><th>D3</th><td>暫時圍堵：先 Hold 可疑批次、加強檢驗，止血</td></tr>
+<tr><th>D4</th><td>找出根本原因</td></tr>
+<tr><th>D5</th><td>擬定永久對策</td></tr>
+<tr><th>D6</th><td>執行對策並驗證有效</td></tr>
+<tr><th>D7</th><td>預防再發：修改標準、系統規則</td></tr>
+<tr><th>D8</th><td>肯定團隊、結案</td></tr>
+</tbody></table></div>
+<p>找根本原因時常用<dfn>魚骨圖</dfn>，從人、機、料、法、環、測六個方向列出可能原因，再用數據一一排除。你的 MES 和 EAP 數據就是排除的證據：依機台、材料批號、時間把良率分組比較，差異最大的那一組最可疑。</p>
+</section>
+
+<section><h2>實作步驟</h2>
+<ol class="steps">
+<li><b>建立檢驗紀錄</b>在 <code>inspections</code> 記錄批號、站別、檢驗數、不良數、不良類型。MES 出站時填的不良數自動寫入。</li>
+<li><b>良率自動計算</b>
+<div class="prompt">請幫我新增「品質管理」頁面，使用 Supabase 的 inspections、lots、lot_moves、equipment、inventory_txns、eap_events 資料表。
+1. 良率總覽：依產品與週次計算各站良率與總良率（各站相乘），用折線圖顯示趨勢，低於目標值的週次標紅色。
+2. 分層比較：選一個產品與期間，依「機台」「材料批號」「班別」分組比較良率，用長條圖顯示，差異最大的組別特別標示。
+3. 不良類型柏拉圖：依不良類型數量由多到少排列，並顯示累積百分比線。
+4. 追溯查詢：輸入一個批號，往回列出它經過的機台、使用的材料批號、當時 EAP 數據；也能往前列出用了同一材料批號的其他批次。</div></li>
+<li><b>做 SPC 管制圖</b>從 <code>eap_events</code> 取某台機台某個參數的數據，計算平均值與 ±3 標準差的管制界限，畫出管制圖；依講義的三條規則自動標出異常點，並計算 Cpk。</li>
+<li><b>異常自動 Hold</b>當管制圖判定異常時，自動把相關批次 Hold，並建立一張「品質異常單」。</li>
+<li><b>寫一份 8D 報告</b>用模擬平台第 7 關的資料，在系統裡建立 8D 報告頁面，依 D1 到 D8 填寫，並附上分層比較與追溯查詢的截圖當證據。</li>
+<li><b>對照 SAP</b>觀看老師示範 SAP QM 的檢驗批與使用決策，比較它和你的品質模組。</li>
+</ol>
+<p class="warn">本週繳交：品質模組網址、管制圖截圖、8D 報告頁面。</p>
+</section>
+
+<section><h2>模擬關卡與事件卡</h2>
+<div class="sim"><h3>第 7 關：良率突然下跌</h3>
+<p>模擬平台會在你的系統資料裡「埋」一個品質問題：某一個因素（某台機台、某一批材料或某個班別）造成良率下降。你要用分層比較和追溯查詢找出真正的原因，並在限定時間內決定要 Hold 哪些批次。Hold 太少會讓不良品出貨，Hold 太多會延誤交期。</p>
+<div class="card"><span>事件卡</span><b>客訴退貨與召回</b><p>客戶退回 2,000 顆晶片並要求賠償，同一批材料還做了另外 5 批產品，有些已經出貨給其他客戶。要不要主動通知那些客戶？你的追溯查詢能在多快的時間內列出所有受影響的批次？</p></div>
+<div class="card"><span>事件卡</span><b>主管要你先不要說</b><p>主管希望先不要告訴客戶，等原因查清楚再說。依民法，出賣人對物的瑕疵負有擔保責任；故意隱瞞瑕疵，可能加重賠償責任，嚴重時還可能涉及刑事責任。你會怎麼做？系統的紀錄能保護誠實回報的人嗎？</p></div>
+</div>
+</section>
+
+<section><h2>課後理論閱讀</h2><div class="theory">
+<h3>品質管理（QM）</h3>
+<p>SAP 的 QM 模組管理檢驗計畫、檢驗批、檢驗結果與使用決策（允收或退貨），並和採購（進料檢驗）、生產（製程檢驗）、銷售（出貨檢驗）整合。不合格時可以自動凍結庫存，避免被誤用。</p>
+<h3>為什麼良率這麼重要</h3>
+<p>晶圓的成本在投片時大多已經決定，良率越高，每顆好晶片分攤的成本越低。新製程剛導入時良率往往偏低，隨著學習曲線逐步提升，良率爬升的速度是晶圓廠競爭力的關鍵。</p>
+<h3>管制界限與規格界限</h3>
+<p>規格界限是客戶或設計要求的「可以接受的範圍」；管制界限是製程自己的「正常波動範圍」。製程可能穩定（在管制界限內），卻還是做出超規產品（Cpk 太低）；也可能都在規格內，卻已經不穩定（管制圖出現趨勢）。兩者要一起看。</p>
+<h3>產品責任與誠信</h3>
+<p>半導體產品用在汽車、醫療、航太等領域，品質問題可能危及生命。企業除了法律責任，也要考慮商譽與長期客戶關係。業界的共識是：發現問題時及早透明溝通，通常比隱瞞的代價小得多。</p>
+</div></section>
+
+<section class="quiz"><h2>自我檢核</h2>
+<details><summary>1. 三個階段良率分別是 98%、92%、97%，總良率大約是多少？</summary><p>約 87.5%。</p></details>
+<details><summary>2. 依 Poisson 模型，缺陷密度不變時，晶粒面積變大，良率會怎麼變？</summary><p>良率會下降。面積越大，晶粒落到缺陷的機率越高。</p></details>
+<details><summary>3. 管制圖上沒有點超出界限，但連續 7 點都在中心線上方，代表什麼？</summary><p>製程可能已經偏移，有特殊原因存在，應該調查處理。</p></details>
+<details><summary>4. 8D 裡的 D3「暫時圍堵」為什麼要在 D4「找根本原因」之前？</summary><p>找原因需要時間，先圍堵才能避免更多不良品流出或流到客戶手上。</p></details>
+</section>
+
+<section class="res"><h2>延伸資源</h2><ul>
+<li><a href="https://www.itl.nist.gov/div898/handbook/pmc/section3/pmc3.htm">NIST：管制圖說明（英文）</a></li>
+<li><a href="https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=B0000001">全國法規資料庫：民法（瑕疵擔保）</a></li>
+</ul></section>
+<section id="kw"><h2>本週關鍵字</h2><p class="note">內文中有虛線底的詞，點一下就會出現解說。所有學期關鍵字請看<a href="glossary.html">關鍵字總表</a>。</p><div class="kw"></div></section>
+<div class="pn"></div>
+</article>
+</div>
+<script src="glossary.js"></script>
+<script src="handout.js"></script>
+</body>
+</html>

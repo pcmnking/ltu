@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 2 週：資料庫原理｜半導體ERP營運</title>
+<meta name="description" content="上週的庫存表資料寫死在網頁裡，重新整理就回到原樣。這週要把資料搬進真正的資料庫，讓網頁可以讀、可以寫，資料永遠存在。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="handout.css">
+</head>
+<body class="semi-erp" data-week="2">
+<nav class="band"><a href="../../">所有課程</a>／<a href="../">半導體ERP營運</a></nav>
+<header class="wk"><div class="in"><small>第 2 週講義</small><h1>資料庫原理</h1><p>上週的庫存表資料寫死在網頁裡，重新整理就回到原樣。這週要把資料搬進真正的資料庫，讓網頁可以讀、可以寫，資料永遠存在。</p><div class="meta"><span>講授 1 小時｜實作 2 小時｜模擬：清理雜亂的舊資料</span></div></div></header>
+<div class="hw">
+<aside class="side" aria-label="週次"></aside>
+<article class="doc">
+<section class="goal"><h2>本週目標</h2><ol>
+<li>說明資料庫和 Excel 的差別，以及為什麼企業系統一定要用資料庫。</li>
+<li>看懂資料表、欄位、資料列、主鍵、外鍵這些基本觀念。</li>
+<li>會用四個最基本的 SQL 指令查詢和修改資料。</li>
+<li>在 Supabase 建立第一張資料表，並讓網頁讀寫它。</li>
+</ol></section>
+
+<section><h2>課前預習</h2><ul>
+<li>確認上週的 Supabase 帳號可以登入。</li>
+<li>打開你手機裡任何一個 App（例如外送或購物），想想它至少要記哪幾種資料？例如會員、商品、訂單。</li>
+</ul></section>
+
+<section class="case"><h2>本週個案：倉管說 Excel 就夠用了</h2>
+<p>嶺芯的倉管主任很資深，他說：「我用 Excel 管晶圓庫存十年了，一張表什麼都有，為什麼要換？」你打開他的檔案，發現同一個客戶「台灣微控」寫成了「台灣微控」「台灣微控股份有限公司」「TW MCU」三種名字；客戶換了地址，要改好幾十列；兩個人同時開檔案，後存的人把前一個人的修改蓋掉了。</p>
+<p class="q">你要怎麼說服倉管主任？資料庫到底解決了 Excel 的哪些問題？又會帶來什麼新的麻煩？</p>
+</section>
+
+<section><h2>講授重點</h2>
+<h3>1. 為什麼企業系統要用資料庫</h3>
+<div class="tbl"><table><thead><tr><th>問題</th><th>Excel</th><th>資料庫</th></tr></thead><tbody>
+<tr><th>多人同時使用</th><td>容易互相覆蓋</td><td>可以同時讀寫，自動處理衝突</td></tr>
+<tr><th>資料一致</th><td>同一件事寫在很多地方，改漏一處就不一致</td><td>同一件事只存一處，其他地方用編號參照</td></tr>
+<tr><th>資料量</th><td>幾十萬列就變慢</td><td>上千萬筆仍可快速查詢</td></tr>
+<tr><th>權限</th><td>能打開檔案就看得到全部</td><td>可以控制每個人看得到哪些資料</td></tr>
+<tr><th>給程式使用</th><td>不方便</td><td>網頁、App、其他系統都能透過 API 存取</td></tr>
+</tbody></table></div>
+
+<h3>2. 關聯式資料庫的基本零件</h3>
+<p>目前企業最常用的是<dfn>關聯式資料庫</dfn>，Supabase 使用的 <dfn>PostgreSQL</dfn> 就是其中一種。它把資料存成很多張<dfn>資料表</dfn>，每張表就像一張很嚴格的 Excel 工作表：</p>
+<ul>
+<li><b>欄位</b>（Column）：表的每一直行，例如批號、片數。每個欄位都要指定<dfn>資料型別</dfn>，例如文字、整數、日期。</li>
+<li><b>資料列</b>（Row）：每一橫列是一筆資料，例如一批晶圓。</li>
+<li><dfn>主鍵</dfn>（Primary Key）：每一筆資料獨一無二的編號，絕對不能重複。</li>
+<li><dfn>外鍵</dfn>（Foreign Key）：指向另一張表主鍵的欄位，用來把兩張表「關聯」起來。</li>
+</ul>
+<figure class="fig"><svg viewBox="0 0 760 250" role="img" aria-label="客戶表與晶圓批次表透過客戶編號關聯">
+<g font-family="Noto Sans TC,sans-serif" font-size="15">
+<rect x="20" y="20" width="280" height="200" rx="8" fill="#fff" stroke="#063f3b" stroke-width="2"/><rect x="20" y="20" width="280" height="40" rx="8" fill="#063f3b"/><text x="36" y="46" fill="#fff" font-weight="700" font-size="17">customers 客戶</text>
+<text x="36" y="86" fill="#063f3b" font-weight="700">customer_id 🔑 主鍵</text><text x="36" y="114">name 客戶名稱</text><text x="36" y="142">address 地址</text>
+<rect x="30" y="160" width="260" height="48" fill="#e7f4f1"/><text x="40" y="182">C001｜台灣微控</text><text x="40" y="202" fill="#565d66">只存一次，改地址只改這裡</text>
+<rect x="440" y="20" width="300" height="200" rx="8" fill="#fff" stroke="#063f3b" stroke-width="2"/><rect x="440" y="20" width="300" height="40" rx="8" fill="#063f3b"/><text x="456" y="46" fill="#fff" font-weight="700" font-size="17">wafer_lots 晶圓批次</text>
+<text x="456" y="86" fill="#063f3b" font-weight="700">lot_id 🔑 主鍵</text><text x="456" y="114" fill="#f2553d" font-weight="700">customer_id 🔗 外鍵</text><text x="456" y="142">qty 片數</text>
+<rect x="450" y="160" width="280" height="48" fill="#e7f4f1"/><text x="460" y="182">LX2603-001｜C001｜25</text><text x="460" y="202">LX2603-002｜C001｜25</text>
+<path class="flow" d="M436 110H340V84H304" fill="none" stroke="#f2553d" stroke-width="3"/>
+<text x="372" y="134" fill="#f2553d" text-anchor="middle" font-size="13">用編號參照</text>
+</g></svg>
+<figcaption>晶圓批次表只記客戶編號 C001，不重複寫客戶名稱和地址。這就是「同一件事只存一處」。</figcaption></figure>
+
+<h3>3. 四個一定要會的 SQL 指令</h3>
+<p><dfn>SQL</dfn> 是和資料庫溝通的語言。系統裡所有的新增、查詢、修改、刪除，合稱 <dfn>CRUD</dfn>，背後都是這四個指令：</p>
+<pre class="code"><code>-- 查詢：片數少於 25 片的批次
+SELECT lot_id, qty FROM wafer_lots WHERE qty &lt; 25;
+
+-- 新增一筆
+INSERT INTO wafer_lots (lot_id, customer_id, qty) VALUES ('LX2603-003', 'C001', 25);
+
+-- 修改
+UPDATE wafer_lots SET qty = 24 WHERE lot_id = 'LX2603-003';
+
+-- 刪除
+DELETE FROM wafer_lots WHERE lot_id = 'LX2603-003';</code></pre>
+<p class="tip">你不需要背語法，AI 會幫你寫。但你要看得懂它在做什麼，特別是 UPDATE 和 DELETE 一定要有 WHERE，否則會改到或刪掉整張表。</p>
+
+<h3>4. 認識 Supabase</h3>
+<p>Supabase 是一個雲端後端服務，一個專案裡就有 PostgreSQL 資料庫、會員登入、檔案儲存和自動產生的 <dfn>API</dfn>。你在網頁上用兩樣東西就能連上它：<b>Project URL</b>（專案網址）和 <b>publishable key</b>（公開金鑰，舊版介面稱為 anon key）。</p>
+<p>為了保護資料，Supabase 預設開啟<dfn>資料列層級安全</dfn>（<dfn>RLS</dfn>）。開啟後，必須另外設定規則（Policy），網頁才讀得到資料。這是今天實作最容易卡住的地方。</p>
+</section>
+
+<section><h2>實作步驟</h2>
+<ol class="steps">
+<li><b>建立 Supabase 專案</b>登入 Supabase，按 New project，名稱填 <code>my-erp</code>，設定一組資料庫密碼並記下來，區域選離台灣近的（例如 Northeast Asia (Tokyo)），按 Create。</li>
+<li><b>建立資料表</b>左側選 Table Editor → New table，名稱 <code>wafer_inventory</code>，保留 Enable RLS。新增欄位：<code>lot_no</code>（text）、<code>wafer_size</code>（int4）、<code>qty</code>（int4）、<code>location</code>（text）、<code>received_at</code>（date）。系統會自動幫你加上主鍵 <code>id</code>。</li>
+<li><b>輸入 5 筆資料</b>按 Insert → Insert row，把上週網頁裡的 5 筆範例資料輸入進去。</li>
+<li><b>設定讀寫規則</b>左側選 Authentication → Policies，找到 <code>wafer_inventory</code>，新增兩條規則：允許所有人讀取（SELECT）和新增（INSERT）。這是課堂練習用的寬鬆設定，第 3 週加上登入後會改嚴格。</li>
+<li><b>取得連線資訊</b>到 Project Settings → API Keys（或 Data API），複製 Project URL 和 publishable key。</li>
+<li><b>請 AI 改寫網頁</b>貼上下面的提示詞，把你自己的網址和金鑰換進去：
+<div class="prompt">請改寫我的 index.html，讓晶圓庫存表的資料改從 Supabase 讀取。
+1. 用 CDN 載入 supabase-js v2。
+2. Project URL：（貼上你的網址）
+3. publishable key：（貼上你的金鑰）
+4. 資料表名稱 wafer_inventory，欄位 lot_no, wafer_size, qty, location, received_at。
+5. 表格上方加一個表單，可以新增一筆庫存，新增後表格自動重新整理。
+6. 保留原本的批號搜尋和「少於 25 片標紅色」功能。
+7. 如果讀取失敗，在畫面上顯示錯誤訊息。
+請給我完整的 index.html。</div></li>
+<li><b>測試</b>在網頁上新增一筆，回到 Supabase 的 Table Editor 看看資料是否真的寫進去了。再重新整理網頁，確認資料還在。</li>
+<li><b>上傳並部署</b>把新的 <code>index.html</code> 上傳到 GitHub，Vercel 會自動更新網站。</li>
+</ol>
+<p class="warn">常見錯誤：表格是空的、沒有錯誤訊息，九成是 RLS 規則沒設定。回到第 4 步檢查。</p>
+<p class="warn">publishable key 可以放在網頁上，但另一把 secret key（舊版稱 service_role key）絕對不可以放進網頁或 GitHub。</p>
+</section>
+
+<section><h2>模擬關卡與事件卡</h2>
+<div class="sim"><h3>模擬任務：清理倉庫的舊 Excel</h3>
+<p>模擬平台會給你一份嶺芯倉庫的舊 Excel 匯出檔，裡面有重複的批號、客戶名稱寫法不一、片數是空白、日期格式混亂等問題。請先找出所有問題，決定處理規則，再把乾淨的資料匯入你的 <code>wafer_inventory</code> 資料表。平台會比對你的資料正確率。</p>
+<div class="card"><span>事件卡</span><b>舊資料裡有客戶窗口的手機號碼和身分證字號</b><p>依照《個人資料保護法》，企業蒐集個資要有特定目的，而且只能蒐集必要的範圍。庫存系統需要這些欄位嗎？你會怎麼處理？</p></div>
+</div>
+</section>
+
+<section><h2>課後理論閱讀</h2><div class="theory">
+<h3>正規化：讓同一件事只存一處</h3>
+<p><dfn>正規化</dfn>是設計資料表的規則，目的是減少重複、避免資料不一致。最常用的是前三個階段：</p>
+<div class="tbl"><table><thead><tr><th>階段</th><th>規則</th><th>違反的例子</th></tr></thead><tbody>
+<tr><th>第一正規化（1NF）</th><td>每個欄位只放一個值</td><td>「批號」欄位寫「LX001, LX002」</td></tr>
+<tr><th>第二正規化（2NF）</th><td>每個欄位都要完全依賴整個主鍵</td><td>訂單明細表裡放了只和產品有關的「產品規格」</td></tr>
+<tr><th>第三正規化（3NF）</th><td>非主鍵欄位之間不能互相依賴</td><td>批次表裡同時放「客戶編號」和「客戶地址」</td></tr>
+</tbody></table></div>
+<p>一句話記住：每張表只描述一種東西，每個事實只寫一次，其他地方用編號參照。</p>
+<h3>交易與 ACID</h3>
+<p>資料庫最重要的能力之一是「交易」（Transaction）：一組動作要嘛全部成功，要嘛全部取消。例如出貨時要同時扣庫存、改訂單狀態，不能只做一半。好的資料庫保證四件事，合稱 <dfn>ACID</dfn>：原子性、一致性、隔離性、持久性。</p>
+<h3>Excel 不是沒有用</h3>
+<p>Excel 很適合個人分析和臨時計算。實務上常見的分工是：資料庫負責「正確地存」，Excel 或儀表板負責「彈性地看」。第 14 週的儀表板就是這個概念。</p>
+</div></section>
+
+<section class="quiz"><h2>自我檢核</h2>
+<details><summary>1. 主鍵和外鍵有什麼不同？</summary><p>主鍵是一張表裡每筆資料獨一無二的編號；外鍵是放在另一張表、用來指向某個主鍵的欄位，負責把兩張表關聯起來。</p></details>
+<details><summary>2. 為什麼 UPDATE 和 DELETE 一定要加 WHERE？</summary><p>沒有 WHERE 條件，指令會套用到整張表，可能把所有資料改掉或刪光。</p></details>
+<details><summary>3. 網頁讀不到 Supabase 的資料，也沒有錯誤訊息，最可能是什麼原因？</summary><p>資料表開啟了 RLS，但沒有設定允許讀取的規則。</p></details>
+<details><summary>4. 批次表同時放「客戶編號」和「客戶地址」，違反了哪一個正規化規則？</summary><p>第三正規化。客戶地址依賴的是客戶編號，不是批次本身，應該放在客戶表。</p></details>
+</section>
+
+<section class="vid"><h2>影片輔助</h2><p class="note">以下是英文影片，可在播放器的設定開啟字幕，並選擇自動翻譯成中文。</p><figure class="video"><div class="yt"><iframe src="https://www.youtube-nocookie.com/embed/zsjvFFKOm3c" title="SQL Explained in 100 Seconds" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div><figcaption><b>SQL Explained in 100 Seconds</b><span>Fireship</span>SQL 的基本語法與關聯式資料庫的運作。 <a href="https://www.youtube.com/watch?v=zsjvFFKOm3c">在 YouTube 開啟</a></figcaption></figure><figure class="video"><div class="yt"><iframe src="https://www.youtube-nocookie.com/embed/n2Fluyr3lbc" title="PostgreSQL in 100 Seconds" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div><figcaption><b>PostgreSQL in 100 Seconds</b><span>Fireship</span>Supabase 底層資料庫 PostgreSQL 的特色。 <a href="https://www.youtube.com/watch?v=n2Fluyr3lbc">在 YouTube 開啟</a></figcaption></figure><figure class="video"><div class="yt"><iframe src="https://www.youtube-nocookie.com/embed/GFQaEYEc8_8" title="Learn Database Normalization - 1NF, 2NF, 3NF, 4NF, 5NF" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div><figcaption><b>Learn Database Normalization - 1NF, 2NF, 3NF, 4NF, 5NF</b><span>Decomplexify</span>用具體例子一步步說明正規化，課後複習用。 <a href="https://www.youtube.com/watch?v=GFQaEYEc8_8">在 YouTube 開啟</a></figcaption></figure></section>
+
+<section class="res"><h2>延伸資源</h2><ul>
+<li><a href="https://supabase.com/docs/guides/database/overview">Supabase 資料庫說明</a></li>
+<li><a href="https://supabase.com/docs/guides/database/postgres/row-level-security">Supabase RLS 說明</a></li>
+<li><a href="https://www.postgresql.org/docs/current/tutorial-sql.html">PostgreSQL SQL 教學</a></li>
+</ul></section>
+<section id="kw"><h2>本週關鍵字</h2><p class="note">內文中有虛線底的詞，點一下就會出現解說。所有學期關鍵字請看<a href="glossary.html">關鍵字總表</a>。</p><div class="kw"></div></section>
+<div class="pn"></div>
+</article>
+</div>
+<script src="glossary.js"></script>
+<script src="handout.js"></script>
+</body>
+</html>
