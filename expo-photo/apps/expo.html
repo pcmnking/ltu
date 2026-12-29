@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>展場佈展模擬器</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday class tool, a little festive like a trade fair
+   IDEA an exhibition contractor's floor plan that turns into an isometric hall model
+   PICTURE the whole hall with every student's booth, editable in plan view and viewable in 3D isometric
+   COLOUR concrete hall grey, carpet blue aisles, signal orange for the selected booth, green exits
+   TYPE Barlow Condensed for booth numbers + Noto Sans TC
+   LAYOUT hall canvas 68% with tool panel beside; phone: title, canvas, tools, fairs table */
+:root{color-scheme:light dark;--bg:light-dark(#efede8,#131313);--ink:light-dark(#1b1b1b,#ecebe7);--panel:light-dark(#fff,#1f1f1f);--line:light-dark(#d6d2c8,#343434);--acc:#ff5a1f;--ok:#2fae66;--warn:#d93a2b;--mut:light-dark(#6b675f,#a19d95)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.top{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 20px;padding:20px max(3vw,16px) 8px}
+.top h1{font-size:clamp(28px,4vw,40px);line-height:1.05;margin:0;letter-spacing:-.02em;font-weight:900}
+.top p{margin:0;color:var(--mut)}
+.top .back{margin-left:auto;font-size:15px;text-decoration:none;border:1px solid var(--line);padding:6px 12px;border-radius:8px}
+.main{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(280px,1fr);gap:14px;padding:8px max(3vw,16px) 16px}
+.stage{background:#2a2c30;border-radius:16px;padding:10px;display:grid;gap:8px}
+.tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+button,select,input,textarea{font:inherit}
+.btn{min-height:42px;padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;font-size:15px}
+.stage .btn{background:#3a3c41;border-color:#4a4c52;color:#f2f2f2}
+.btn[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#111;font-weight:700}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#111;font-weight:700}
+.btn.del{color:var(--warn)}
+.cvw{position:relative;height:min(68vh,640px);min-height:380px;border-radius:10px;overflow:hidden;background:#d8d4cb;touch-action:none}
+.cvw canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab}
+.hint{color:#cfcfcf;font-size:13px;margin:0}
+.side{display:grid;gap:12px;align-content:start}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+.box h2{font-size:18px;margin:0 0 8px}
+.pal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.pal button{min-height:44px;text-align:left;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;font-size:14px}
+.pal button i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
+.row label{font-size:14px;color:var(--mut)}
+input[type=text],select,textarea{font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
+input[type=color]{width:48px;height:42px;border:1px solid var(--line);border-radius:8px;background:none;padding:2px}
+input[type=file]{font-size:14px;max-width:100%}
+.warn{list-style:none;padding:0;margin:0;display:grid;gap:6px;font-size:14px}
+.warn li{padding:8px 10px;border-radius:8px;background:color-mix(in srgb,var(--warn) 12%,transparent);border-left:4px solid var(--warn)}
+.warn li.ok{background:color-mix(in srgb,var(--ok) 12%,transparent);border-color:var(--ok)}
+.warn li.tip{background:color-mix(in srgb,#e2b23c 16%,transparent);border-color:#e2b23c}
+.muted{color:var(--mut);font-size:14px;margin:4px 0}
+.sz{display:grid;grid-template-columns:5em minmax(0,1fr) 4.4em;gap:2px 8px;align-items:center;font-size:14px}
+.sz input{width:100%;accent-color:var(--acc);height:36px}
+.sz output{text-align:right;white-space:nowrap;font-weight:700}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);padding:18px;max-width:420px;width:calc(100% - 32px)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.lower{padding:0 max(3vw,16px) 40px;display:grid;gap:16px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;background:var(--panel);border:1px solid var(--line);font-size:15px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--mut)}
+td.n{white-space:nowrap}
+@media(max-width:980px){.main{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.cvw{height:58vh}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:grid;grid-template-columns:5em minmax(0,1fr);gap:8px;border:0;padding:3px 10px}.stack td::before{content:attr(data-l);color:var(--mut)}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>展場佈展模擬器</h1>
+  <p>租攤位、放展品、看整個展場</p>
+  <a class="back" href="index.html">回模擬實驗室</a>
+</header>
+
+<section class="main">
+  <div class="stage">
+    <div class="tools">
+      <button class="btn" id="vPlan" aria-pressed="true" type="button">平面配置</button>
+      <button class="btn" id="vIso" aria-pressed="false" type="button">立體展場</button>
+      <button class="btn" id="zIn" type="button" aria-label="放大">＋</button>
+      <button class="btn" id="zOut" type="button" aria-label="縮小">－</button>
+      <button class="btn" id="fit" type="button">全館</button>
+      <button class="btn" id="undo" type="button">復原</button>
+    </div>
+    <div class="cvw" id="wrap"><canvas id="cv" aria-label="展場畫布"></canvas></div>
+    <p class="hint">平面配置：點空攤位（虛線）可租用，點攤位選取，拖曳物品移動，拖曳空白處平移畫面。每格攤位 3 × 3 公尺。場館為教學模擬平面，非實際尺寸。</p>
+  </div>
+
+  <div class="side">
+    <div class="box" id="boothBox">
+      <h2 id="bTitle">選一個攤位</h2>
+      <div id="bBody"><p class="muted">點畫面上的攤位開始編輯，或點虛線空位租一個新攤位。</p></div>
+    </div>
+    <div class="box">
+      <h2>展場資料</h2>
+      <p class="muted">資料存在這台電腦的瀏覽器。要交作業或換電腦，用複製與匯入。</p>
+      <div class="row"><button class="btn" id="exp" type="button">複製展場資料</button><button class="btn" id="imp" type="button">匯入</button><button class="btn del" id="reset" type="button">還原範例</button></div>
+      <textarea id="io" rows="3" placeholder="匯入時把資料貼在這裡，再按匯入" aria-label="展場資料"></textarea>
+      <p class="muted" id="ioMsg"></p>
+    </div>
+  </div>
+</section>
+
+<section class="lower">
+  <div>
+    <h2>世界與台灣主要商展</h2>
+    <p class="muted">舉辦月份為常見檔期，每年以主辦單位官網公告為準。</p>
+    <div class="scroll"><table class="stack"><thead><tr><th>展會</th><th>城市</th><th>產業</th><th>常見月份</th><th>佈展觀察重點</th></tr></thead><tbody id="fairs"></tbody></table></div>
+  </div>
+</section>
+
+<dialog id="dlg">
+  <form method="dialog" id="rentForm">
+    <h2 style="margin:0 0 10px">租用攤位</h2>
+    <div class="row"><label for="rName">品牌名稱</label><input type="text" id="rName" required maxlength="16"></div>
+    <div class="row"><label for="rSize">攤位大小</label><select id="rSize"><option value="1">1 格（3 × 3 m 標準攤位）</option><option value="2">2 格（6 × 3 m）</option><option value="3">3 格（9 × 3 m）</option><option value="4">4 格（12 × 3 m）</option></select></div>
+    <div class="row"><label for="rColor">品牌色</label><input type="color" id="rColor" value="#2f8f86"></div>
+    <p class="muted" id="rMsg"></p>
+    <div class="row"><button class="btn pri" value="ok" type="submit">租用</button><button class="btn" value="cancel" type="button" id="rCancel">取消</button></div>
+  </form>
+</dialog>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const HALL={w:66,d:42,name:"台中世貿展覽館（教學模擬）"};
+const SLOTS=[];{const rows=[6,12,18,24,30];let n=1;for(const z of rows){for(let x=3;x<63;x+=3){if(x>=30&&x<36)continue;SLOTS.push({n:n++,x,z})}}}
+const IT={
+ table:{n:"展示桌",w:1.2,d:.6,h:.75,c:"#8a6a4a"},
+ case:{n:"展示櫃",w:1,d:.5,h:1.8,c:"#9fb7c4"},
+ wall:{n:"背板牆",w:3,d:.12,h:2.4,c:"#f4f1ea",img:1},
+ rollup:{n:"易拉展",w:.85,d:.3,h:2,c:"#4a7fb5",img:1},
+ tv:{n:"電視螢幕",w:1.2,d:.35,h:1.8,c:"#16181b"},
+ meet:{n:"洽談桌椅",w:1.2,d:1.2,h:.75,c:"#c9b79a"},
+ desk:{n:"接待櫃台",w:1.5,d:.6,h:1.05,c:"#ece6da"},
+ prod:{n:"商品（可放照片）",w:.5,d:.5,h:.6,c:"#d24b3e",img:1},
+ plant:{n:"植栽",w:.5,d:.5,h:1.2,c:"#3f8f5a"},
+ light:{n:"燈箱",w:1,d:.2,h:2.2,c:"#fff3c4",img:1}
+};
+const SAMPLE=()=>[
+ {id:"b1",slot:1,size:2,name:"海鹽保養",color:"#2f8f86",items:[{t:"desk",x:4.6,z:2.5,r:0},{t:"case",x:.7,z:.5,r:0},{t:"case",x:1.9,z:.5,r:0},{t:"table",x:3,z:1.6,r:0},{t:"prod",x:2.8,z:1.6,r:0},{t:"rollup",x:5.5,z:.4,r:0},{t:"plant",x:.4,z:2.6,r:0}]},
+ {id:"b2",slot:5,size:1,name:"山茶咖啡",color:"#6d4c33",items:[{t:"desk",x:1.5,z:2.4,r:0},{t:"light",x:1.5,z:.25,r:0},{t:"plant",x:2.6,z:.5,r:0}]},
+ {id:"b3",slot:11,size:3,name:"鋼鐵工具",color:"#3e5c76",items:[{t:"tv",x:1.2,z:.3,r:0},{t:"table",x:3.2,z:1.5,r:0},{t:"table",x:5,z:1.5,r:0},{t:"meet",x:7.6,z:1.6,r:0},{t:"desk",x:4.2,z:2.6,r:0},{t:"rollup",x:.5,z:2.5,r:0}]},
+ {id:"b4",slot:21,size:2,name:"竹編生活",color:"#5b8c3a",items:[{t:"case",x:.8,z:.4,r:0},{t:"table",x:3,z:1.4,r:0},{t:"prod",x:3,z:1.4,r:0},{t:"meet",x:4.8,z:1.8,r:0},{t:"plant",x:5.6,z:.5,r:0}]},
+ {id:"b5",slot:29,size:2,name:"光點3C",color:"#e2702b",items:[{t:"tv",x:1.5,z:.3,r:0},{t:"tv",x:3,z:.3,r:0},{t:"table",x:2.2,z:1.6,r:0},{t:"desk",x:4.8,z:2.6,r:0},{t:"table",x:5.4,z:3.4,r:0}]},
+ {id:"b6",slot:44,size:1,name:"甜點工坊",color:"#d9668f",items:[{t:"case",x:1.5,z:.4,r:0},{t:"desk",x:1.5,z:2.3,r:0}]}
+];
+const KEY="expo-sim-v1";
+let S={booths:SAMPLE(),view:"plan",zoom:12,px:20,py:20,sel:null,item:null};
+try{const v=JSON.parse(localStorage.getItem(KEY)||"null");if(v&&Array.isArray(v.booths))S.booths=v.booths}catch(e){}
+const hist=[];
+function save(){try{localStorage.setItem(KEY,JSON.stringify({booths:S.booths}))}catch(e){$("ioMsg").textContent="瀏覽器空間不足，圖片可能沒有存到。請用「複製展場資料」備份。"}}
+function snap(){hist.push(JSON.stringify(S.booths));if(hist.length>40)hist.shift()}
+const bRect=b=>{const s=SLOTS.find(q=>q.n===b.slot);return{x:s.x,z:s.z,w:3*b.size,d:3}};
+const sz=it=>{const t=IT[it.t];return{w:it.w??t.w,d:it.d??t.d,h:it.h??t.h}};
+const dims=it=>{const t=sz(it);return it.r%2?{w:t.d,d:t.w}:{w:t.w,d:t.d}};
+const occupied=()=>{const m=new Map();for(const b of S.booths){const s=SLOTS.findIndex(q=>q.n===b.slot);for(let k=0;k<b.size;k++)m.set(SLOTS[s+k].n,b.id)}return m};
+const imgs=new Map();function img(src){if(!src)return null;let i=imgs.get(src);if(!i){i=new Image();i.onload=draw;i.src=src;imgs.set(src,i)}return i.complete&&i.naturalWidth?i:null}
+const labels=new Map();function label(b){const k=b.name+b.color;let c=labels.get(k);if(!c){c=document.createElement("canvas");c.width=512;c.height=64;const g=c.getContext("2d");g.fillStyle=b.color;g.fillRect(0,0,512,64);g.fillStyle="#fff";g.font='700 40px "Noto Sans TC",sans-serif';g.textAlign="center";g.textBaseline="middle";g.fillText(b.name,256,34);labels.set(k,c)}return c}
+
+/* ---------- checks ---------- */
+function checks(b){const r=bRect(b),out=[];let over=0,outside=0;
+ b.items.forEach((it,i)=>{const d=dims(it);if(it.x-d.w/2<-.01||it.x+d.w/2>r.w+.01||it.z-d.d/2<-.01||it.z+d.d/2>r.d+.01)outside++;
+  b.items.forEach((o,j)=>{if(j<=i)return;if(it.t==="prod"&&o.t==="table"||o.t==="prod"&&it.t==="table")return;const e=dims(o);if(Math.abs(it.x-o.x)<(d.w+e.w)/2-.02&&Math.abs(it.z-o.z)<(d.d+e.d)/2-.02)over++})});
+ if(outside)out.push(["warn",`${outside} 件物品超出攤位，佔用走道。展場走道是消防與疏散動線，主辦單位會要求立即移除。`]);
+ if(over)out.push(["warn",`${over} 組物品重疊，現場放不下，請重新排列。`]);
+ if(!b.items.some(i=>i.t==="desk"||i.t==="meet"))out.push(["tip","沒有接待櫃台或洽談區，客人來了沒地方談生意。"]);
+ if(!b.backdrop)out.push(["tip","背板還沒有主視覺，上傳一張品牌海報或商品照。"]);
+ const tall=b.items.filter(i=>sz(i).h>=1.8&&i.z>r.d*.6).length;if(b.items.some(i=>sz(i).h>2.5))out.push(["warn","有物品高度超過 2.5 公尺，多數展館需另外申請並送結構安全審查。"]);if(tall)out.push(["tip",`${tall} 件高物品放在攤位前緣，會擋住走道上的視線，建議往後放。`]);
+ if(!out.length)out.push(["ok","檢查通過：沒有佔用走道、沒有重疊，接待區與主視覺都有了。"]);
+ return out}
+
+/* ---------- panel ---------- */
+function panel(){const b=S.booths.find(x=>x.id===S.sel);
+ if(!b){$("bTitle").textContent="選一個攤位";$("bBody").innerHTML=`<p class="muted">點畫面上的攤位開始編輯，或點虛線空位租一個新攤位。目前已有 ${S.booths.length} 個攤位。</p>`;return}
+ const r=bRect(b),slot=SLOTS.find(q=>q.n===b.slot);
+ $("bTitle").textContent=b.name;
+ const it=S.item!=null?b.items[S.item]:null;
+ $("bBody").innerHTML=`
+ <p class="muted">攤位 ${slot.n} 號起，${r.w} × ${r.d} 公尺，${r.w*r.d} 平方公尺</p>
+ <div class="row"><label for="eName" style="width:100%">品牌名稱</label><input type="text" id="eName" maxlength="16" value="${esc(b.name)}"></div>
+ <div class="row"><label for="eColor">品牌色</label><input type="color" id="eColor" value="${esc(b.color)}"><label for="eBack">背板主視覺</label><input type="file" id="eBack" accept="image/*"></div>
+ <h2 style="margin-top:12px">加入物品</h2>
+ <div class="pal">${Object.entries(IT).map(([k,v])=>`<button type="button" data-add="${k}"><i style="background:${v.c}"></i>${v.n}</button>`).join("")}</div>
+ ${it?`<h2 style="margin-top:12px">已選：${IT[it.t].n}</h2>
+ <div class="row"><button class="btn" type="button" id="iRot">旋轉 90°</button><button class="btn" type="button" id="iDup">複製</button><button class="btn del" type="button" id="iDel">刪除</button></div>
+ <div class="sz">${[["w","寬",.2,6],["d","深",.1,6],["h","高",.1,4],["x","左右位置",0,r.w],["z","前後位置",0,r.d]].map(([k,l,a,b])=>`<label for="s_${k}">${l}</label><input type="range" id="s_${k}" data-k="${k}" min="${a}" max="${b}" step="0.05" value="${k==="x"||k==="z"?it[k]:sz(it)[k]}"><output id="so_${k}">${(k==="x"||k==="z"?it[k]:sz(it)[k]).toFixed(2)} m</output>`).join("")}</div>
+ <p class="muted">高度超過 2.5 公尺通常要向主辦單位申請。</p>
+ ${IT[it.t].img?`<div class="row"><label for="iImg">放上照片</label><input type="file" id="iImg" accept="image/*"></div>`:""}`:`<p class="muted">點選畫面上的物品可旋轉、刪除或放照片。</p>`}
+ <h2 style="margin-top:12px">佈展檢查</h2>
+ <ul class="warn">${checks(b).map(([k,t])=>`<li class="${k==="warn"?"":k}">${t}</li>`).join("")}</ul>
+ <div class="row" style="margin-top:10px"><button class="btn del" type="button" id="bDel">退租這個攤位</button></div>`;
+ $("eName").onchange=e=>{snap();b.name=e.target.value.trim()||b.name;save();panel();draw()};
+ $("eColor").onchange=e=>{snap();b.color=e.target.value;save();draw()};
+ $("eBack").onchange=e=>readImg(e.target.files[0],u=>{snap();b.backdrop=u;save();panel();draw()});
+ $("bBody").querySelectorAll("[data-add]").forEach(x=>x.onclick=()=>{snap();const t=IT[x.dataset.add];b.items.push({t:x.dataset.add,x:r.w/2,z:Math.min(r.d-t.d/2,1.5),r:0});S.item=b.items.length-1;save();panel();draw()});
+ if(it){$("bBody").querySelectorAll(".sz input").forEach(x=>{x.onpointerdown=()=>snap();x.oninput=()=>{const k=x.dataset.k;it[k]=+x.value;$("so_"+k).textContent=(+x.value).toFixed(2)+" m";draw()};x.onchange=()=>{save();panel()}});
+  $("iDup").onclick=()=>{snap();const c=JSON.parse(JSON.stringify(it));c.x=Math.min(r.w,c.x+.4);c.z=Math.min(r.d,c.z+.2);b.items.push(c);S.item=b.items.length-1;save();panel();draw()};
+  $("iRot").onclick=()=>{snap();it.r=(it.r+1)%4;save();panel();draw()};$("iDel").onclick=()=>{snap();b.items.splice(S.item,1);S.item=null;save();panel();draw()};
+  if($("iImg"))$("iImg").onchange=e=>readImg(e.target.files[0],u=>{snap();it.img=u;save();draw()})}
+ $("bDel").onclick=()=>{snap();S.booths=S.booths.filter(x=>x!==b);S.sel=null;S.item=null;save();panel();draw()};
+}
+function readImg(f,cb){if(!f)return;const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,480/Math.max(im.width,im.height));const c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);cb(c.toDataURL("image/jpeg",.8))};im.src=rd.result};rd.readAsDataURL(f)}
+
+/* ---------- drawing ---------- */
+const cv=$("cv"),g=cv.getContext("2d");let W=0,H=0,DPR=1;
+function size(){DPR=Math.min(2,devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*DPR;cv.height=H*DPR;draw()}
+function fit(){if(S.view==="plan"){S.zoom=Math.min((W-30)/HALL.w,(H-30)/HALL.d);S.px=(W-HALL.w*S.zoom)/2;S.py=(H-HALL.d*S.zoom)/2}else{S.zoom=Math.min((W-30)/((HALL.w+HALL.d)*.866),(H-30)/((HALL.w+HALL.d)*.5+4));S.px=W/2-(HALL.w-HALL.d)*.866*S.zoom/2;S.py=(H-(HALL.w+HALL.d)*.5*S.zoom)/2+2.5*S.zoom}draw()}
+const P=(x,z)=>[S.px+x*S.zoom,S.py+z*S.zoom];
+const I=(x,y,z)=>[S.px+(x-z)*.866*S.zoom,S.py+(x+z)*.5*S.zoom-y*S.zoom];
+function txt(t,x,y,size,col,al="center"){g.font=`700 ${size}px "Noto Sans TC",sans-serif`;g.fillStyle=col;g.textAlign=al;g.textBaseline="middle";g.fillText(t,x,y)}
+function draw(){if(!W)return;g.setTransform(DPR,0,0,DPR,0,0);g.clearRect(0,0,W,H);if(S.view==="plan")plan();else iso()}
+function plan(){const z=S.zoom;
+ g.fillStyle="#cfcac0";g.fillRect(0,0,W,H);
+ let [x0,y0]=P(0,0);g.fillStyle="#e9e6df";g.fillRect(x0,y0,HALL.w*z,HALL.d*z);
+ g.fillStyle="#b9c9dc";g.fillRect(...P(30,3),6*z,33*z);g.fillRect(...P(0,36),HALL.w*z,6*z);
+ g.strokeStyle="#4b4b4b";g.lineWidth=3;g.strokeRect(x0,y0,HALL.w*z,HALL.d*z);
+ const fs=Math.max(10,Math.min(16,z*1.1));
+ txt("主走道",...P(33,20),fs,"#4d6a8a");txt("入口大廳",...P(20,39),fs,"#4d6a8a");
+ [[9,42,"主入口"],[57,42,"主入口"]].forEach(([x,y,t])=>{g.fillStyle="#2f6f8f";g.fillRect(...P(x-2,y-.4),4*z,.8*z);txt(t,...P(x,y+1.4),fs,"#2f6f8f")});
+ [[0,15],[0,30],[66,15],[66,30]].forEach(([x,y])=>{g.fillStyle="#2fae66";g.fillRect(...P(x-.4,y-1.5),.8*z,3*z);txt("安全出口",...P(x+(x?-3:3),y),fs*.85,"#1f8a4f")});
+ g.fillStyle="#d6cfc2";g.fillRect(...P(31,37.2),4*z,1.6*z);txt("服務台",...P(33,38),fs*.8,"#555");
+ const occ=occupied();
+ g.setLineDash([4,4]);g.lineWidth=1;
+ for(const s of SLOTS){if(occ.has(s.n))continue;g.strokeStyle="#9a958b";g.strokeRect(...P(s.x+.1,s.z+.1),2.8*z,2.8*z);if(z>9)txt(String(s.n),...P(s.x+1.5,s.z+1.5),fs*.8,"#9a958b")}
+ g.setLineDash([]);
+ for(const b of S.booths){const r=bRect(b);const [bx,by]=P(r.x,r.z);
+  g.fillStyle=b.color+"33";g.fillRect(bx,by,r.w*z,r.d*z);
+  g.fillStyle=b.color;g.fillRect(bx,by,r.w*z,Math.max(3,.15*z));
+  b.items.forEach((it,i)=>{const d=dims(it),t=IT[it.t];const [ix,iy]=P(r.x+it.x-d.w/2,r.z+it.z-d.d/2);g.fillStyle=t.c;g.fillRect(ix,iy,d.w*z,d.d*z);g.strokeStyle="rgba(0,0,0,.35)";g.lineWidth=1;g.strokeRect(ix,iy,d.w*z,d.d*z);
+   const im=img(it.img);if(im)g.drawImage(im,ix,iy,d.w*z,d.d*z);
+   if(S.sel===b.id&&S.item===i){g.strokeStyle="#ff5a1f";g.lineWidth=3;g.strokeRect(ix-2,iy-2,d.w*z+4,d.d*z+4)}
+   if(z>20)txt(t.n.slice(0,4),ix+d.w*z/2,iy+d.d*z/2,Math.min(12,z*.4),"#111")});
+  const warn=checks(b).some(c=>c[0]==="warn");
+  g.strokeStyle=S.sel===b.id?"#ff5a1f":warn?"#d93a2b":"#555";g.lineWidth=S.sel===b.id?3:1.5;g.strokeRect(bx,by,r.w*z,r.d*z);
+  txt(b.name,bx+r.w*z/2,by+r.d*z-Math.max(8,fs*.7),Math.max(10,Math.min(15,z*.9)),"#1b1b1b")}
+}
+function quad(pts,fill){g.fillStyle=fill;g.beginPath();pts.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.closePath();g.fill()}
+function sh(hex,k){const n=parseInt(hex.slice(1,7),16);const f=c=>Math.round(Math.min(255,c*k));return`rgb(${f(n>>16)},${f(n>>8&255)},${f(n&255)})`}
+function cube(o){const{x0,x1,y0,y1,z0,z1,c,im,front}=o;
+ quad([I(x0,y1,z0),I(x1,y1,z0),I(x1,y1,z1),I(x0,y1,z1)],sh(c,1.08));
+ quad([I(x1,y0,z0),I(x1,y0,z1),I(x1,y1,z1),I(x1,y1,z0)],sh(c,.78));
+ quad([I(x0,y0,z1),I(x1,y0,z1),I(x1,y1,z1),I(x0,y1,z1)],sh(c,.93));
+ const pic=front||im;if(pic){const a=I(x0,y1,z1),b=I(x1,y1,z1),d=I(x0,y0,z1);const iw=pic.width||pic.naturalWidth,ih=pic.height||pic.naturalHeight;
+  g.save();g.setTransform(DPR*(b[0]-a[0])/iw,DPR*(b[1]-a[1])/iw,DPR*(d[0]-a[0])/ih,DPR*(d[1]-a[1])/ih,DPR*a[0],DPR*a[1]);g.drawImage(pic,0,0);g.restore()}}
+function iso(){g.fillStyle="#cfcac0";g.fillRect(0,0,W,H);
+ quad([I(0,0,0),I(HALL.w,0,0),I(HALL.w,0,HALL.d),I(0,0,HALL.d)],"#e9e6df");
+ quad([I(30,0,3),I(36,0,3),I(36,0,36),I(30,0,36)],"#b9c9dc");quad([I(0,0,36),I(HALL.w,0,36),I(HALL.w,0,HALL.d),I(0,0,HALL.d)],"#b9c9dc");
+ const occ=occupied();
+ for(const s of SLOTS){if(occ.has(s.n))continue;quad([I(s.x+.15,0,s.z+.15),I(s.x+2.85,0,s.z+.15),I(s.x+2.85,0,s.z+2.85),I(s.x+.15,0,s.z+2.85)],"#dcd8cf")}
+ const boxes=[];
+ boxes.push({x0:0,x1:HALL.w,y0:0,y1:4,z0:-.3,z1:0,c:"#bdb8ae"},{x0:-.3,x1:0,y0:0,y1:4,z0:0,z1:HALL.d,c:"#c8c3b9"});
+ for(const b of S.booths){const r=bRect(b);quad([I(r.x,0,r.z),I(r.x+r.w,0,r.z),I(r.x+r.w,0,r.z+r.d),I(r.x,0,r.z+r.d)],sh(b.color,1.25));
+  if(S.sel===b.id){g.strokeStyle="#ff5a1f";g.lineWidth=3;g.beginPath();[I(r.x,0,r.z),I(r.x+r.w,0,r.z),I(r.x+r.w,0,r.z+r.d),I(r.x,0,r.z+r.d)].forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.closePath();g.stroke()}
+  for(let k=0;k<r.w;k++)boxes.push({x0:r.x+k,x1:r.x+k+1,y0:0,y1:2.5,z0:r.z,z1:r.z+.08,c:"#f6f4ef"});
+  for(let k=0;k<3;k++)boxes.push({x0:r.x,x1:r.x+.08,y0:0,y1:2.5,z0:r.z+.08+k*(r.d-.08)/3,z1:r.z+.08+(k+1)*(r.d-.08)/3,c:"#f0ede6"});
+  boxes.push({x0:r.x+.1,x1:r.x+r.w-.1,y0:2.1,y1:2.5,z0:r.z+.08,z1:r.z+.1,c:b.color,front:label(b)});
+  const bi=img(b.backdrop);if(bi){const ww=Math.min(r.w-.6,2.6*(bi.width/bi.height)*.6);boxes.push({x0:r.x+r.w/2-ww/2,x1:r.x+r.w/2+ww/2,y0:.5,y1:2,z0:r.z+.08,z1:r.z+.11,c:"#ffffff",front:bi})}
+  for(const it of b.items){const d=dims(it),t=sz(it);boxes.push({x0:r.x+it.x-d.w/2,x1:r.x+it.x+d.w/2,y0:it.t==="prod"&&b.items.some(o=>o.t==="table"&&Math.abs(o.x-it.x)<.6&&Math.abs(o.z-it.z)<.4)?.75:0,y1:0,z0:r.z+it.z-d.d/2,z1:r.z+it.z+d.d/2,c:t.c,im:img(it.img)});const q=boxes[boxes.length-1];q.y1=q.y0+t.h}}
+ boxes.sort((a,b)=>a.z1<=b.z0+1e-6?-1:b.z1<=a.z0+1e-6?1:a.x1<=b.x0+1e-6?-1:b.x1<=a.x0+1e-6?1:a.y0-b.y0);
+ boxes.forEach(cube);
+ const fs=Math.max(11,Math.min(15,S.zoom*.9));txt("主入口",...I(9,0,43.5),fs,"#2f6f8f");txt("主入口",...I(57,0,43.5),fs,"#2f6f8f");
+}
+
+/* ---------- interaction ---------- */
+let drag=null;
+function hitPlan(mx,my){const x=(mx-S.px)/S.zoom,z=(my-S.py)/S.zoom;
+ for(const b of S.booths){const r=bRect(b);for(let i=b.items.length-1;i>=0;i--){const it=b.items[i],d=dims(it);if(Math.abs(r.x+it.x-x)<=d.w/2&&Math.abs(r.z+it.z-z)<=d.d/2)return{b,i,x,z}}}
+ for(const b of S.booths){const r=bRect(b);if(x>=r.x&&x<=r.x+r.w&&z>=r.z&&z<=r.z+r.d)return{b,x,z}}
+ const s=SLOTS.find(s=>x>=s.x&&x<=s.x+3&&z>=s.z&&z<=s.z+3);return s?{slot:s,x,z}:{x,z}}
+function hitIso(mx,my){const u=(mx-S.px)/(.866*S.zoom),v=(my-S.py)/(.5*S.zoom);const x=(u+v)/2,z=(v-u)/2;
+ for(const b of S.booths){const r=bRect(b);if(x>=r.x&&x<=r.x+r.w&&z>=r.z&&z<=r.z+r.d)return{b}}return{}}
+cv.addEventListener("pointerdown",e=>{const rc=cv.getBoundingClientRect(),mx=e.clientX-rc.left,my=e.clientY-rc.top;cv.setPointerCapture(e.pointerId);
+ const h=S.view==="plan"?hitPlan(mx,my):hitIso(mx,my);
+ if(h.b){S.sel=h.b.id;S.item=h.i??null;if(h.i!=null){snap();drag={type:"item",b:h.b,i:h.i,ox:h.b.items[h.i].x-(h.x-bRect(h.b).x),oz:h.b.items[h.i].z-(h.z-bRect(h.b).z),moved:false}}else drag={type:"pan",sx:mx,sy:my,px:S.px,py:S.py,moved:false,booth:true};panel();draw();return}
+ drag={type:"pan",sx:mx,sy:my,px:S.px,py:S.py,moved:false,slot:h.slot}});
+cv.addEventListener("pointermove",e=>{if(!drag)return;const rc=cv.getBoundingClientRect(),mx=e.clientX-rc.left,my=e.clientY-rc.top;
+ if(drag.type==="pan"){if(Math.abs(mx-drag.sx)+Math.abs(my-drag.sy)>4)drag.moved=true;S.px=drag.px+mx-drag.sx;S.py=drag.py+my-drag.sy;draw()}
+ else{drag.moved=true;const r=bRect(drag.b),it=drag.b.items[drag.i];const x=(mx-S.px)/S.zoom,z=(my-S.py)/S.zoom;it.x=Math.round((x-r.x+drag.ox)*10)/10;it.z=Math.round((z-r.z+drag.oz)*10)/10;draw()}});
+cv.addEventListener("pointerup",()=>{if(!drag)return;
+ if(drag.type==="item"){if(drag.moved){save();panel()}else hist.pop()}
+ if(drag.type==="pan"&&!drag.moved){if(drag.slot)rent(drag.slot);else if(!drag.booth){S.sel=null;S.item=null;panel();draw()}}
+ drag=null});
+cv.addEventListener("wheel",e=>{e.preventDefault();const rc=cv.getBoundingClientRect();zoom(e.deltaY<0?1.15:1/1.15,e.clientX-rc.left,e.clientY-rc.top)},{passive:false});
+function zoom(k,cx=W/2,cy=H/2){const nz=Math.max(4,Math.min(80,S.zoom*k));k=nz/S.zoom;S.px=cx-(cx-S.px)*k;S.py=cy-(cy-S.py)*k;S.zoom=nz;draw()}
+$("zIn").onclick=()=>zoom(1.3);$("zOut").onclick=()=>zoom(1/1.3);$("fit").onclick=fit;
+$("vPlan").onclick=()=>{S.view="plan";$("vPlan").setAttribute("aria-pressed",true);$("vIso").setAttribute("aria-pressed",false);fit()};
+$("vIso").onclick=()=>{S.view="iso";$("vIso").setAttribute("aria-pressed",true);$("vPlan").setAttribute("aria-pressed",false);fit()};
+$("undo").onclick=()=>{const v=hist.pop();if(v){S.booths=JSON.parse(v);S.item=null;if(!S.booths.some(b=>b.id===S.sel))S.sel=null;save();panel();draw()}};
+let pending=null;
+function rent(slot){pending=slot;$("rName").value="";$("rMsg").textContent=`從 ${slot.n} 號空位起租，向右延伸。`;$("dlg").showModal();$("rName").focus()}
+$("rCancel").onclick=()=>$("dlg").close();
+$("rentForm").addEventListener("submit",e=>{e.preventDefault();const n=+$("rSize").value,occ=occupied();const s=SLOTS.findIndex(q=>q.n===pending.n);
+ for(let k=0;k<n;k++){const q=SLOTS[s+k];if(!q||occ.has(q.n)||q.z!==pending.z||(k&&q.x!==SLOTS[s+k-1].x+3)){$("rMsg").textContent="右邊空位不夠或被走道隔開，請選小一點的攤位或換位置。";return}}
+ snap();const b={id:"b"+Date.now(),slot:pending.n,size:n,name:$("rName").value.trim()||"新品牌",color:$("rColor").value,items:[{t:"desk",x:1.5,z:2.4,r:0}]};S.booths.push(b);S.sel=b.id;S.item=null;save();$("dlg").close();panel();draw()});
+$("exp").onclick=async()=>{const t=JSON.stringify({booths:S.booths});$("io").value=t;try{await navigator.clipboard.writeText(t);$("ioMsg").textContent="已複製，可以貼到作業繳交區。"}catch(e){$("ioMsg").textContent="已放進下方文字框，請手動全選複製。"}};
+$("imp").onclick=()=>{try{const v=JSON.parse($("io").value);if(!Array.isArray(v.booths))throw 0;v.booths.forEach(b=>{if(!SLOTS.some(s=>s.n===b.slot)||!Array.isArray(b.items))throw 0;b.items=b.items.filter(i=>IT[i.t])});snap();S.booths=v.booths;S.sel=null;save();panel();draw();$("ioMsg").textContent=`匯入完成，共 ${v.booths.length} 個攤位。`}catch(e){$("ioMsg").textContent="資料格式不對，請貼上從這裡複製出來的完整內容。"}};
+$("reset").onclick=()=>{snap();S.booths=SAMPLE();S.sel=null;S.item=null;save();panel();draw();$("ioMsg").textContent="已還原範例攤位，可按「復原」回到剛才。"};
+
+const FAIRS=[
+ ["CES 消費性電子展","美國 拉斯維加斯","消費電子","1 月","大型品牌用整片島型攤位做體驗區，新創集中在專區"],
+ ["MWC 世界行動通訊大會","西班牙 巴塞隆納","通訊、5G、AI","2–3 月","大量會議室型攤位，重視 B2B 洽談空間"],
+ ["台北國際自行車展 Taipei Cycle","台北 南港展覽館","自行車","3 月","實車展示與試乘區，攤位常用掛架展示車架"],
+ ["漢諾威工業展 Hannover Messe","德國 漢諾威","工業自動化","4 月","大型機台現場運轉，安全圍欄與動線設計"],
+ ["廣交會","中國 廣州","綜合外貿","4 月、10 月","標準攤位為主，型錄與樣品陳列密度高"],
+ ["COMPUTEX 台北國際電腦展","台北 南港展覽館","電腦、AI、半導體","5–6 月","品牌主舞台發表會、媒體採訪動線"],
+ ["台北國際食品展 Food Taipei","台北 南港展覽館","食品飲料","6 月","試吃與烹調示範，需申請用水用電與食安規範"],
+ ["IFA 柏林消費電子展","德國 柏林","家電、消費電子","9 月","生活情境式攤位，模擬客廳廚房"],
+ ["台灣國際工具機展 TMTS","台中 國際會展中心","工具機","依年度公告","重型機台進場與承重限制，現場加工示範"],
+ ["台中國際文具禮品展等地方展","台中 世貿中心","文具、禮品、生活","依年度公告","以標準攤位為主，適合學生觀察小品牌陳列"]
+];
+$("fairs").innerHTML=FAIRS.map(f=>`<tr><td><b>${f[0]}</b></td><td>${f[1]}</td><td>${f[2]}</td><td class="n">${f[3]}</td><td>${f[4]}</td></tr>`).join("");
+const ro=new ResizeObserver(()=>{const first=!W;size();if(first)fit()});ro.observe($("wrap"));
+panel();
+}
+</script>
+</body>
+</html>

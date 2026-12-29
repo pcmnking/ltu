@@ -1,159 +1,73 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="zh-Hant-TW">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>國際智慧商務系 - 嶺東科技大學</title>
-    <link rel="stylesheet" href="style.css">
-    <!-- FontAwesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>嶺東科技大學課程講義</title>
+<meta name="description" content="國際物流管理、資料視覺化分析與應用、商展與商業攝影、半導體ERP營運四門課的講義與互動程式。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
-
-<div class="container">
-    
-    <!-- 導覽列 (選用，模擬公版頁首) -->
-    <header>
-        <div class="logo">LTU 國際智慧商務系</div>
-        <div class="nav-links">
-            <a href="#">首頁</a>
-            <a href="#">系所簡介</a>
-            <a href="#">師資陣容</a>
-            <a href="#">課程規劃</a>
-            <a href="#">招生資訊</a>
-        </div>
-    </header>
-
-    <!-- 1. 最上面：slider輪播 -->
-    <section class="main-slider">
-        <img src="images/slider.jpg" alt="國際智慧商務系 迎向未來">
-        <div class="slider-caption">
-            <h2>擁抱AI，放眼國際</h2>
-            <p>全新啟航！培育新世代智慧商務菁英</p>
-        </div>
-        <!-- 模擬輪播控制項 -->
-        <div class="slider-controls">
-            <i class="fas fa-chevron-left control-arrow"></i>
-            <i class="fas fa-chevron-right control-arrow"></i>
-        </div>
-        <div class="slider-dots">
-            <span class="dot active"></span>
-            <span class="dot"></span>
-            <span class="dot"></span>
-        </div>
-    </section>
-
-    <!-- 2. 四宮格版面 (左上輪播、右上最新消息、左下師生榮耀、右下國際交流) -->
-    <section class="grid-section">
-        
-        <!-- 左上：活動剪影 (模擬輪播模組) -->
-        <div class="grid-box mini-slider image-card">
-            <div class="box-header">
-                <span><i class="fas fa-camera-retro"></i> 活動剪影</span>
-            </div>
-            <div class="box-content">
-                <img src="images/event.jpg" alt="活動剪影輪播">
-                <div class="mini-slider-dots">
-                    <span class="dot active"></span>
-                    <span class="dot"></span>
-                    <span class="dot"></span>
-                </div>
-            </div>
-        </div>
-
-        <!-- 右上：最新消息 (影像) -->
-        <div class="grid-box image-card">
-            <div class="box-header">
-                <span><i class="fas fa-bullhorn"></i> 最新消息</span>
-            </div>
-            <div class="box-content">
-                <img src="images/news.jpg" alt="最新消息">
-                <div class="card-text">
-                    【專題講座】迎向生成式AI的商業轉型與永續發展論壇
-                </div>
-            </div>
-        </div>
-
-        <!-- 左下：師生榮耀 (影像) -->
-        <div class="grid-box image-card">
-            <div class="box-header">
-                <span><i class="fas fa-award"></i> 師生榮耀</span>
-            </div>
-            <div class="box-content">
-                <img src="images/honors.jpg" alt="師生榮耀">
-                <div class="card-text">
-                    狂賀！本系同學參與全國大專盃創業競賽榮獲「特優」殊榮
-                </div>
-            </div>
-        </div>
-
-        <!-- 右下：國際交流 (影像) -->
-        <div class="grid-box image-card">
-            <div class="box-header">
-                <span><i class="fas fa-globe-asia"></i> 國際交流</span>
-            </div>
-            <div class="box-content">
-                <img src="images/intl.jpg" alt="國際交流">
-                <div class="card-text">
-                    與海外姊妹校締結雙聯學位，開拓學生跨國視野與國際移動力
-                </div>
-            </div>
-        </div>
-
-    </section>
-
-    <!-- 3. 最新消息列表 (完整列表區塊，依據指示保留此結構) -->
-    <section class="general-news">
-        <h2 class="section-title"><i class="far fa-newspaper"></i> 最新消息列表</h2>
-        <table class="table-news">
-            <thead>
-                <tr>
-                    <th width="15%">發布日期</th>
-                    <th width="15%">分類</th>
-                    <th width="70%">標題</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr>
-                    <td>2024-10-05</td>
-                    <td>招生資訊</td>
-                    <td><a href="#">113學年度「國際智慧商務系」新生入學獎學金申請辦法公告</a></td>
-                </tr>
-                <tr>
-                    <td>2024-10-01</td>
-                    <td>演講活動</td>
-                    <td><a href="#">【大師講座】數位行銷與生成式AI的結合與應用</a></td>
-                </tr>
-                <tr>
-                    <td>2024-09-28</td>
-                    <td>系務公告</td>
-                    <td><a href="#">113學年度第1學期選課注意事項及課程異動公告</a></td>
-                </tr>
-                <tr>
-                    <td>2024-09-20</td>
-                    <td>實習就業</td>
-                    <td><a href="#">2024 知名電商平台企業實習媒合會，歡迎大三同學踴躍報名</a></td>
-                </tr>
-            </tbody>
-        </table>
-    </section>
-
-    <!-- 4. 最下面放影片 (可以放 HTML code 的區塊) -->
-    <section class="video-section">
-        <h2 class="section-title"><i class="fab fa-youtube"></i> 系所形象影片</h2>
-        <!-- 將來可在後台貼上 YouTube iframe 語法 -->
-        <div class="video-container">
-            <div class="placeholder-video">
-                [ 影片嵌入區塊 (HTML Code) ]<br>
-                將來可於後台直接貼上 YouTube 嵌入碼
-            </div>
-            <!-- 範例：
-            <iframe width="560" height="315" src="https://www.youtube.com/embed/YOUR_VIDEO_ID" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
-            -->
-        </div>
-    </section>
-
+<header class="top band">
+<h1>課程講義與互動程式</h1>
+<p>嶺東科技大學。選一門課，進去看每週進度、講義和模擬程式。</p>
+</header>
+<main>
+<div class="tiles">
+<a class="tile logistics" href="logistics/">
+<svg viewBox="0 20 600 280" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<circle cx="478" cy="74" r="34" fill="#ffd98a"/>
+<path d="M0 190 L70 150 L130 178 L215 128 L300 180 L600 172 V300 H0Z" fill="#2f86a6"/>
+<g fill="#0b3c54"><path d="M36 96 h12 v112 h-12z M92 96 h12 v112 h-12z M20 88 h170 v10 H20z M66 60 h10 v30 h-10z"/><path d="M71 62 L186 90 M71 62 L22 90" stroke="#0b3c54" stroke-width="4"/></g>
+<path d="M150 98 V134" stroke="#0b3c54" stroke-width="3"/><rect x="126" y="134" width="50" height="22" fill="#f26b3a"/>
+<g><rect x="250" y="150" width="50" height="24" fill="#f26b3a"/><rect x="302" y="150" width="50" height="24" fill="#f7f3e8"/><rect x="354" y="150" width="50" height="24" fill="#ffc145"/><rect x="250" y="176" width="50" height="24" fill="#ffc145"/><rect x="302" y="176" width="50" height="24" fill="#d8432f"/><rect x="354" y="176" width="50" height="24" fill="#f26b3a"/><rect x="406" y="176" width="50" height="24" fill="#f7f3e8"/><rect x="302" y="124" width="50" height="24" fill="#d8432f"/>
+</g>
+<path d="M474 200 V132 H526 V200Z" fill="#f7f3e8"/><path d="M506 132h20v68h-20z" fill="#d5d3c8"/><path d="M482 142h36v10h-36z" fill="#0b3c54"/><path d="M490 108h16v24h-16z" fill="#d8432f"/>
+<path d="M214 200 H562 L536 254 H240Z" fill="#0b3c54"/><path d="M226 224 H550 L536 254 H240Z" fill="#d8432f"/>
+<path d="M0 240 Q50 228 100 240 T200 240 T300 240 T400 240 T500 240 T600 240 V300 H0Z" fill="#0e6284"/><path d="M0 266 Q50 256 100 266 T200 266 T300 266 T400 266 T500 266 T600 266 V300 H0Z" fill="#0a4f6d"/></svg>
+<div><h2>國際物流管理</h2><p>跟著一票貨，從台灣工廠走到海外客戶手上。</p><small>18 週課程、1 個互動程式</small></div>
+</a>
+<a class="tile data-viz" href="data-viz/">
+<svg viewBox="0 20 600 280" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<path d="M0 270H600V300H0Z" fill="#08172f"/><path d="M280 236h40v36h-40z" fill="#0a1c38"/><path d="M230 266h140v8H230z" fill="#2a4a7c"/>
+<rect x="90" y="36" width="420" height="204" rx="8" fill="#08172f"/><rect x="100" y="46" width="400" height="184" rx="3" fill="#123262"/>
+<rect x="112" y="58" width="82" height="42" fill="#1d4685"/><rect x="202" y="58" width="82" height="42" fill="#1d4685"/><rect x="292" y="58" width="82" height="42" fill="#ff4d7d"/>
+<g fill="#fff"><path d="M122 70h30v5h-30zM122 82h52v9h-52zM212 70h30v5h-30zM212 82h44v9h-44zM302 70h30v5h-30zM302 82h56v9h-56z"/></g>
+<rect x="112" y="110" width="262" height="110" fill="#0c2650"/><path d="M112 146h262M112 182h262" stroke="#2a4a7c"/>
+<path d="M118 140 L150 134 L182 142 L214 132 L246 138 L278 136 L302 142 L326 190 L366 204 V220 H118Z" fill="#1d4685"/>
+<path d="M118 140 L150 134 L182 142 L214 132 L246 138 L278 136 L302 142 L326 190 L366 204" fill="none" stroke="#6cc6ff" stroke-width="4"/><circle cx="326" cy="190" r="7" fill="#ff4d7d"/>
+<rect x="384" y="58" width="106" height="162" fill="#0c2650"/><g fill="#6cc6ff"><path d="M394 72h84v14h-84zM394 98h66v14h-66zM394 124h50v14h-50zM394 176h34v14h-34z"/></g><path d="M394 150h42v14h-42z" fill="#ffd166"/>
+<g fill="#08172f"><circle cx="60" cy="232" r="18"/><path d="M26 300q0-46 34-46t34 46zM506 300q0-46 34-46t34 46z"/><circle cx="540" cy="232" r="18"/></g></svg>
+<div><h2>資料視覺化分析與應用</h2><p>走進國際商務戰情室，用數據做決策。</p><small>18 週課程、4 個互動程式</small></div>
+</a>
+<a class="tile expo-photo" href="expo-photo/">
+<svg viewBox="0 20 600 280" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<path d="M0 226H600V300H0Z" fill="#c23d10"/><path d="M60 0L150 0L250 226H0V150Z" fill="#ff8a4f" opacity=".5"/>
+<path d="M44 74H262V226H44Z" fill="#fff4e6"/><path d="M262 74L300 96V240L262 226Z" fill="#e3cfb8"/><path d="M36 50H270V78H36Z" fill="#26262a"/><path d="M60 60h110v8H60z" fill="#fff4e6"/>
+<path d="M62 94H150V166H62Z" fill="#1f9c93"/><circle cx="106" cy="128" r="22" fill="#ffd166"/><path d="M168 98h76v8h-76zM168 114h56v6h-56z" fill="#26262a"/><path d="M166 156h84v6h-84z" fill="#b99f84"/><g fill="#1f9c93"><path d="M174 134h12v22h-12zM196 126h14v30h-14z"/></g><path d="M220 138h20v18h-20z" fill="#ff5a1f"/>
+<path d="M70 190H170V240H70Z" fill="#26262a"/><path d="M62 182H178V192H62Z" fill="#46464d"/>
+<g><path d="M446 196L396 300M462 196V300M478 196L530 300" stroke="#26262a" stroke-width="9"/><path d="M380 88H546V196H380Z" fill="#26262a"/><path d="M426 66H496L508 88H414Z" fill="#26262a"/><path d="M380 116H546V172H380Z" fill="#3b3b41"/><path d="M520 88H546V196H520Z" fill="#17171a"/><path d="M394 76h20v12h-20z" fill="#d8432f"/>
+<circle cx="452" cy="144" r="50" fill="#17171a"/><circle cx="452" cy="144" r="38" fill="#4b4b53"/><circle cx="452" cy="144" r="28" fill="#0f2f3a"/><path d="M452 116a28 28 0 0 1 28 28h-14a14 14 0 0 0-14-14z" fill="#7fd6cd"/><circle cx="442" cy="154" r="6" fill="#2f7f86"/></g></svg>
+<div><h2>商展與商業攝影</h2><p>先模擬、再實拍，最後把作品搬上展場。</p><small>18 週課程、3 個互動程式</small></div>
+</a>
+<a class="tile semi-erp" href="semi-erp/">
+<svg viewBox="0 20 600 280" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<defs><clipPath id="w"><circle cx="210" cy="150" r="112"/></clipPath><pattern id="d" width="28" height="28" patternUnits="userSpaceOnUse" x="14" y="10"><rect width="28" height="28" fill="#0a5c56"/><rect x="2" y="2" width="24" height="24" fill="#57c9b4"/><path d="M6 6h9v7H6zM6 17h16v4H6zM18 6h4v7h-4z" fill="#138476"/></pattern></defs>
+<path d="M0 264H600V300H0Z" fill="#063f3b"/><ellipse cx="216" cy="270" rx="120" ry="9" fill="#042c29"/>
+<circle cx="210" cy="150" r="122" fill="#c9efe4"/><circle cx="210" cy="150" r="112" fill="url(#d)"/><g clip-path="url(#w)"><path d="M230 20L330 20L190 290H90Z" fill="#fff" opacity=".22"/><path d="M182 122h28v28h-28z" fill="#ffc83d"/><path d="M238 178h28v28h-28z" fill="#f2553d"/></g><path d="M200 274l10-12 10 12z" fill="#0b6f67"/>
+<path d="M332 136H380M356 136V76H380M356 136V204H380" fill="none" stroke="#c9efe4" stroke-width="5"/>
+<g><rect x="380" y="46" width="172" height="58" rx="6" fill="#fff"/><rect x="380" y="116" width="172" height="58" rx="6" fill="#ffc83d"/><rect x="380" y="186" width="172" height="58" rx="6" fill="#fff"/></g>
+<g fill="#063f3b" font-family="Noto Sans TC,sans-serif" font-weight="700" font-size="22"><text x="396" y="83">訂單</text><text x="396" y="153">生產工單</text><text x="396" y="223">晶圓庫存</text></g>
+<g fill="#138476"><path d="M462 62h70v7h-70zM462 80h48v7h-48zM500 202h36v7h-36zM500 220h24v7h-24z"/></g></svg>
+<div><h2>半導體ERP營運</h2><p>在 AI 協助下，親手做出一套半導體 ERP。</p><small>18 週課程</small></div>
+</a>
 </div>
-
+<section class="band dept">
+<div><h2>國際智慧商務系網站樣板</h2><p>系網站首頁的設計樣板，內容為示意。</p></div>
+<a class="btn" href="dept-site/">看樣板</a>
+</section>
+</main>
 </body>
 </html>

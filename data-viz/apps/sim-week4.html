@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>星嶺戰情室第 4 週</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a trading-desk war room for a class simulation
+   IDEA the export company's FX monitoring screen on the morning the rate jumps
+   PICTURE the USD/TWD line with the two-day cliff, plus live KPI meters driven by a rate slider
+   COLOUR deep sea #0a2540 ground, sky #8fd3ff marks, white ink, signal pink #ff5c8a for loss
+   TYPE Hanken Grotesk for figures + Noto Sans TC for text
+   LAYOUT laptop: brief strip, then chart left / KPIs right, then steps below; phone: stacked */
+:root{color-scheme:dark;--bg:#0a2540;--bg2:#0f2f52;--line:#24496f;--ink:#f3f7fb;--mute:#a9bfd6;--sky:#8fd3ff;--pink:#ff5c8a;--ok:#7be0b5}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC","Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+.num{font-family:"Hanken Grotesk","Noto Sans TC",sans-serif;font-variant-numeric:tabular-nums}
+.band{padding:clamp(22px,3.5vw,48px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+nav{position:sticky;top:0;z-index:5;background:#08203a;border-bottom:1px solid var(--line);padding:10px max(5vw,16px)}
+nav .wrap{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+nav b{margin-right:auto;font-weight:700}
+nav a{color:var(--mute);text-decoration:none;padding:6px 12px;border-radius:20px;border:1px solid var(--line);font-size:14px;white-space:nowrap}
+nav a:hover,nav a:focus-visible{color:var(--ink);border-color:var(--sky);outline:none}
+h1{font-size:clamp(28px,4.2vw,46px);line-height:1.1;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance}
+h2{font-size:26px;line-height:1.2;margin:0 0 12px}
+h3{font-size:18px;margin:0 0 6px}
+p{margin:0 0 10px}
+.mute{color:var(--mute)}
+.small{font-size:13px;color:var(--mute)}
+.mail{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:16px 18px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px}
+.mail .who{color:var(--sky);font-weight:700;white-space:nowrap}
+.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;margin-top:20px}
+.panel{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:16px}
+.fig{position:relative;min-height:320px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px "Hanken Grotesk",sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--bg2);stroke-width:4px}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.kpi{background:#0b2846;border:1px solid var(--line);border-radius:8px;padding:12px}
+.kpi .v{font-size:clamp(22px,2.6vw,30px);font-weight:700;line-height:1.1;white-space:nowrap}
+.kpi .d{font-size:13px;white-space:nowrap}
+.neg{color:var(--pink)}.pos{color:var(--ok)}
+.slider{margin-top:14px}
+.slider label{display:flex;justify-content:space-between;gap:8px;font-weight:500}
+input[type=range]{width:100%;height:44px;accent-color:var(--sky);background:transparent}
+input[type=range]:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--mute);font-weight:500;font-size:13px}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;background:var(--sky)}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+.opt{display:block;background:#0b2846;border:1px solid var(--line);border-radius:8px;padding:14px;cursor:pointer;min-height:44px}
+.opt:has(input:checked){border-color:var(--sky);background:#103a63}
+.opt input{width:20px;height:20px;accent-color:var(--sky);vertical-align:-4px;margin-right:6px}
+.opt .t{font-weight:700}
+textarea{width:100%;min-height:90px;font:16px/1.5 inherit;color:var(--ink);background:#0b2846;border:1px solid var(--line);border-radius:8px;padding:10px}
+textarea:focus-visible{outline:2px solid var(--sky)}
+button{font:inherit;font-weight:700;min-height:44px;padding:0 20px;border-radius:22px;border:0;background:var(--sky);color:#0a2540;cursor:pointer}
+button.ghost{background:transparent;color:var(--sky);border:1px solid var(--sky)}
+button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.msg{color:var(--pink);font-size:14px}
+.result{display:none}
+.result.on{display:block}
+.fb{border-left:3px solid var(--sky);padding:6px 12px;margin:8px 0;background:#0b2846;border-radius:0 6px 6px 0}
+.fb.bad{border-color:var(--pink)}
+.lock{position:relative}
+.lock.closed .body{filter:blur(5px);pointer-events:none;user-select:none;max-height:260px;overflow:hidden}
+.lock .gate{display:none;position:absolute;inset:40px 0 auto;text-align:center}
+.lock.closed .gate{display:block}
+.theory{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.theory .panel ul{margin:6px 0 0;padding-left:20px}
+.tasks label{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.tasks input{width:20px;height:20px;margin-top:3px;accent-color:var(--sky);flex:none}
+footer{border-top:1px solid var(--line)}
+@media(max-width:860px){.grid,.theory{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.mail{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}table{font-size:13px}th,td{padding:6px 3px}.fig{min-height:260px}}
+@media(prefers-reduced-motion:no-preference){.bar i{transition:width .3s}}
+</style>
+</head>
+<body>
+<nav><div class="wrap"><a href="../index.html">回課程首頁</a><b>星嶺國際貿易｜戰情室</b><a href="#case">1 情境</a><a href="#board">2 看板</a><a href="#decide">3 決策</a><a href="#result">4 結果</a><a href="#theory">5 理論</a></div></nav>
+<section class="band" id="case"><div class="wrap">
+<p class="small">資料視覺化分析與應用｜第 4 週：匯率與金流</p>
+<h1>日圓貶到 161，日本客戶要求降價 8%</h1>
+<div class="mail">
+<span class="who">日期</span><span class="num">2024 年 7 月 10 日</span>
+<span class="who">寄件人</span><span>日本客戶採購部（轉寄自陳總經理）</span>
+<span class="who">內容</span><span>日圓已貶到 1 美元兌 161 日圓，我們的進口成本大增。下一季報價請降 8%，否則我們會評估越南供應商。另外，貴公司 1.2 億日圓的貨款將在 4 週後支付。<br>總經理附註：每月日本訂單約 6,000 萬日圓。降不降價？那筆 1.2 億日圓要不要先避險？</span>
+</div>
+<p class="small" style="margin-top:8px">日圓兌美元為美國聯準會 <a href="https://fred.stlouisfed.org/series/DEXJPUS" style="color:var(--sky)">DEXJPUS</a> 每日匯率，新台幣兌美元為<a href="https://www.cbc.gov.tw/tw/cp-2151-178553-efe4c-1.html" style="color:var(--sky)">中央銀行每日收盤匯率</a>，日圓兌新台幣由兩者換算。客戶反應與訂單量為教學用模擬設定。</p>
+</div></section>
+
+<section class="band" id="board" style="padding-top:0"><div class="wrap">
+<h2>戰情看板</h2>
+<div class="grid">
+<div class="panel">
+<h3>100 日圓兌新台幣，2024 年 6 月 3 日至 7 月 10 日</h3>
+<div class="fig" id="fx"><svg id="fxs" role="img" aria-label="日圓兌新台幣持續走貶"></svg></div>
+<p class="small" style="margin:8px 0 0">換算方式：100 日圓兌新台幣 = 新台幣兌美元 ÷ 日圓兌美元 × 100。</p>
+</div>
+<div>
+<div class="kpis" id="kpis"></div>
+<div class="panel" style="margin-top:12px">
+<label for="cut" style="display:flex;justify-content:space-between;font-weight:500"><span>試算：降價幅度</span><span class="num" id="cutV"></span></label>
+<input type="range" id="cut" min="0" max="10" step="1" value="8">
+<p class="small" id="cutT" style="margin:0"></p>
+</div>
+</div>
+</div>
+<div class="panel tasks" style="margin-top:20px">
+<h3>本週任務</h3>
+<label><input type="checkbox" id="t1"><span>算出 6 月 3 日到 7 月 10 日，日圓對新台幣貶值了幾 %。</span></label>
+<label><input type="checkbox" id="t2"><span>用降價滑桿，找出日本市場毛利剛好歸零的降價幅度。</span></label>
+<label><input type="checkbox" id="t3"><span>說明：日圓貶值時，日本客戶和星嶺各自承受了什麼風險？</span></label>
+</div>
+</div></section>
+
+<section class="band" id="decide" style="background:#0b2846"><div class="wrap">
+<h2>你的決策</h2>
+<h3>報價</h3>
+<div class="steps" id="p1"></div>
+<h3 style="margin-top:16px">1.2 億日圓應收帳款</h3>
+<div class="steps" id="p2" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div>
+<label for="why" style="display:block;margin-top:16px;font-weight:500">決策理由（至少 20 字）</label>
+<textarea id="why"></textarea>
+<div class="row"><button id="go" type="button">送出決策，模擬 4 週</button><span class="msg" id="err"></span></div>
+</div></section>
+
+<section class="band" id="result"><div class="wrap">
+<h2>模擬結果：接下來 4 週真實發生了什麼</h2>
+<p class="mute" id="noRes">送出決策後，這裡會顯示 7 月 19 日到 8 月 9 日的真實匯率與你的結果。</p>
+<div class="result" id="res"><div class="grid" style="margin-top:0">
+<div class="panel"><h3>100 日圓兌新台幣，週收盤</h3><div id="path"></div></div>
+<div class="panel"><h3>你的 4 週結果</h3><div id="fbs"></div></div>
+</div></div>
+</div></section>
+
+<section class="band" id="theory" style="background:#0b2846"><div class="wrap">
+<h2>回讀理論：交叉匯率與避險</h2>
+<div class="lock closed" id="lk"><div class="body theory">
+<div class="panel"><h3>1. 交叉匯率</h3><p>新台幣和日圓沒有直接的主要市場報價，通常透過美元換算：TWD/JPY = (TWD/USD) ÷ (JPY/USD)。兩個匯率任何一個動，交叉匯率都會動。</p></div>
+<div class="panel"><h3>2. 匯率轉嫁</h3><ul><li>以客戶貨幣報價：匯率風險在賣方。</li><li>以賣方貨幣報價：風險在買方，客戶會要求降價或轉單。</li><li>降價是把匯率風險變成永久的價格讓步，要謹慎。</li></ul></div>
+<div class="panel"><h3>3. 避險不是賭方向</h3><ul><li>遠期外匯鎖定匯率後，匯率往有利方向走時，你也拿不到好處。</li><li>避險的目的是讓現金流可預測，而不是賺匯差。</li><li>評估避險要看「如果走反了，公司撐不撐得住」。</li></ul></div>
+<div class="panel"><h3>4. 視覺化重點</h3><ul><li>交叉匯率要標明是誰兌誰、單位多少。</li><li>事件前後用同一張圖，把決策時點畫成垂直線。</li><li>情境結果並列比較，不只呈現你選的那一個。</li></ul></div>
+</div><div class="gate"><p>先完成決策，再回頭讀理論。</p><button class="ghost" id="open" type="button">老師展示：直接展開</button></div></div>
+</div></section>
+
+
+<footer class="band"><div class="wrap small">星嶺國際貿易為虛構公司，本頁為課程模擬系統雛形。任務勾選與決策理由只存在你的瀏覽器中。</div></footer>
+<script>
+{
+const $=id=>document.getElementById(id);
+const D=[["06/03",156.04,32.396],["06/04",154.87,32.394],["06/05",156.21,32.348],["06/06",155.98,32.28],["06/07",156.58,32.25],["06/11",157.32,32.395],["06/12",155.88,32.386],["06/13",156.77,32.33],["06/14",157.28,32.35],["06/17",157.80,32.385],["06/18",157.81,32.397],["06/20",158.77,32.328],["06/21",159.45,32.369],["06/24",159.71,32.395],["06/25",159.68,32.443],["06/26",160.68,32.554],["06/27",160.70,32.53],["06/28",160.88,32.45],["07/01",161.55,32.546],["07/02",161.53,32.627],["07/03",161.48,32.632],["07/05",160.73,32.475],["07/08",160.77,32.493],["07/09",161.40,32.54],["07/10",161.73,32.586]];
+const P=[["07/19",157.38,32.73],["07/26",153.86,32.831],["08/02",146.98,32.817],["08/09",146.49,32.44]];
+const c=r=>r[2]/r[1]*100;
+const H=D.map(c),now=H[H.length-1];
+const JPY=6e7,REC=1.2e8,COST=11.0e6,FWD=20.25;
+const s=$("fxs");
+function draw(){const W=s.clientWidth,Hh=s.clientHeight;if(!W)return;const L=44,R=W<520?14:64,T=14,B=28;const lo=19.9,hi=21;
+ const x=i=>L+i*(W-L-R)/(H.length-1),y=v=>T+(hi-v)*(Hh-T-B)/(hi-lo);let g="";
+ for(let t=20;t<=21;t+=.5)g+=`<line x1="${L}" x2="${W-R}" y1="${y(t)}" y2="${y(t)}" stroke="#24496f"/><text x="${L-8}" y="${y(t)+4}" text-anchor="end">${t.toFixed(1)}</text>`;
+ g+=`<path d="${H.map((v,i)=>(i?"L":"M")+x(i).toFixed(1)+","+y(v).toFixed(1)).join("")}" fill="none" stroke="#8fd3ff" stroke-width="2.5"/>`;
+ const n=H.length-1;g+=`<circle cx="${x(n)}" cy="${y(now)}" r="5" fill="#ff5c8a"/>`;if(W>=520)g+=`<text x="${x(n)+8}" y="${y(now)+4}" style="fill:#ff5c8a">${now.toFixed(2)}</text>`;
+ g+=`<text x="${L}" y="${Hh-8}">${D[0][0]}</text><text x="${W-R}" y="${Hh-8}" text-anchor="end">${D[n][0]}</text>`;s.innerHTML=g}
+const ro=new ResizeObserver(draw);ro.observe($("fx"));
+const dep=(H[0]-now)/H[0]*100;
+$("kpis").innerHTML=[["100 日圓兌新台幣",now.toFixed(2),`<span class="neg">▼ ${dep.toFixed(1)}% vs 6/3</span>`],["日圓兌美元",D[D.length-1][1].toFixed(2),`<span class="mute">1 美元兌日圓</span>`],["日本月營收（百萬元）",(JPY*now/100/1e6).toFixed(2),`<span class="mute">6,000 萬日圓</span>`],["應收帳款價值（百萬元）",(REC*now/100/1e6).toFixed(2),`<span class="mute">1.2 億日圓</span>`]].map(k=>`<div class="kpi"><div class="small">${k[0]}</div><div class="v num">${k[1]}</div><div class="d num">${k[2]}</div></div>`).join("");
+const ret={0:.65,4:.85,8:1};const keep=p=>p>=8?1:p>=4?.85+(p-4)*.0375:.65+p*.05;
+function cutUpd(){const p=+$("cut").value;$("cutV").textContent=p+"%";const rev=JPY*(1-p/100)*now/100,gp=rev-COST;$("cutT").innerHTML=`以今天匯率計，降價後日本月毛利 <b class="num ${gp<0?"neg":"pos"}">${(gp/1e6).toFixed(2)}</b> 百萬元（月成本 11.0 百萬元）。`}
+$("cut").addEventListener("input",cutUpd);cutUpd();
+const O1=[{id:"A",t:"接受降價 8%",d:"保住全部訂單。"},{id:"B",t:"降價 4%",d:"折衷，模擬保留 85% 訂單。"},{id:"C",t:"不降價",d:"模擬保留 65% 訂單。"}];
+const O2=[{id:"F",t:"預售遠期，鎖定 20.25",d:"4 週後以 100 日圓兌 20.25 元結匯。"},{id:"N",t:"不避險",d:"4 週後以當時匯率結匯。"}];
+const opt=(o,n)=>o.map(x=>`<label class="opt"><input type="radio" name="${n}" value="${x.id}"><span class="t">${x.t}</span><br><span class="small">${x.d}</span></label>`).join("");
+$("p1").innerHTML=opt(O1,"p");$("p2").innerHTML=opt(O2,"h");
+$("go").addEventListener("click",()=>{const p=document.querySelector("input[name=p]:checked"),h=document.querySelector("input[name=h]:checked");
+ if(!p||!h){$("err").textContent="報價和應收帳款都要各選一項。";return}
+ if($("why").value.trim().length<20){$("err").textContent="決策理由至少寫 20 字。";return}
+ $("err").textContent="";
+ const pc={A:8,B:4,C:0}[p.value],k=keep(pc),pr=P.map(c),avg=pr.reduce((a,b)=>a+b,0)/4,last=pr[3];
+ const gp=JPY*(1-pc/100)*k*avg/100-COST*k,recv=h.value==="F"?REC*FWD/100:REC*last/100,recvN=REC*last/100;
+ $("path").innerHTML=`<div class="scroll"><table><thead><tr><th>週</th><th>日圓兌美元</th><th>100 日圓兌新台幣</th></tr></thead><tbody><tr><td>07/10 決策日</td><td class="num">161.73</td><td class="num">${now.toFixed(2)}</td></tr>`+P.map((r,i)=>`<tr><td>${r[0]}</td><td class="num">${r[1].toFixed(2)}</td><td class="num pos">${pr[i].toFixed(2)}</td></tr>`).join("")+`</tbody></table></div><p class="small">日本央行 7 月 31 日升息後，日圓在 4 週內對新台幣升值約 ${((last-now)/now*100).toFixed(0)}%。</p>`;
+ $("fbs").innerHTML=`<div class="kpis"><div class="kpi"><div class="small">日本月毛利（百萬元）</div><div class="v num ${gp<0?"neg":""}">${(gp/1e6).toFixed(2)}</div><div class="d">保留訂單 ${(k*100).toFixed(0)}%</div></div><div class="kpi"><div class="small">應收帳款入帳（百萬元）</div><div class="v num">${(recv/1e6).toFixed(2)}</div><div class="d ${recv<recvN?"neg":"pos"}">${recv<recvN?"比不避險少 "+((recvN-recv)/1e6).toFixed(2):"拿到日圓升值的好處"}</div></div></div>`+
+ `<div class="fb ${pc===8?"bad":""}"><b>報價</b><br>${pc===8?"日圓之後大幅回升，但降價已寫進合約，整季都回不來。降價是長期讓步，匯率卻是短期波動。":pc===4?"折衷保住大部分訂單，日圓回升後毛利恢復得比全額降價快。":"保住了價格，但流失 35% 訂單。日圓回升後客戶未必回來，失去的市占要花更多成本找回。"}</div>`+
+ `<div class="fb ${h.value==="F"?"bad":""}"><b>避險</b><br>${h.value==="F"?"事後看，鎖定匯率讓你少拿了日圓升值的好處。但 7 月 10 日沒人知道日圓會反彈，避險的價值是讓現金流可預測。":"這次你賭對了方向，多拿到升值的好處。但若日圓繼續貶，1.2 億日圓會一起縮水。不避險要先問：公司承受得了嗎？"}</div><p class="small" style="margin-top:10px">結果只是接下來 4 週真實匯率下的一種情況，好結果不等於好決策。討論：在 7 月 10 日當天，你的決策理由站得住嗎？</p>`;
+ $("noRes").style.display="none";$("res").classList.add("on");$("lk").classList.remove("closed");location.hash="result"});
+$("open").addEventListener("click",()=>$("lk").classList.remove("closed"));
+const KEY="xl-w4";
+try{const s=JSON.parse(localStorage.getItem(KEY)||"{}");if(s.why)$("why").value=s.why;(s.t||[]).forEach((v,i)=>$("t"+(i+1)).checked=v)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({why:$("why").value,t:[1,2,3].map(i=>$("t"+i).checked)}))}catch(e){}};
+document.querySelectorAll(".tasks input").forEach(c=>c.addEventListener("change",save));$("why").addEventListener("input",save);
+}
+</script>
+</body>
+</html>
