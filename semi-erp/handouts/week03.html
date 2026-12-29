@@ -81,6 +81,16 @@
 <p>系統要先知道「你是誰」，這叫<dfn>身分驗證</dfn>；再決定「你可以做什麼」，這叫<dfn>授權</dfn>。Supabase Auth 負責驗證，上週學的 RLS 負責授權。這週我們把規則改成「登入的人才能讀寫」，第 7 週會再細分成不同角色。</p>
 </section>
 
+<section class="cmp"><h2>業界比較：系統要怎麼「做出來」？</h2>
+<div class="tbl"><table><thead><tr><th>方式</th><th>例子</th><th>優點</th><th>限制</th></tr></thead><tbody>
+<tr><th>工程師手寫程式</th><td>傳統軟體公司、大型企業 IT 部門</td><td>彈性最大、效能最好</td><td>需要專業人力，開發時間長</td></tr>
+<tr><th><dfn>低程式碼</dfn>平台</th><td>Microsoft Power Apps 等</td><td>用拖拉方式做表單與流程，業務人員也能做</td><td>複雜邏輯難做，綁定特定平台與授權</td></tr>
+<tr><th>AI 協作開發（本課程）</th><td>用 AI 產生程式，部署到 Vercel</td><td>不需程式背景也能做出完整系統，速度快</td><td>一定要懂原理才能驗證 AI 的產出，資安要自己把關</td></tr>
+</tbody></table></div>
+<p>部署也有不同選擇：Vercel 這類平台自動處理主機與 CI/CD；傳統做法是公司自己架伺服器或租雲端主機，彈性大但要自己維護。</p>
+<p class="q">想一想：AI 寫出來的程式，你要怎麼確定它是對的、安全的？</p>
+</section>
+
 <section><h2>實作步驟</h2>
 <ol class="steps">
 <li><b>確認 Vercel 已連結 GitHub</b>到 Vercel 專案的 Settings → Git，確認連的是你的 <code>my-erp</code>。之後只要 GitHub 有新的 Commit，網站就會自動更新。</li>

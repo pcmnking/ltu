@@ -91,6 +91,15 @@
 <p>沒有一種規則在每個指標都最好：SPT 讓平均等待最短，EDD 讓總延誤最少。這就是排程的本質：<b>先決定目標，再選規則</b>。</p>
 </section>
 
+<section class="cmp"><h2>業界比較：排程用 Excel、ERP 還是 APS？</h2>
+<div class="tbl"><table><thead><tr><th>工具</th><th>怎麼排</th><th>優點</th><th>限制</th></tr></thead><tbody>
+<tr><th>Excel 手排</th><td>生管依經驗排</td><td>免費、彈性大</td><td>依賴個人經驗，人一離職就斷層；插單時重排很慢</td></tr>
+<tr><th>ERP 的 MRP</th><td>依交期與前置時間往回推算</td><td>和訂單、採購、庫存整合</td><td>通常假設產能無限，排出來的計畫不一定做得到</td></tr>
+<tr><th>APS</th><td>同時考慮機台產能、材料、交期等限制</td><td>排出可執行的計畫，能快速模擬插單影響</td><td>需要準確的產能與途程資料，系統費用高</td></tr>
+</tbody></table></div>
+<p class="q">想一想：為什麼晶圓廠幾乎不可能只靠 Excel 排程？提示：第 4 週的重入式流程。</p>
+</section>
+
 <section><h2>實作步驟</h2>
 <ol class="steps">
 <li><b>建立機台與途程</b>在 <code>equipment</code> 輸入模擬平台提供的機台（例如 3 台微影機、2 台蝕刻機），在 <code>routings</code> 設定每個成品依序經過的站別、機台群組與加工時間。</li>
