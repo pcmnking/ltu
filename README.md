@@ -11,6 +11,8 @@
 | `expo-photo/` | 商展與商業攝影 |
 | `semi-erp/` | 半導體ERP營運 |
 | `dept-site/` | 國際智慧商務系網站樣板 |
+| `other/` | 其他參考資料，課程以外、給其他人看的內容 |
+| `other/drone-program/` | 商管學院無人機學程規劃 |
 
 每門課的資料夾裡：
 
@@ -20,3 +22,5 @@
 - `media/`：簡報、海報、影片縮圖
 
 `handouts/` 和 `media/` 放進第一個檔案時再建立。新增教材後，到該課 `index.html` 對應週次的「教材」欄加上連結。影片請上傳 YouTube 再放連結，不要把影片檔放進 repo。
+
+新增其他參考資料時，在 `other/` 底下開一個獨立資料夾，再到 `other/index.html` 加上連結。
