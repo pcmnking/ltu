@@ -140,3 +140,17 @@ tr.trk td{background:#fff6d6}
 .trkn{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14.5px}
 .trkn>span{flex:1 1 320px}.trkn b{margin-right:8px;color:var(--deep)}
 .trkn em{display:block;font-style:normal;font-size:13px;color:var(--mute)}
+/* 示範說明 */
+.gtoc{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.gtoc button{border:1.5px solid var(--teal);background:#fff;color:var(--deep);border-radius:99px;padding:5px 14px;cursor:pointer;font:inherit;font-size:14px}
+.gtoc button:hover{background:var(--pale)}
+.card[id^="g-"]{scroll-margin-top:80px}
+.glist{list-style:none;margin:8px 0 0;padding:0}
+.gstep{display:grid;grid-template-columns:34px 1fr;gap:12px;padding:12px 0;border-top:1px solid var(--rule)}
+.gstep:first-child{border-top:0}
+.gnum{width:30px;height:30px;border-radius:50%;background:var(--pale);color:var(--deep);display:grid;place-items:center;font-weight:700}
+.gstep.ok .gnum{background:var(--teal);color:#fff}
+.gstep h3{margin:2px 0 6px;font-size:16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.gstep p{margin:4px 0;font-size:14.5px}
+.gstep p b{display:inline-block;min-width:5.5em;color:var(--deep);font-size:13px}
+.gstep p.say{background:#fff8e1;border-radius:6px;padding:6px 10px}
