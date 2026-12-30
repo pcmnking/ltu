@@ -11,7 +11,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Noto Sans TC"
 section,header,footer{padding:clamp(32px,5vw,64px) max(5vw,16px)}section>*,header>*,footer>*{max-width:1160px;margin-inline:auto}
 h1{font-size:clamp(32px,4.6vw,52px);line-height:1.2;font-weight:900;margin:0 0 18px;text-wrap:balance}h2{font-size:clamp(25px,3vw,34px);line-height:1.3;font-weight:900;margin:0 auto 10px;text-wrap:balance}h3{font-size:20px;line-height:1.4;margin:0 0 4px}
 p{margin:0 0 14px;max-width:42em}section>p{margin-inline:auto;max-width:1160px}a{color:var(--link);text-underline-offset:3px}
-header{background:var(--sky);color:#fff;overflow:hidden}header>div{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;align-items:center}header a{color:#fff}header p{font-size:19px}header svg{width:100%;height:auto;display:block}
+header{background:var(--sky);color:#fff;overflow:hidden}header>div{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;align-items:center}header a{color:#fff}header p{font-size:19px}header h1,header p:last-child{margin-bottom:0}.photo{display:block;width:100%;height:auto;aspect-ratio:5/2;object-fit:cover;object-position:50% 26%}
 .mist{background:var(--mist)}
 .bars div{display:grid;grid-template-columns:15em minmax(0,1fr);gap:4px 20px;align-items:center;padding:12px 0}.bars i{display:block;height:44px;background:var(--sky);border-radius:0 5px 5px 0}.bars span{display:flex;align-items:center;gap:14px}.bars b{font-size:24px;white-space:nowrap}.bars .k i{background:var(--acc)}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 56px;margin-top:24px}.two>div{border-top:2px solid var(--line);padding-top:16px}.two p{color:var(--mut)}
@@ -19,7 +19,7 @@ table{width:100%;border-collapse:collapse;margin-top:20px}th,td{text-align:start
 ol{padding-left:1.4em;margin:20px auto 0}li{padding:6px 0 6px 6px}li::marker{font-weight:900;color:var(--acc)}
 .note{border:2px solid var(--acc);border-radius:8px;padding:18px 22px;margin-top:24px}.note p{margin:0}
 footer{font-size:15px;color:var(--mut);border-top:1px solid var(--line)}
-@media(max-width:760px){header>div{grid-template-columns:minmax(0,1fr)}.two{grid-template-columns:minmax(0,1fr)}.bars div{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.photo{aspect-ratio:16/9}header>div{grid-template-columns:minmax(0,1fr)}.two{grid-template-columns:minmax(0,1fr)}.bars div{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){thead{display:none}tr{display:block;padding:12px 0;border-bottom:1px solid var(--line)}td,td:first-child{display:block;border:0;padding:3px 0;width:auto}td::before{content:attr(data-l);display:block;font-size:14px;font-weight:500;color:var(--mut)}.keep thead{display:table-header-group}.keep tr{display:table-row}.keep td,.keep td:first-child{display:table-cell;border-bottom:1px solid var(--line);padding:12px 12px 12px 0}.keep td:first-child{width:5.5em}.keep td::before{content:none}.keep th{white-space:nowrap}}
 h1 span,h2 span{display:inline-block}.nav{display:flex;gap:26px;overflow-x:auto;padding:0 max(5vw,16px);border-bottom:1px solid var(--line)}.nav a{flex:none;padding:12px 0;font-weight:500;text-decoration:none}
 .bars .p i{opacity:.55}.src{font-size:15px;color:var(--mut)}.big{font-size:38px;line-height:1.3;font-weight:900;display:block;color:var(--ink)}
@@ -31,19 +31,11 @@ h1 span,h2 span{display:inline-block}.nav{display:flex;gap:26px;overflow-x:auto;
 dl{margin:0}dl div{display:grid;grid-template-columns:5em minmax(0,1fr);gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:16px}dt{color:var(--mut)}dd{margin:0}.two>dl{align-self:start}
 @media(max-width:760px){.nt{grid-template-columns:minmax(0,1fr)}}
 </style></head><body>
-<header><div><div>
+<img class="photo" src="launch.jpg" width="2400" height="1350" alt="嶺東科技大學遙控無人機飛手培訓啟動活動，師生與來賓在操場手持布條合影">
+<header><div>
 <h1><span>無人機產值快速成長，</span><span>商管學院可以</span><span>開設商務學程</span></h1>
-<p>產業需要的不只是工程師和飛手，廠商也在找業務、專案、產品與行銷人才。</p>
-<p>建議先開約 15 學分的跨域學分學程，並爭取教育部每年最高 1,000 萬元的補助。</p></div>
-<svg viewBox="0 0 560 420" role="img" aria-label="無人機吊掛寫有 2026 年產值估 221.9 億元的箱子">
-<path d="M-20 350q90-70 190-34 60-60 150-22 80-50 260 20v120H-20z" fill="#fff" opacity=".14"/><path d="M-20 385q130-50 260-20 130-40 340 10v60H-20z" fill="#fff" opacity=".2"/>
-<g fill="#cfe8f8" opacity=".75"><ellipse cx="105" cy="76" rx="88" ry="9"/><ellipse cx="455" cy="76" rx="88" ry="9"/></g>
-<path d="M105 84v34M455 84v34" stroke="#0c2434" stroke-width="12"/><path d="M92 112h26v30H92zM442 112h26v30h-26z" fill="#ff7a2f"/>
-<path d="M105 128 235 142M455 128 325 142" stroke="#10222f" stroke-width="16" stroke-linecap="round"/>
-<path d="M205 122q75-40 150 0l14 34q-14 28-52 30h-74q-38-2-52-30z" fill="#fff"/><path d="M191 156q14 28 52 30h74q38-2 52-30-90 18-178 0z" fill="#b9d3e3"/><circle cx="280" cy="164" r="17" fill="#10222f"/><circle cx="280" cy="164" r="8" fill="#4bb0ef"/>
-<path d="M222 182 196 232M338 182l26 50" stroke="#10222f" stroke-width="7" stroke-linecap="round"/><path d="M250 186 210 256M310 186l40 70" stroke="#fff" stroke-width="3"/>
-<path d="M150 256h260v112H150z" fill="#ff7a2f"/><path d="M150 344h260v24H150z" fill="#d4570f"/>
-<g fill="#10222f" text-anchor="middle" font-family="Noto Sans TC,sans-serif"><text x="280" y="286" font-size="19" font-weight="500">台灣 2026 年產值估</text><text x="280" y="333" font-size="42" font-weight="900">221.9 億元</text></g></svg></div></header>
+<div><p>產業需要的不只是工程師和飛手，廠商也在找業務、專案、產品與行銷人才。</p>
+<p>建議先開約 15 學分的跨域學分學程，並爭取教育部每年最高 1,000 萬元的補助。</p></div></div></header>
 <nav class="nav"><a href="#notice">招生公告</a><a href="#market">產業商機</a><a href="#chance">八項機會</a><a href="#jobs">徵才實例</a><a href="#plan">課程做法</a><a href="#grant">教育部補助</a><a href="#limits">風險與限制</a><a href="#decide">待決定事項</a></nav>
 <section id="notice"><div class="nt"><div><p class="tag">招生公告</p><h2><span>116 年度遙控無人機</span><span>操作證訓練班</span></h2>
 <p>利用假日上課，準備專業操作證（基本級）。政府補助 80% 訓練費用，符合特殊資格者學費全免。</p>
