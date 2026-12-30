@@ -12,7 +12,9 @@
 | `semi-erp/` | 半導體ERP營運 |
 | `dept-site/` | 國際智慧商務系網站樣板 |
 | `other/` | 其他參考資料，課程以外、給其他人看的內容 |
-| `other/drone-program/` | 商管學院無人機學程規劃，含操作證訓練班招生公告 |
+| `other/drone-program/` | 商管學院無人機學程，含操作證訓練班招生公告 |
+| `other/drone-grant/` | 教育部無人機補助參考資料 |
+| `other/drone.css` | 上面兩頁共用的樣式 |
 
 每門課的資料夾裡：
 
