@@ -17,7 +17,7 @@
 每門課的資料夾裡：
 
 - `index.html`：課程首頁與 18 週進度
-- `handouts/`：講義，例如 `handouts/week01.html`
+- `handouts/`：講義，例如 `handouts/week01.html`；不屬於單一週次的專題用主題命名，例如 `expo-photo/handouts/live-commerce.html`
 - `apps/`：互動程式
 - `media/`：簡報、海報、影片縮圖
 
