@@ -154,3 +154,26 @@ tr.trk td{background:#fff6d6}
 .gstep p{margin:4px 0;font-size:14.5px}
 .gstep p b{display:inline-block;min-width:5.5em;color:var(--deep);font-size:13px}
 .gstep p.say{background:#fff8e1;border-radius:6px;padding:6px 10px}
+/* 工廠平面圖 */
+.fabwrap{padding:8px;overflow-x:auto}
+.fabmap{width:100%;min-width:760px;height:auto;display:block}
+.fabbar{align-items:center;gap:8px 18px;margin-bottom:10px}
+.row.fabbar label.chk{flex-direction:row;align-items:center;gap:6px;font-size:14px;color:var(--ink)}
+.fabbar{align-items:center}
+.mach,.foup{cursor:pointer}
+.mach:hover rect:first-child{stroke:#0e7a6f}
+.foup{transition:transform 1s ease-in-out}
+.fpath path{opacity:.75}
+.amhs{animation:dash 2.5s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-44}}
+.spin{animation:spin 1.6s linear infinite;transform-box:fill-box;transform-origin:center}
+@keyframes spin{to{transform:rotate(360deg)}}
+.glow{animation:glow 1.4s ease-in-out infinite}
+@keyframes glow{50%{opacity:.5}}
+.blink{animation:glow .7s steps(2) infinite}
+.beam{animation:dash 1s linear infinite}
+.xsgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+.xsgrid figure{margin:0;background:var(--pale);border-radius:8px;padding:6px}
+.xsgrid figcaption{font-size:12px;color:var(--mute);line-height:1.4}.xsgrid figcaption b{display:block;color:var(--ink)}
+.xs{width:100%;height:auto;display:block;border-radius:4px;background:#fff}
+@media (prefers-reduced-motion:reduce){.amhs,.spin,.glow,.blink,.beam{animation:none}.foup{transition:none}}

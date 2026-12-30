@@ -58,7 +58,7 @@ const PAGES = {};
 const NAV = [
   ['', [['guide', '示範說明', '先看這頁'], ['flow', '一張訂單走到底', '新手導覽'], ['dash', '營運儀表板', '總覽'], ['arch', '系統架構導覽', '從這裡開始']]],
   ['ERP 企業資源規劃', [['master', '主資料', 'W6'], ['orders', '訂單與交期', 'W7'], ['purchase', '採購與庫存', 'W8'], ['mrp', 'MRP 物料需求', 'W10']]],
-  ['工廠系統', [['aps', 'APS 排程', 'W10'], ['mes', 'MES 製造現場', 'W12'], ['eap', 'EAP 機台', 'W12'], ['wms', 'WMS 晶圓庫', 'W11']]],
+  ['工廠系統', [['fab', '工廠平面圖', '動畫'], ['aps', 'APS 排程', 'W10'], ['mes', 'MES 製造現場', 'W12'], ['eap', 'EAP 機台', 'W12'], ['wms', 'WMS 晶圓庫', 'W11']]],
   ['品質與營運', [['qm', '品質與良率', 'W13'], ['integ', '系統串接紀錄', 'W14'], ['events', '事件卡模擬', '全學期']]]
 ];
 const badges = () => ({ purchase: lowItems().length, mes: S.lots.filter(l => l.status === 'Hold').length, integ: S.msgs.filter(m => /^待處理/.test(m.status)).length });
@@ -102,7 +102,7 @@ PAGES.dash = { view() {
   const card = (t, v, d, good) => `<div class="kpi"><span>${t}</span><b>${v}</b><i class="${good ? 'up' : 'down'}">${d}</i></div>`;
   const byStation = S.route.map((r, i) => ({ k: r.st, v: S.lots.filter(l => l.step === i && l.status !== '完成').length * 25, c: i === 1 || i === 4 ? '#e0a400' : '#0e7a6f' }));
   const al = alerts();
-  return intro('營運儀表板', '主管每天早上打開的第一個畫面：五個關鍵數字、趨勢與待處理事項。數字都從下面各系統的資料即時算出來。', '第 14 週') + `<a class="newbie" href="#flow"><b>第一次使用？</b>先看「一張訂單走到底」：跟著一張訂單從客戶詢價走到收款，看懂各系統怎麼串在一起 →</a><a class="newbie" href="#guide"><b>要示範給別人看？</b>打開「示範說明」，裡面有 3 分鐘和 15 分鐘的示範腳本，照著做就好 →</a>` +
+  return intro('營運儀表板', '主管每天早上打開的第一個畫面：五個關鍵數字、趨勢與待處理事項。數字都從下面各系統的資料即時算出來。', '第 14 週') + `<a class="newbie" href="#flow"><b>第一次使用？</b>先看「一張訂單走到底」：跟著一張訂單從客戶詢價走到收款，看懂各系統怎麼串在一起 →</a><a class="newbie" href="#guide"><b>要示範給別人看？</b>打開「示範說明」，裡面有 5 分鐘和 15 分鐘的示範腳本，照著做就好 →</a>` +
   `<div class="kpis">${card('準時交貨率（本週）', last.otd + '%', `目標 95%　上週 ${prev.otd}%`, last.otd >= 95)}${card('總良率（各站相乘）', pct(y), '目標 90%', y >= 0.9)}${card('在製品 WIP', num(w) + ' 片', `${S.lots.filter(l => l.status !== '完成').length} 個批次`, true)}${card('平均週期時間', ct + ' 天', 'Little\'s Law：WIP ÷ 每日產出 50 片', ct < 10)}${card('庫存金額', 'NT$ ' + num(invValue() / 1e6, 1) + ' 百萬', '原物料＋晶圓庫', true)}</div>
   <div class="g2"><div class="card"><h2>近 8 週趨勢</h2>${lineChart([{ name: '準時交貨率 %', c: '#0e7a6f', data: k.map(x => x.otd) }, { name: '良率 %', c: '#e0a400', data: k.map(x => x.yld) }], k.map(x => x.wk), { min: 80, max: 100, label: '準時交貨率與良率趨勢', lines: [{ v: 95, c: '#0e7a6f', t: '目標' }] })}</div>
   <div class="card"><h2>各站 WIP（片）</h2><p class="muted">黃色是微影站，晶圓會回來兩次，是全廠瓶頸。</p>${bars(byStation)}</div></div>
@@ -528,12 +528,13 @@ const gStep = (n, title, go, todo, see, say, ok) => `<li class="gstep${ok ? ' ok
 PAGES.guide = { view() {
   const g = gNew();
   return intro('示範說明', '不知道從哪裡開始？照著下面的腳本操作，就能把整套系統完整展示一遍。', '先看這頁') +
-  `<div class="gtoc">${[['a', 'A. 3 分鐘快速版'], ['b', 'B. 15 分鐘資料連動示範'], ['c', 'C. 角色權限'], ['d', 'D. 事件卡'], ['e', 'E. 和正式上課的差別']].map(([k, t]) => `<button data-act="gTo" data-k="g-${k}">${t}</button>`).join('')}</div>
+  `<div class="gtoc">${[['a', 'A. 5 分鐘快速版'], ['b', 'B. 15 分鐘資料連動示範'], ['c', 'C. 角色權限'], ['d', 'D. 事件卡'], ['e', 'E. 和正式上課的差別']].map(([k, t]) => `<button data-act="gTo" data-k="g-${k}">${t}</button>`).join('')}</div>
 
-  <div class="card" id="g-a"><h2>A. 3 分鐘快速版：給想修課的學生</h2><p class="muted">目的：讓對方一眼看懂「訂單怎麼在五套系統之間流動」。</p><ol class="glist">
+  <div class="card" id="g-a"><h2>A. 5 分鐘快速版：給想修課的學生</h2><p class="muted">目的：讓對方一眼看懂「訂單怎麼在五套系統之間流動」。</p><ol class="glist">
   ${gStep(1, '一張訂單走到底', 'flow', '進入後按「▶ 自動播放」，右上角時鐘速度選「每 2.5 秒」。', '上方六個系統方塊輪流亮起，下面慢慢串出單據鏈。', '一張訂單從客戶詢價到收款，要經過業務、生管、倉管、工程師、會計五種人，和 ERP、APS、MES、EAP、WMS 五套系統。這門課就是讓你親手做出這一整套。')}
-  ${gStep(2, '系統架構導覽', 'arch', '點圖上的任一個方塊，就會跳到那個系統。', '', 'ERP 管「做什麼、做多少」，工廠系統管「怎麼做、做得好不好」。')}
-  ${gStep(3, '營運儀表板', 'dash', '指著上面五個數字和警示清單講解。', '', '主管每天早上只看這一頁；這些數字都是從其他系統的資料即時算出來的。')}
+  ${gStep(2, '工廠平面圖', 'fab', '按右上角「▶ 啟動時鐘」，看晶圓盒在機台之間移動；點一個晶圓盒，看晶片現在的剖面。', '原料倉 → 無塵室各站 → 晶圓庫 → 出貨區，微影站會走兩次。', '這就是 MES 每天在管的事：幾百盒晶圓同時在廠裡跑，每一盒在哪、做到哪一站，系統都要知道。')}
+  ${gStep(3, '系統架構導覽', 'arch', '點圖上的任一個方塊，就會跳到那個系統。', '', 'ERP 管「做什麼、做多少」，工廠系統管「怎麼做、做得好不好」。')}
+  ${gStep(4, '營運儀表板', 'dash', '指著上面五個數字和警示清單講解。', '', '主管每天早上只看這一頁；這些數字都是從其他系統的資料即時算出來的。')}
   </ol></div>
 
   <div class="card" id="g-b"><h2>B. 15 分鐘資料連動示範：給老師或第一堂課</h2><p class="muted">目的：證明各系統用的是同一份資料，在一頁做的事，另一頁馬上看得到。做完的步驟會自動打勾。</p><ol class="glist">
@@ -570,6 +571,116 @@ PAGES.guide = { view() {
   <p class="muted">小技巧：示範前先按「重設資料」，畫面最乾淨。講解時用「⏭ 走一格」最好控制節奏，想讓大家看產線動起來再按「▶ 啟動時鐘」。</p></div>`;
 } };
 const GUIDE_ACT = { gTo: d => { const el = document.getElementById(d.k); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } };
+
+// ───── 工廠平面圖：廠房、機台、晶圓盒流動、晶片剖面
+const BAYS = [
+  { st: '氧化', x: 230, y: 90, w: 110, h: 180 }, { st: '微影（黃光室）', x: 350, y: 90, w: 190, h: 180, y2: 1 },
+  { st: '蝕刻', x: 550, y: 90, w: 170, h: 180 }, { st: '離子植入', x: 730, y: 90, w: 110, h: 180 },
+  { st: '薄膜沉積', x: 230, y: 400, w: 190, h: 170 }, { st: 'CMP 研磨', x: 430, y: 400, w: 190, h: 170 }, { st: '量測', x: 630, y: 400, w: 210, h: 170 }];
+const MPOS = { 'OX-01': [285, 160, 0], 'LT-01': [400, 160, 0], 'LT-02': [490, 160, 0], 'ET-01': [595, 160, 0], 'ET-02': [675, 160, 0], 'IM-01': [785, 160, 0], 'DP-01': [325, 490, 1], 'CM-01': [525, 490, 1], 'MT-01': [735, 490, 1] };
+let fabSel = null, fabPath = true;
+const mGlyph = (id, run) => {
+  const t = id.slice(0, 2);
+  if (t === 'OX') return `<g fill="#f2553d">${[-18, -6, 6, 18].map(x => `<rect x="${x - 4}" y="-22" width="8" height="34" rx="4" opacity="${run ? 1 : .45}" class="${run ? 'glow' : ''}"/>`).join('')}</g>`;
+  if (t === 'LT') return `<circle r="13" cy="-6" fill="#063f3b"/><circle r="7" cy="-6" fill="#9ee6d8"/><path d="M-4 8h8l6 16h-20z" fill="#ffc83d" opacity="${run ? .9 : .25}" class="${run ? 'blink' : ''}"/>`;
+  if (t === 'ET') return `<circle r="17" cy="-2" fill="#2b2f4a"/><circle r="11" cy="-2" fill="#a78bfa" opacity="${run ? .95 : .3}" class="${run ? 'glow' : ''}"/>`;
+  if (t === 'IM') return `<rect x="-28" y="-6" width="40" height="10" rx="5" fill="#063f3b"/><circle cx="18" cy="-1" r="9" fill="#0e7a6f"/><path d="M-26 -1h40" stroke="#ff9f1c" stroke-width="3" stroke-dasharray="4 4" opacity="${run ? 1 : .25}" class="${run ? 'beam' : ''}"/>`;
+  if (t === 'DP') return `<path d="M-20 8a20 20 0 0 1 40 0z" fill="#8aa1b1"/><path d="M-16 8a16 14 0 0 1 32 0" fill="none" stroke="#d6e4ea" stroke-width="3" opacity="${run ? 1 : .3}" class="${run ? 'glow' : ''}"/><rect x="-22" y="8" width="44" height="6" fill="#4b5d67"/>`;
+  if (t === 'CM') return `<g class="${run ? 'spin' : ''}"><circle r="18" fill="#4b5d67"/><circle r="15" fill="#9db4c0"/><path d="M0 -15V15M-15 0H15" stroke="#4b5d67" stroke-width="2"/></g><circle cx="10" cy="-8" r="6" fill="#063f3b"/>`;
+  return `<rect x="-6" y="-22" width="12" height="22" fill="#063f3b"/><circle cy="4" r="9" fill="none" stroke="#063f3b" stroke-width="4"/><rect x="-18" y="14" width="36" height="5" fill="#4b5d67"/>`;
+};
+const mState = e => e.state === '故障' ? ['down', '#e0442c', '故障'] : e.state === '保養' ? ['pm', '#ffc83d', '保養'] : S.lots.some(l => l.eq === e.id && l.status === '加工中') ? ['run', '#1d9a62', '加工中'] : ['idle', '#9aa5a3', '待機'];
+const machineSvg = e => { const [x, y] = MPOS[e.id], [k, c, t] = mState(e);
+  return `<g class="mach" data-act="fabSel" data-k="eq:${e.id}" transform="translate(${x} ${y})" role="button" aria-label="${e.id} ${e.name} ${t}"><rect x="-36" y="-34" width="72" height="62" rx="8" fill="#fff" stroke="${fabSel === 'eq:' + e.id ? '#063f3b' : '#b8c7c4'}" stroke-width="${fabSel === 'eq:' + e.id ? 3 : 1.5}"/>
+  <g transform="translate(0 -2)">${mGlyph(e.id, k === 'run')}</g><circle id="ml-${e.id}" cx="28" cy="-26" r="5" fill="${c}"/><text y="44" text-anchor="middle" font-size="12" font-weight="700" fill="#14211f">${e.id}</text></g>`; };
+const foupPos = (l, idx) => { const m = MPOS[l.eq]; if (!m) return null; const [x, y, b] = m;
+  if (l.status === '加工中') return [x - 20 + (idx % 2) * 22, b ? y - 58 - Math.floor(idx / 2) * 16 : y + 50 + Math.floor(idx / 2) * 16];
+  const k = idx % 4, row = Math.floor(idx / 4);
+  return [x - 40 + k * 21, b ? 362 - row * 16 : 284 + row * 16]; };
+const foupList = () => { const q = {}; return S.lots.filter(l => l.status !== '完成' && MPOS[l.eq]).map(l => { const key = l.eq + (l.status === '加工中' ? ':run' : ''); q[key] = (q[key] || 0) + 1; const i = q[key] - 1; const p = foupPos(l, i); return p && { l, p }; }).filter(Boolean); };
+const foupSvg = ({ l, p }) => { const tk = TR.lots.has(l.id), c = l.status === 'Hold' ? '#e0442c' : tk ? '#ffc83d' : l.status === '加工中' ? '#1d9a62' : '#0e7a6f';
+  return `<g id="f-${l.id}" class="foup" data-act="fabSel" data-k="lot:${l.id}" style="transform:translate(${p[0]}px,${p[1]}px)" role="button" aria-label="批次 ${l.id} ${l.status}"><rect width="18" height="14" rx="3" fill="${c}" stroke="${fabSel === 'lot:' + l.id ? '#063f3b' : '#fff'}" stroke-width="${fabSel === 'lot:' + l.id ? 2.5 : 1}"/><rect x="5" y="-3" width="8" height="3" rx="1" fill="${c}"/><text x="9" y="10.5" text-anchor="middle" font-size="8" font-weight="700" fill="${tk ? '#063f3b' : '#fff'}">${tk ? '📍' : l.id.slice(-2)}</text></g>`; };
+const stockerSvg = () => S.bins.map((b, i) => { const x = 893 + (i % 6) * 27, y = 116 + Math.floor(i / 6) * 27, tk = TR.bins.has(b.code);
+  return `<rect x="${x}" y="${y}" width="22" height="22" rx="3" fill="${!b.lot ? '#eef1f1' : tk ? '#ffc83d' : age(b) > 120 ? '#fcd3ca' : age(b) > 60 ? '#fff1c4' : '#cdeedd'}" stroke="${tk ? '#063f3b' : '#b8c7c4'}"><title>${b.code} ${b.lot || '空'}</title></rect>`; }).join('');
+// 晶片剖面：0＝空白晶圓，k＝做完第 k 站
+const XS = ['空白矽晶圓', '長一層氧化膜', '塗光阻、曝光顯影', '蝕刻出開口', '植入離子', '第二次微影', '沉積金屬薄膜', '研磨磨平', '量測確認'];
+const xsec = (k, w = 120) => { const h = 64, sub = `<rect x="0" y="30" width="${w}" height="${h - 30}" fill="#8f9aa3"/>`, open = [[w * .22, w * .18], [w * .6, w * .18]];
+  let g = sub;
+  if (k >= 4) g += open.map(([x, ww]) => `<rect x="${x}" y="30" width="${ww}" height="12" fill="#ff9f1c"/>`).join('');
+  if (k >= 1) g += k >= 3 ? `<path d="M0 22H${open[0][0]}V30H0Z M${open[0][0] + open[0][1]} 22H${open[1][0]}V30H${open[0][0] + open[0][1]}Z M${open[1][0] + open[1][1]} 22H${w}V30H${open[1][0] + open[1][1]}Z" fill="#7cc6f2"/>` : `<rect x="0" y="22" width="${w}" height="8" fill="#7cc6f2"/>`;
+  if (k === 2 || k === 5) g += `<path d="M0 12H${open[0][0]}V22H0Z M${open[0][0] + open[0][1]} 12H${open[1][0]}V22H${open[0][0] + open[0][1]}Z M${open[1][0] + open[1][1]} 12H${w}V22H${open[1][0] + open[1][1]}Z" fill="#a78bfa"/>`;
+  if (k === 6) g += `<path d="M0 14H${w}V22H${open[1][0] + open[1][1]}V30H${open[1][0]}V22H${open[0][0] + open[0][1]}V30H${open[0][0]}V22H0Z" fill="#c9ced3" stroke="#7b8790" stroke-width=".8"/>`;
+  if (k >= 7) g += open.map(([x, ww]) => `<rect x="${x}" y="22" width="${ww}" height="8" fill="#c9ced3" stroke="#7b8790" stroke-width=".8"/>`).join('');
+  if (k >= 8) g += `<path d="M${w - 20} 6l5 5 9-9" stroke="#1d9a62" stroke-width="3" fill="none"/>`;
+  return `<svg viewBox="0 0 ${w} ${h}" class="xs" role="img" aria-label="${XS[k]}">${g}</svg>`; };
+const fabPanel = () => {
+  const [t, id] = (fabSel || '').split(':');
+  if (t === 'eq') { const e = S.equipment.find(x => x.id === id), [, c, st] = mState(e), cur = S.lots.find(l => l.eq === id && l.status === '加工中'), q = S.lots.filter(l => l.eq === id && (l.status === '等待' || l.status === 'Hold')), v = e.series[e.series.length - 1];
+    return `<h2>${e.id} ${e.name}　<span class="tag" style="background:${c};color:#fff">${st}</span></h2>${kv([['負責站別', S.route.filter(r => r.eq.includes(id)).map(r => r.st).join('、')], ['EAP 即時參數', `${e.param} <b>${v}</b> ${e.unit}（中心值 ${e.mean}）`], ['OEE', pct(oee(e))], ['正在加工', cur ? cur.id : '—'], ['排隊等待', q.length ? q.map(l => l.id + (l.status === 'Hold' ? '（Hold）' : '')).join('、') : '—']])}<div class="row"><button class="btn sm teal" data-act="fabEap" data-id="${id}">到 EAP 看管制圖</button><button class="btn sm" data-act="breakEq" data-id="${id}">${e.state === '故障' ? '修復機台' : '模擬故障'}</button></div>`; }
+  if (t === 'lot') { const l = S.lots.find(x => x.id === id); if (!l) return '<p class="muted">這個批次已經完工入庫。</p>';
+    const wo = S.workOrders.find(w => w.no === l.wo);
+    return `<h2>批次 ${l.id}${TR.lots.has(l.id) ? '　📍 追蹤中' : ''}</h2>${kv([['工單／訂單', `${l.wo}${wo ? '／' + wo.so : ''}`], ['產品', esc(item(l.item).name)], ['目前', `第 ${Math.min(l.step + 1, S.route.length)} 站 ${STEPCOL(l.step)}・${l.eq || '—'}・${l.status}`], ['良品', l.qty + ' 片']])}
+    <div class="steps">${S.route.map((r, i) => `<span class="${i < l.step ? 'done' : i === l.step ? 'now' : ''}" title="${r.st}"></span>`).join('')}</div>
+    <p class="muted" style="margin:6px 0 2px">這批晶片現在的剖面：${XS[Math.min(l.step, 8)]}</p>${xsec(Math.min(l.step, 8), 240)}<div class="row" style="margin-top:8px"><button class="btn sm teal" data-act="fabMes" data-id="${l.id}">到 MES 看履歷</button></div>`; }
+  return '<h2>點一下看看</h2><p>點圖上的<b>機台</b>可以看即時參數和排隊狀況；點<b>晶圓盒</b>（小方塊）可以看它走到第幾站、晶片現在長什麼樣子。</p><p class="muted">一個晶圓盒（FOUP）裝 25 片晶圓，就是 MES 裡的一個批次。</p>';
+};
+PAGES.fab = { view() {
+  const raw = onHand('RM-WF-0001'), pr = onHand('RM-PR-0001'), shipped = S.orders.filter(o => ['已出貨', '已開票', '已結案'].includes(o.status)).length, wip = S.lots.filter(l => l.status !== '完成').length;
+  const path = fabPath ? `<g class="fpath" fill="none" stroke-width="3" marker-end="url(#ar)">
+    <path d="M170 180H228" stroke="#0e7a6f"/><path d="M340 205H352" stroke="#0e7a6f"/><path d="M540 205H552" stroke="#0e7a6f"/><path d="M720 205H732" stroke="#0e7a6f"/>
+    <path d="M790 92C790 52 450 52 450 88" stroke="#ffb400" stroke-dasharray="7 5"/><path d="M445 272C445 330 330 330 330 398" stroke="#0e7a6f"/>
+    <path d="M420 470H432" stroke="#0e7a6f"/><path d="M620 470H632" stroke="#0e7a6f"/><path d="M840 470C870 470 860 330 878 330" stroke="#0e7a6f"/><path d="M970 392V408" stroke="#0e7a6f"/></g>
+    <g font-size="11" font-weight="700">${[[198, 172, 1], [346, 196, 2], [546, 196, 3], [726, 196, 4], [620, 50, 5], [388, 330, 6], [426, 462, 7], [626, 462, 8]].map(([x, y, n]) => `<circle cx="${x}" cy="${y}" r="9" fill="${n === 5 ? '#ffb400' : '#063f3b'}"/><text x="${x}" y="${y + 4}" text-anchor="middle" fill="#fff">${n}</text>`).join('')}<text x="640" y="38" fill="#a86f00">重入：第 5 站回到微影</text></g>` : '';
+  const svg = `<svg viewBox="0 0 1100 620" class="fabmap" role="img" aria-label="嶺芯半導體廠房平面圖">
+  <defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#063f3b"/></marker>
+  <pattern id="tile" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="20" height="20" fill="#eef8fb"/><path d="M20 0H0V20" fill="none" stroke="#d8eef4"/></pattern></defs>
+  <g font-family="Noto Sans TC,sans-serif">
+  <rect x="20" y="20" width="1060" height="580" rx="14" fill="#f7faf9" stroke="#063f3b" stroke-width="3"/>
+  <rect x="40" y="70" width="130" height="220" rx="8" fill="#fff" stroke="#b8c7c4"/><text x="105" y="94" text-anchor="middle" font-weight="700">原料倉</text>
+  ${[0, 1, 2, 3].map(r => `<rect x="54" y="${120 + r * 30}" width="102" height="6" fill="#c7d2d0"/>${[0, 1, 2, 3].map(c => `<rect x="${58 + c * 25}" y="${104 + r * 30}" width="18" height="16" rx="2" fill="${(r * 4 + c) % 3 ? '#9db4c0' : '#a78bfa'}"/>`).join('')}`).join('')}
+  <text x="105" y="238" text-anchor="middle" font-size="12">矽晶圓 <tspan font-weight="700">${num(raw)}</tspan> 片</text><text x="105" y="256" text-anchor="middle" font-size="12">KrF 光阻 <tspan font-weight="700">${num(pr)}</tspan> 瓶</text><text x="105" y="276" text-anchor="middle" font-size="11" fill="#5b6a67">WMS・ERP 管庫存</text>
+  <rect x="40" y="310" width="130" height="110" rx="8" fill="#fff" stroke="#b8c7c4"/><text x="105" y="334" text-anchor="middle" font-weight="700">收料區</text>
+  <g transform="translate(62 350)"><rect width="56" height="34" rx="3" fill="#0e7a6f"/><rect x="56" y="12" width="28" height="22" rx="3" fill="#063f3b"/><circle cx="14" cy="38" r="6" fill="#333"/><circle cx="70" cy="38" r="6" fill="#333"/></g><text x="105" y="410" text-anchor="middle" font-size="11" fill="#5b6a67">供應商送料、三方比對</text>
+  <rect x="40" y="440" width="130" height="140" rx="8" fill="#fff" stroke="#b8c7c4"/><text x="105" y="464" text-anchor="middle" font-weight="700">辦公室</text>
+  ${[0, 1, 2].map(i => `<g transform="translate(${56 + i * 34} 478)"><rect width="26" height="18" rx="2" fill="#063f3b"/><rect x="2" y="2" width="22" height="13" fill="#57c9b4"/><rect x="9" y="18" width="8" height="5" fill="#063f3b"/></g>`).join('')}
+  <text x="105" y="528" text-anchor="middle" font-size="12">業務・生管・會計</text><text x="105" y="548" text-anchor="middle" font-size="12" font-weight="700" fill="#0e7a6f">ERP・APS</text><text x="105" y="566" text-anchor="middle" font-size="11" fill="#5b6a67">接單、排程、開票</text>
+  <rect x="200" y="62" width="660" height="520" rx="10" fill="url(#tile)" stroke="#57c9b4" stroke-width="2" stroke-dasharray="8 5"/><text x="212" y="80" font-size="12" fill="#0e7a6f" font-weight="700">無塵室（MES 管生產、EAP 管機台）</text>
+  ${BAYS.map(b => `<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="8" fill="${b.y2 ? '#fff6cc' : '#ffffffcc'}" stroke="${b.y2 ? '#ffc83d' : '#cfe0dd'}" stroke-width="1.5"/><text x="${b.x + b.w / 2}" y="${b.y < 300 ? b.y + 20 : b.y + b.h - 10}" text-anchor="middle" font-size="12.5" font-weight="700" fill="#063f3b">${b.st}</text>`).join('')}
+  <rect x="224" y="300" width="622" height="56" rx="28" fill="none" stroke="#9db4c0" stroke-width="4"/><rect x="224" y="300" width="622" height="56" rx="28" fill="none" stroke="#fff" stroke-width="1.5" stroke-dasharray="10 12" class="amhs"/>
+  <text x="535" y="332" text-anchor="middle" font-size="11" fill="#5b6a67">天車軌道（自動搬運晶圓盒）</text>
+  <rect x="878" y="70" width="182" height="320" rx="8" fill="#fff" stroke="#b8c7c4"/><text x="969" y="96" text-anchor="middle" font-weight="700">晶圓庫（WMS）</text><g id="stocker">${stockerSvg()}</g>
+  <text x="969" y="364" text-anchor="middle" font-size="12">${S.bins.filter(b => b.lot).length} / ${S.bins.length} 格有貨</text><text x="969" y="381" text-anchor="middle" font-size="11" fill="#5b6a67">綠＜60天・黃＜120天・紅＞120天</text>
+  <rect x="878" y="410" width="182" height="170" rx="8" fill="#fff" stroke="#b8c7c4"/><text x="969" y="434" text-anchor="middle" font-weight="700">出貨區</text>
+  <g transform="translate(920 456)"><rect width="56" height="34" rx="3" fill="#ffc83d"/><rect x="56" y="12" width="28" height="22" rx="3" fill="#063f3b"/><circle cx="14" cy="38" r="6" fill="#333"/><circle cx="70" cy="38" r="6" fill="#333"/></g>
+  <text x="969" y="530" text-anchor="middle" font-size="12">已出貨訂單 <tspan font-weight="700">${shipped}</tspan> 張</text><text x="969" y="550" text-anchor="middle" font-size="11" fill="#5b6a67">揀貨、裝箱、開票</text>
+  ${path}
+  ${S.equipment.map(machineSvg).join('')}
+  <g id="foups">${foupList().map(foupSvg).join('')}</g></g></svg>`;
+  return intro('工廠平面圖', '把整座晶圓廠畫出來：晶圓從原料倉進無塵室，一站一站加工，最後進晶圓庫、出貨。按 ▶ 啟動時鐘，晶圓盒就會在機台之間移動。', '第 4、11、12 週') +
+  `<div class="row fabbar"><label class="chk"><input type="checkbox" id="fabPath" ${fabPath ? 'checked' : ''}> 顯示晶圓流向</label><span class="legend"><span><i style="background:#0e7a6f"></i>排隊中</span><span><i style="background:#1d9a62"></i>加工中</span><span><i style="background:#e0442c"></i>Hold</span><span><i style="background:#ffc83d"></i>追蹤中</span><span><i style="background:#9aa5a3;border-radius:50%"></i>機台待機</span></span><span class="muted">產線上 <b id="fabWip">${wip}</b> 盒</span></div>
+  <div class="card fabwrap">${svg}</div>
+  <div class="g2"><div class="card" id="fabPanel">${fabPanel()}</div>
+  <div class="card"><h2>晶片在每一站的變化</h2><p class="muted">從剖面看，一片晶圓經過 8 站之後長出電路的過程（示意圖）。</p><div class="xsgrid">${XS.map((t, k) => `<figure>${xsec(k)}<figcaption><b>${k ? k + '. ' + S.route[k - 1].st : '投片前'}</b>${t}</figcaption></figure>`).join('')}</div>
+  <div class="legend"><span><i style="background:#8f9aa3"></i>矽</span><span><i style="background:#7cc6f2"></i>氧化層</span><span><i style="background:#a78bfa"></i>光阻</span><span><i style="background:#ff9f1c"></i>植入區</span><span><i style="background:#c9ced3"></i>金屬</span></div></div></div>`;
+}, after() {
+  $('#fabPath').addEventListener('change', e => { fabPath = e.target.checked; rerender(); });
+}, update() {
+  const box = $('#foups'); if (!box) return;
+  const list = foupList(), keep = new Set();
+  list.forEach(f => { keep.add('f-' + f.l.id); const el = document.getElementById('f-' + f.l.id);
+    if (el) { el.style.transform = `translate(${f.p[0]}px,${f.p[1]}px)`; el.querySelectorAll('rect').forEach(r => r.setAttribute('fill', f.l.status === 'Hold' ? '#e0442c' : TR.lots.has(f.l.id) ? '#ffc83d' : f.l.status === '加工中' ? '#1d9a62' : '#0e7a6f')); }
+    else box.insertAdjacentHTML('beforeend', foupSvg(f).replace('<g ', '<g ')); });
+  [...box.children].forEach(el => { if (!keep.has(el.id)) el.remove(); });
+  S.equipment.forEach(e => { const m = document.getElementById('ml-' + e.id); if (m) m.setAttribute('fill', mState(e)[1]); });
+  const st = $('#stocker'); if (st) st.innerHTML = stockerSvg();
+  const w = $('#fabWip'); if (w) w.textContent = S.lots.filter(l => l.status !== '完成').length;
+  const p = $('#fabPanel'); if (p) p.innerHTML = fabPanel();
+} };
+const FAB_ACT = {
+  fabSel: d => { fabSel = fabSel === d.k ? null : d.k; },
+  fabEap: d => { selEq = d.id; location.hash = 'eap'; },
+  fabMes: d => { selLot = d.id; location.hash = 'mes'; }
+};
 
 // ───── 品質與良率（第 13 週）
 let trace = '';
@@ -670,7 +781,7 @@ const ACT = {
   evRansom: () => { evLog('勒索病毒：依 3-2-1 原則從離線備份還原。若備份是一週前，RPO 就是一週；請依維運手冊補登交易'); toast('請參考第 16 週：隔離 → 保全證據 → 通報 → 復原 → 檢討'); },
   evRecall: () => { trace = 'PR-B2702-01'; evLog('客訴：追溯材料批號 PR-B2702-01 用在哪些批次，決定 Hold 範圍與是否通知其他客戶'); location.hash = 'qm'; }
 };
-Object.assign(ACT, FLOW_ACT, TRACK_ACT, GUIDE_ACT);
+Object.assign(ACT, FLOW_ACT, TRACK_ACT, GUIDE_ACT, FAB_ACT);
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
   const f = ACT[b.dataset.act]; if (!f) return;
@@ -686,7 +797,7 @@ const tick = () => {
   S.lots.forEach(l => { if (l.status === '完成' || l.status === 'Hold') return; const r = Math.random();
     if (l.status === '等待' && r < 0.35) { const e = S.equipment.find(x => S.route[l.step].eq.includes(x.id) && x.state !== '故障'); if (e) { l.eq = e.id; l.status = '加工中'; } }
     else if (l.status === '加工中' && r < 0.25) { const bad = Math.random() < (l.eq === 'ET-02' ? 0.5 : 0.1) ? 1 : 0; trackOut(l, bad, bad ? (l.eq === 'ET-02' ? '微粒' : '刮傷') : ''); if (TR.lots.has(l.id)) toast(`📍 追蹤的批次 ${l.id} ${l.status === '完成' ? '已完工入庫' : '前進到第 ' + (l.step + 1) + ' 站：' + S.route[l.step].st}`); } });
-  save(); if (['dash', 'mes', 'eap', 'wms', 'qm', 'integ'].includes(page) && !document.activeElement?.matches('input,select')) rerender();
+  save(); if (page === 'fab') { TR = trackSet(); PAGES.fab.update(); } else if (['dash', 'mes', 'eap', 'wms', 'qm', 'integ'].includes(page) && !document.activeElement?.matches('input,select')) rerender();
 };
 let speed = 2500; try { speed = +localStorage.getItem('lingxin-speed') || 2500; } catch {}
 $('#speed').value = String(speed);
