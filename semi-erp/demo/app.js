@@ -66,12 +66,13 @@ const renderNav = cur => {
   const b = badges();
   $('#nav').innerHTML = NAV.map(([h, list]) => (h ? `<h4>${esc(h)}</h4>` : '') + list.map(([id, t, s]) => `<a href="#${id}"${id === cur ? ' aria-current="page"' : ''}><span>${esc(t)}</span>${b[id] ? `<span class="badge">${b[id]}</span>` : `<small>${esc(s)}</small>`}</a>`).join('')).join('');
 };
-let page = 'dash';
+let page = 'dash', TR = { lots: new Set(), bins: new Set() };
 const render = () => {
   page = (location.hash.slice(1) || 'dash');
   if (!PAGES[page]) page = 'dash';
   renderNav(page);
-  $('#main').innerHTML = PAGES[page].view();
+  TR = trackSet();
+  $('#main').innerHTML = (page !== 'flow' ? trackBar() : '') + PAGES[page].view();
   PAGES[page].after && PAGES[page].after();
 };
 const rerender = () => { const y = scrollY; render(); scrollTo(0, y); };
@@ -178,7 +179,7 @@ const calcCtp = (qty, fromWeek) => {
 PAGES.orders = { view() {
   const pr = can('price');
   const rows = S.orders.slice().reverse().map(o => { const i = FLOW.indexOf(o.status), next = FLOW[i + 1];
-    return `<tr><td>${o.no}</td><td>${esc(cust(o.customer).name)}</td><td>${esc(item(o.item).name)}</td><td class="n">${num(o.qty)}</td><td class="n">${pr ? num(o.qty * o.price) : '🔒'}</td><td>${o.due}</td><td>${tag(o.status, o.status === '草稿' ? 'gray' : o.status === '已結案' ? 'ok' : '')}</td><td>${next ? `<button class="btn sm teal" data-act="nextSt" data-id="${o.no}">→ ${next}</button>` : ''} ${['草稿', '已確認'].includes(o.status) ? `<button class="btn sm ghost" style="color:#063f3b" data-act="cancelSo" data-id="${o.no}">取消</button>` : ''}</td></tr>`; });
+    return `<tr class="${trk(o.no === TR.so)}"><td>${o.no === TR.so ? '📍 ' : ''}${o.no}</td><td>${esc(cust(o.customer).name)}</td><td>${esc(item(o.item).name)}</td><td class="n">${num(o.qty)}</td><td class="n">${pr ? num(o.qty * o.price) : '🔒'}</td><td>${o.due}</td><td>${tag(o.status, o.status === '草稿' ? 'gray' : o.status === '已結案' ? 'ok' : '')}</td><td>${next ? `<button class="btn sm teal" data-act="nextSt" data-id="${o.no}">→ ${next}</button>` : ''} ${['草稿', '已確認'].includes(o.status) ? `<button class="btn sm ghost" style="color:#063f3b" data-act="cancelSo" data-id="${o.no}">取消</button>` : ''} ${o.no !== TR.so && !o.cancel ? `<button class="btn sm ghost" style="color:#063f3b" data-act="track" data-id="${o.no}" title="在每一頁標出這張訂單的位置">📍 追蹤</button>` : ''}</td></tr>`; });
   const cap = S.capacity.map(w => `<tr><td>${w.wk}</td><td class="n">${num(w.cap)}</td><td class="n">${num(w.used)}</td><td class="n"><b>${num(w.cap - w.used)}</b></td></tr>`);
   return intro('訂單與交期', '業務接單、當場試算能不能交貨（CTP），訂單狀態只能照規則一步一步往下走（狀態機）。', '第 7 週') +
   `<div class="g2"><div class="card"><h2>交期試算（CTP）</h2>
@@ -216,9 +217,9 @@ PAGES.mrp = { view() {
   const m = mrpCalc(), noWo = S.orders.filter(o => o.status === '已確認' && !S.workOrders.some(w => w.so === o.no));
   return intro('MRP 物料需求', 'ERP 依訂單、BOM 和庫存，自動算出要生產什麼（工單）、要買多少料（採購建議）。', '第 10 週') +
   `<div class="explain">流程：銷售訂單（ERP）→ 主生產排程 → <b>MRP</b> → 生產工單交給 APS 與 MES、採購建議交給採購。ERP 決定「做什麼、做多少、何時要」。</div>
-  <div class="card"><h2>已確認、還沒開工單的訂單</h2>${table(['訂單', '客戶', '產品', '#數量', '交期', ''], noWo.map(o => `<tr><td>${o.no}</td><td>${esc(cust(o.customer).name)}</td><td>${esc(item(o.item).name)}</td><td class="n">${num(o.qty)}</td><td>${o.due}</td><td><button class="btn sm teal" data-act="mkWo" data-id="${o.no}">開立工單</button></td></tr>`))}</div>
+  <div class="card"><h2>已確認、還沒開工單的訂單</h2>${table(['訂單', '客戶', '產品', '#數量', '交期', ''], noWo.map(o => `<tr class="${trk(o.no === TR.so)}"><td>${o.no === TR.so ? '📍 ' : ''}${o.no}</td><td>${esc(cust(o.customer).name)}</td><td>${esc(item(o.item).name)}</td><td class="n">${num(o.qty)}</td><td>${o.due}</td><td><button class="btn sm teal" data-act="mkWo" data-id="${o.no}">開立工單</button></td></tr>`))}</div>
   <div class="card"><h2>物料淨需求</h2>${table(['原物料', '#毛需求', '#現有庫存', '#在途', '#淨需求', ''], m.map(r => `<tr class="${r.net ? 'warn' : ''}"><td>${esc(item(r.no).name)}</td><td class="n">${num(r.g)}</td><td class="n">${num(r.oh)}</td><td class="n">${num(r.oo)}</td><td class="n"><b>${num(r.net)}</b></td><td>${r.net ? `<button class="btn sm teal" data-act="mkPo" data-id="${r.no}" data-q="${r.net}">轉採購單</button>` : tag('足夠', 'ok')}</td></tr>`))}<p class="muted">淨需求 ＝ 毛需求 － 現有庫存 － 在途，小於 0 以 0 計。毛需求 ＝ 工單數量 × BOM 用量。</p></div>
-  <div class="card"><h2>生產工單</h2>${table(['工單', '來源訂單', '產品', '#數量', '交期', '狀態'], S.workOrders.map(w => `<tr><td>${w.no}</td><td>${w.so}</td><td>${esc(item(w.item).name)}</td><td class="n">${num(w.qty)}</td><td>${w.due}</td><td>${tag(w.status, w.status === '生產中' ? 'ok' : '')}</td></tr>`))}</div>`;
+  <div class="card"><h2>生產工單</h2>${table(['工單', '來源訂單', '產品', '#數量', '交期', '狀態'], S.workOrders.map(w => `<tr class="${trk(w.no === TR.wo)}"><td>${w.no === TR.wo ? '📍 ' : ''}${w.no}</td><td>${w.so}</td><td>${esc(item(w.item).name)}</td><td class="n">${num(w.qty)}</td><td>${w.due}</td><td>${tag(w.status, w.status === '生產中' ? 'ok' : '')}</td></tr>`))}</div>`;
 } };
 
 // ───── APS（第 10 週）
@@ -236,7 +237,7 @@ PAGES.aps = { view() {
   const jobs = S.workOrders.filter(w => w.status !== '已完成');
   const sch = schedule(jobs, rule), m = metrics(sch), end = Math.max(...sch.map(j => j.e), ...sch.map(j => j.dueH)), W = 760, px = (W - 120) / end;
   const gantt = `<svg class="chart" viewBox="0 0 ${W} ${sch.length * 34 + 40}" role="img" aria-label="甘特圖"><g font-family="Noto Sans TC,sans-serif" font-size="12">
-  ${sch.map((j, i) => `<text x="0" y="${i * 34 + 26}" fill="#14211f">${j.no.slice(-3)} ${esc(item(j.item).name.slice(0, 6))}</text><rect x="${110 + j.s * px}" y="${i * 34 + 10}" width="${Math.max(2, j.hours * px)}" height="22" rx="4" fill="${j.late ? '#e0442c' : '#0e7a6f'}"/><path d="M${110 + j.dueH * px} ${i * 34 + 6}v30" stroke="#ffb400" stroke-width="2.5"/>`).join('')}
+  ${sch.map((j, i) => `<text x="0" y="${i * 34 + 26}" fill="#14211f">${j.no === TR.wo ? '📍' : ''}${j.no.slice(-3)} ${esc(item(j.item).name.slice(0, 6))}</text><rect x="${110 + j.s * px}" y="${i * 34 + 10}" width="${Math.max(2, j.hours * px)}" height="22" rx="4" fill="${j.late ? '#e0442c' : '#0e7a6f'}"${j.no === TR.wo ? ' stroke="#ffc83d" stroke-width="4"' : ''}/><path d="M${110 + j.dueH * px} ${i * 34 + 6}v30" stroke="#ffb400" stroke-width="2.5"/>`).join('')}
   ${Array.from({ length: Math.floor(end / 8) + 1 }, (_, k) => `<text x="${110 + k * 8 * px}" y="${sch.length * 34 + 32}" fill="#5b6a67" text-anchor="middle">${k * 8}h</text>`).join('')}</g></svg>`;
   const cmp = Object.keys(RULES).map(r => { const x = metrics(schedule(jobs, r)); return `<tr${r === rule ? ' class="warn"' : ''}><th>${r} ${RULES[r]}</th><td class="n">${x.avg.toFixed(1)}</td><td class="n">${x.late}</td><td class="n">${x.tot}</td><td class="n">${x.max}</td></tr>`; });
   return intro('APS 排程', '瓶頸站微影機前面排了很多張工單，要先做哪一張？換一個派工法則，結果就不一樣。', '第 10 週') +
@@ -261,7 +262,7 @@ const toWms = l => {
   log('MES', 'WMS', `批次 ${l.id} 完工，入庫上架 ${b.code}`); log('MES', 'ERP', `批次 ${l.id} 完工 ${l.qty} 片，更新工單 ${l.wo}`);
 };
 PAGES.mes = { view() {
-  const cols = S.route.map((r, i) => `<div class="col"><h3><span>${i + 1}. ${r.st}</span><span class="muted">${S.lots.filter(l => l.step === i).length}</span></h3>${S.lots.filter(l => l.step === i).map(l => `<button class="chip ${l.status === '加工中' ? 'run' : l.status === 'Hold' ? 'hold' : ''} ${selLot === l.id ? 'sel' : ''}" data-act="lot" data-id="${l.id}">${l.id}<small>${l.status}${l.eq ? '・' + l.eq : ''}</small></button>`).join('')}</div>`).join('');
+  const cols = S.route.map((r, i) => `<div class="col"><h3><span>${i + 1}. ${r.st}</span><span class="muted">${S.lots.filter(l => l.step === i).length}</span></h3>${S.lots.filter(l => l.step === i).map(l => `<button class="chip ${l.status === '加工中' ? 'run' : l.status === 'Hold' ? 'hold' : ''} ${selLot === l.id ? 'sel' : ''}${trk(TR.lots.has(l.id))}" data-act="lot" data-id="${l.id}">${l.id}<small>${l.status}${l.eq ? '・' + l.eq : ''}</small></button>`).join('')}</div>`).join('');
   const l = S.lots.find(x => x.id === selLot);
   const detail = l ? `<div class="card"><h2>批次 ${l.id}　${tag(l.status, l.status === 'Hold' ? 'red' : l.status === '加工中' ? 'ok' : '')}</h2>
     <p class="muted">工單 ${l.wo}・${esc(item(l.item).name)}・${l.qty} 片・目前：${STEPCOL(l.step)}${l.eq ? '（' + l.eq + '）' : ''}${l.hold ? '・Hold 原因：' + esc(l.hold) : ''}</p>
@@ -292,11 +293,11 @@ PAGES.eap = { view() {
   <div class="row" style="margin-top:10px"><button class="btn red" data-act="drift" data-id="${e.id}">模擬參數慢慢偏移</button><button class="btn" data-act="breakEq" data-id="${e.id}">${e.state === '故障' ? '修復機台' : '模擬機台故障'}</button></div></div>
   <div class="card"><h2>機台效率 OEE</h2>${table(['機台', '狀態', '#可用率', '#效能', '#良率', '#OEE'], S.equipment.map(x => `<tr><td>${x.id} ${x.name}</td><td>${x.state}</td><td class="n">${pct(x.avail)}</td><td class="n">${pct(x.perf)}</td><td class="n">${pct(x.yield)}</td><td class="n"><b>${pct(oee(x))}</b></td></tr>`))}<p class="muted">OEE ＝ 可用率 × 效能 × 良率。三個都不錯，乘起來常常只剩七成多。</p></div>`;
 } };
-const eapCheck = e => {
-  const c = spc(e), lastBad = c.out.some(o => o[0] === e.series.length - 1);
+const eapCheck = (e, limitOnly) => {
+  const c = spc(e), lastBad = c.out.some(o => o[0] === e.series.length - 1 && (!limitOnly || o[1] === '超出管制界限'));
   if (!lastBad) return;
   const hit = S.lots.filter(l => l.eq === e.id && l.status !== 'Hold' && l.status !== '完成');
-  hit.forEach(l => { l.status = 'Hold'; l.hold = `EAP：${e.id} ${e.param}異常（${c.out.find(o => o[0] === e.series.length - 1)[1]}）`; });
+  hit.forEach(l => { l.status = 'Hold'; l.hold = `EAP：${e.id} ${e.param}異常（${c.out.filter(o => o[0] === e.series.length - 1).map(o => o[1]).join('、')}）`; });
   log('EAP', 'MES', `${e.id} ${e.param}觸發 SPC 規則，自動 Hold ${hit.length} 批`, '已處理');
   toast(hit.length ? `EAP 偵測 ${e.id} 異常，已自動 Hold ${hit.length} 批` : `EAP 偵測 ${e.id} 異常，已通知工程師（目前沒有批次在這台機台上）`);
 };
@@ -305,7 +306,7 @@ const eapCheck = e => {
 let pickSel = [], selBin = null;
 const age = b => daysBetween(b.inDate, S.today);
 PAGES.wms = { view() {
-  const map = z => `<h3>${z} 區</h3><div class="map">${S.bins.filter(b => b.code.includes('-' + z + '-')).map(b => `<button class="bin ${b.lot ? 'a' + (age(b) > 120 ? 2 : age(b) > 60 ? 1 : 0) : ''} ${pickSel.includes(b.code) ? 'pick' : ''} ${b.qty !== b.sys ? 'diff' : ''}" data-act="bin" data-id="${b.code}" title="${b.code}">${b.code.slice(-4)}${b.lot ? '<br>' + age(b) + '天' : ''}</button>`).join('')}</div>`;
+  const map = z => `<h3>${z} 區</h3><div class="map">${S.bins.filter(b => b.code.includes('-' + z + '-')).map(b => `<button class="bin ${b.lot ? 'a' + (age(b) > 120 ? 2 : age(b) > 60 ? 1 : 0) : ''} ${pickSel.includes(b.code) ? 'pick' : ''} ${b.qty !== b.sys ? 'diff' : ''}${trk(TR.bins.has(b.code))}" data-act="bin" data-id="${b.code}" title="${b.code}">${b.code.slice(-4)}${b.lot ? '<br>' + age(b) + '天' : ''}</button>`).join('')}</div>`;
   const b = S.bins.find(x => x.code === selBin);
   const diffs = S.bins.filter(x => x.qty !== x.sys);
   return intro('WMS 晶圓庫', 'ERP 只知道「晶圓庫有幾片」，WMS 知道「哪一盒放在哪一格、放了幾天」。', '第 11 週') +
@@ -346,7 +347,7 @@ const FSTEPS = [
   { t: '建立銷售訂單', who: '業務', sys: ['ERP'], run(F) {
     const no = fNo('SO-2703-', S.orders); F.so = no; S.capacity[F.capWeek].used += FQ;
     S.orders.push({ no, customer: FCU, item: FIT, qty: FQ, price: item(FIT).price, due: F.due, status: '已確認', created: S.today, flow: 1 });
-    F.docs.push(['銷售訂單', no, 'orders']); audit(`建立訂單 ${no}（導覽）`);
+    F.docs.push(['銷售訂單', no, 'orders']); S.track = no; audit(`建立訂單 ${no}（導覽）`);
     return { plain: '客戶同意交期，業務在 ERP 建立銷售訂單。從這一刻起，這張訂單有了編號，後面所有系統都會用這個編號追蹤它。',
       body: kv([['訂單編號', `<b>${no}</b>`], ['客戶', esc(cust(FCU).name)], ['產品', `${FIT} ${esc(item(FIT).name)}`], ['數量', FQ + ' 片'], ['單價', num(item(FIT).price) + ' 元'], ['交期', F.due], ['狀態', tag('已確認')]]) + `<p class="muted">狀態接下來會照順序變化：${FLOW.join(' → ')}。產能表同時扣掉 ${FQ} 片，下一個客戶就不會被重複承諾。</p>`,
       flow: '新增一筆訂單資料到 ERP', wk: '第 7 週：銷售訂單、狀態機' };
@@ -432,13 +433,18 @@ const FSTEPS = [
       flow: '出貨資料 → ERP 財務：應收帳款', wk: '第 7 週：訂單到收款' };
   } }
 ];
-const fDo = () => { const F = FS(), k = F.done + 1, s = FSTEPS[k]; if (!s) return;
+const fHist = [];
+const fDo = () => { const F = FS(), k = F.done + 1, s = FSTEPS[k]; if (!s) return; fHist.push(JSON.stringify(S));
   const r = s.run(F); F.snap[k] = r; if (!r.more) { F.done = k; } F.i = k; };
+const fBack = () => { const F = FS(), lim = F.snap[F.done + 1] ? F.done + 1 : F.done;
+  if (F.i >= lim && fHist.length) { S = JSON.parse(fHist.pop()); toast('已回到上一步，資料也一起倒回'); return; }
+  F.i = Math.max(0, F.i - 1); };
 const fNext = () => { const F = FS(), lim = F.snap[F.done + 1] ? F.done + 1 : F.done; if (F.i < lim) { F.i++; return; } fDo(); };
 const fReset = () => {
   S.orders = S.orders.filter(o => !o.flow); S.workOrders = S.workOrders.filter(w => !w.flow); S.lots = S.lots.filter(l => !l.flow);
   S.bins.filter(b => b.flow).forEach(b => Object.assign(b, { lot: '', item: '', qty: 0, sys: 0, inDate: '', flow: 0 }));
-  S.flow = fNew();
+  if (S.flow && S.track === S.flow.so) S.track = null;
+  S.flow = fNew(); fHist.length = 0;
 };
 let fTimer = null;
 const fStop = () => { clearInterval(fTimer); fTimer = null; };
@@ -454,14 +460,57 @@ PAGES.flow = { view() {
   const docs = F.docs.length ? `<div class="card"><h2>這張訂單目前留下的單據</h2><div class="docs">${F.docs.map(([k, v, p]) => `<a href="#${p}"><small>${k}</small><b>${v}</b></a>`).join('<span>→</span>')}</div>${over ? '<p class="muted">每一張單據都帶著前一張的編號，所以從發票可以一路追回是哪張訂單、哪個工單、哪一批晶圓、用了哪一批光阻。這就是系統整合的價值。</p>' : ''}</div>` : '';
   return intro('一張訂單走到底', '第一次使用建議從這裡開始：跟著一張訂單，看它從客戶詢價到收款，經過哪些系統。', '新手導覽') +
   `<div class="flow"><ol class="fsteps">${list}</ol><div>${lane}${main}
-  <div class="row fbtns">${nextLabel ? `<button class="btn teal" data-act="fNext">${nextLabel} →</button>` : '<span class="tag ok">這張訂單已經走完全程</span>'}${!over ? `<button class="btn" data-act="fAuto">${fTimer ? '⏸ 暫停自動播放' : '▶ 自動播放'}</button>` : ''}${F.done >= 0 || F.snap.length ? '<button class="btn ghost" style="color:#063f3b" data-act="fReset">從頭再走一次</button>' : ''}</div>
+  <div class="row fbtns">${cur ? '<button class="btn ghost" style="color:#063f3b" data-act="fBack">← 上一步</button>' : ''}${nextLabel ? `<button class="btn teal" data-act="fNext">${nextLabel} →</button>` : '<span class="tag ok">這張訂單已經走完全程</span>'}${!over ? `<button class="btn" data-act="fAuto">${fTimer ? '⏸ 暫停自動播放' : '▶ 自動播放'}</button>` : ''}${F.done >= 0 || F.snap.length ? '<button class="btn ghost" style="color:#063f3b" data-act="fReset">從頭再走一次</button>' : ''}</div>
   ${docs}</div></div>`;
 } };
 const FLOW_ACT = {
   fNext: () => { fNext(); },
   fGo: d => { FS().i = +d.k; },
+  fBack: () => { fStop(); fBack(); },
   fReset: () => { fStop(); fReset(); },
-  fAuto: () => { if (fTimer) { fStop(); return; } fTimer = setInterval(() => { const F = FS(); if (page !== 'flow' || F.done >= FSTEPS.length - 1) { fStop(); rerender(); return; } fNext(); save(); rerender(); }, 1800); }
+  fAuto: () => { if (fTimer) { fStop(); return; } fTimer = setInterval(() => { const F = FS(); if (page !== 'flow' || F.done >= FSTEPS.length - 1) { fStop(); rerender(); return; } fNext(); save(); rerender(); }, Math.max(800, +$('#speed').value || 1800)); }
+};
+
+// ───── 追蹤訂單：每一頁都標出這張單現在在哪裡、下一步做什麼
+const TST = ['接單', '開工單', 'MES 生產', 'WMS 入庫', '出貨', '開發票', '結案'];
+const trackSet = () => {
+  const o = S.track && S.orders.find(x => x.no === S.track); if (!o) return { lots: new Set(), bins: new Set() };
+  const wo = S.workOrders.find(w => w.so === o.no), lots = wo ? S.lots.filter(l => l.wo === wo.no) : [];
+  const ids = new Set(lots.map(l => l.id));
+  return { o, so: o.no, wo: wo && wo.no, lotList: lots, lots: ids, bins: new Set(S.bins.filter(b => b.lot && ids.has(b.lot)).map(b => b.code)) };
+};
+const trk = c => c ? ' trk' : '';
+const trackBar = () => {
+  const T = TR, o = T.o; if (!o) return '';
+  const si = FLOW.indexOf(o.status), lots = T.lotList, done = lots.length > 0 && lots.every(l => l.status === '完成');
+  const shipped = si >= FLOW.indexOf('已出貨'), billed = si >= FLOW.indexOf('已開票'), closed = o.status === '已結案';
+  const holds = lots.filter(l => l.status === 'Hold'), slow = lots.length ? Math.min(...lots.map(l => l.step)) : 0;
+  const flags = [true, !!T.wo || shipped, done || shipped, done || shipped, shipped, billed, closed];
+  const cur = o.cancel ? -1 : flags.indexOf(false);
+  let next = '', go = '', who = '', btn = '';
+  if (o.cancel) next = '這張訂單已取消。';
+  else if (cur === -1) next = '全部完成！這張訂單從接單走到結案了。可以到「品質與良率」輸入批號，看它完整的生產履歷。';
+  else if (cur === 1) { if (o.status === '草稿') { next = '訂單還是草稿，先到「訂單與交期」按「→ 已確認」。'; go = 'orders'; who = '業務'; } else { next = '到「MRP 物料需求」按「開立工單」，把訂單變成工廠要做的工單。'; go = 'mrp'; who = '生管'; } }
+  else if (cur === 2 && !lots.length) { next = '工單已經開好，但晶圓還沒投進產線。按右邊「投片」把第一批送進 MES。'; who = '生管'; btn = `<button class="btn sm teal" data-act="tStart">投片</button>`; }
+  else if (cur === 2 && holds.length) { next = `有 ${holds.length} 批被 Hold 住了（紅色）。到 MES 點那一批，由工程師判定後按「放行」。`; go = 'mes'; who = '工程師'; }
+  else if (cur === 2) { next = `${lots.length} 批晶圓在 MES 生產中，最慢的一批在第 ${slow + 1} 站（共 ${S.route.length} 站）。按上方「⏭ 走一格」或啟動時鐘讓它前進，也可以到 MES 點黃框的批次手動進站、出站。`; go = 'mes'; who = '生管'; }
+  else if (cur === 4) { next = '全部批次完工，已經放進晶圓庫（WMS 地圖上黃框的格子）。到「訂單與交期」按「→ 已出貨」。'; go = 'orders'; who = '倉管'; }
+  else if (cur === 5) { next = '貨出去了，到「訂單與交期」按「→ 已開票」開立發票。'; go = 'orders'; who = '業務'; }
+  else if (cur === 6) { next = '等客戶付款後，到「訂單與交期」按「→ 已結案」。'; go = 'orders'; who = '業務'; }
+  const prog = l => l.status === '完成' ? '完成' : `第 ${l.step + 1} 站`;
+  return `<section class="trkbar" aria-label="追蹤中的訂單"><div class="trkh"><span>📍 追蹤中</span><b>${o.no}</b><span>${esc(cust(o.customer).name)}・${esc(item(o.item).name)}・${num(o.qty)} 片・${tag(o.status)}</span><button class="btn sm ghost" data-act="tOff">不追蹤</button></div>
+  <ol class="trkst">${TST.map((t, i) => `<li class="${flags[i] ? 'done' : i === cur ? 'now' : ''}">${flags[i] ? '✓ ' : ''}${t}${i === 2 && lots.length && !done ? `<small>${lots.map(prog).join('、')}</small>` : ''}</li>`).join('')}</ol>
+  <div class="trkn"><span><b>下一步</b>${next}${who ? `<em>該由「${who}」操作${role !== who && role !== '主管' ? `，你現在是「${role}」` : ''}</em>` : ''}</span>${btn}${go && go !== page ? `<a class="btn sm teal" href="#${go}">前往 ${esc(PNAME[go] || go)} →</a>` : ''}${who && role !== who && role !== '主管' ? `<button class="btn sm" data-act="tRole" data-k="${who}">切換成${who}</button>` : ''}</div></section>`;
+};
+const PNAME = { orders: '訂單與交期', mrp: 'MRP', mes: 'MES', wms: 'WMS', qm: '品質與良率' };
+const newLots = (wo, n) => { let max = Math.max(0, ...S.lots.map(l => +(l.id.match(/-(\d+)$/) || [0, 0])[1])); const out = [];
+  for (let k = 0; k < n; k++) { const id = 'LX2703-' + String(++max).padStart(3, '0'); S.lots.push({ id, wo: wo.no, item: wo.item, qty: 25, step: 0, eq: S.route[0].eq[0], status: '等待', hold: '', hist: [] }); out.push(id); }
+  wo.status = '生產中'; log('MES', 'ERP', `工單 ${wo.no} 投片 ${n} 批：${out.join('、')}`); return out; };
+const TRACK_ACT = {
+  track: d => { S.track = d.id; toast(`開始追蹤 ${d.id}，每一頁上方都會顯示它的位置`); },
+  tOff: () => { S.track = null; },
+  tRole: d => { role = d.k; $('#role').value = d.k; toast(`已切換為「${role}」`); },
+  tStart: () => { const wo = S.workOrders.find(w => w.no === TR.wo); if (!wo) return; const ids = newLots(wo, 2); toast(`已投片 ${ids.join('、')}（示範只放 2 批代表）`); }
 };
 
 // ───── 品質與良率（第 13 週）
@@ -517,11 +566,14 @@ const ACT = {
   nextSt: d => { const o = S.orders.find(x => x.no === d.id), i = FLOW.indexOf(o.status), nx = FLOW[i + 1];
     if (o.status === '草稿' ? deny('order') : nx === '生產中' ? !can('mes') && !can('order') && deny('mes') : deny('order')) return;
     if (nx === '生產中' && !S.workOrders.some(w => w.so === o.no)) { toast('要先到 MRP 開立工單，才能進入生產中'); return; }
+    const wo = S.workOrders.find(w => w.so === o.no), wl = wo ? S.lots.filter(l => l.wo === wo.no) : [];
+    if (nx === '已出貨' && wl.some(l => l.status !== '完成')) { toast(`還有 ${wl.filter(l => l.status !== '完成').length} 批在生產，全部完工入庫後才能出貨`); return; }
+    if (nx === '已出貨') { const ids = new Set(wl.map(l => l.id)); S.bins.filter(b => ids.has(b.lot)).forEach(b => Object.assign(b, { lot: '', item: '', qty: 0, sys: 0, inDate: '' })); if (wo) wo.status = '已完成'; }
     o.status = nx; audit(`訂單 ${o.no} 狀態改為 ${nx}`); if (nx === '已出貨') log('WMS', 'ERP', `訂單 ${o.no} 出貨 ${o.qty} 片`); toast(`${o.no} → ${nx}`); },
   cancelSo: d => { if (deny('order')) return; const o = S.orders.find(x => x.no === d.id); o.status = '已結案'; o.cancel = true; audit(`取消訂單 ${o.no}`); toast(`${o.no} 已取消`); },
   mkSo: () => { if (deny('order')) return; const no = 'SO-2703-' + String(S.orders.length + 1).padStart(3, '0'), it = item(ctp.it), last = ctp.alloc[ctp.alloc.length - 1];
     S.orders.push({ no, customer: ctp.cu, item: ctp.it, qty: ctp.qty, price: it.price, due: S.today.slice(0, 8) + String(Math.min(28, 7 + last.i * 7)).padStart(2, '0'), status: '已確認', created: S.today });
-    ctp.alloc.forEach(a => { S.capacity[a.i].used += a.q; }); log('ERP', 'ERP', `建立訂單 ${no}，占用產能 ${ctp.qty} 片`); toast(`已建立 ${no}，產能已扣除`); ctp = null; },
+    ctp.alloc.forEach(a => { S.capacity[a.i].used += a.q; }); log('ERP', 'ERP', `建立訂單 ${no}，占用產能 ${ctp.qty} 片`); S.track = no; toast(`已建立 ${no}，產能已扣除。上方會一路提示它的進度`); ctp = null; },
   mkPo: d => { if (deny('buy')) return; const it = item(d.id), q = +d.q || Math.ceil(it.daily * it.lead / 10) * 10; const no = 'PO-2703-' + String(S.pos.length + 1).padStart(3, '0');
     S.pos.push({ no, supplier: it.supplier, item: it.no, qty: q, price: it.cost, recv: 0, inv: 0, invPrice: 0, status: '已下單' }); log('ERP', supp(it.supplier).name, `採購單 ${no}：${it.name} ${q} ${it.unit}`); toast(`已建立 ${no}`); },
   recv: d => { if (!can('buy') && deny('buy-recv')) return; const p = S.pos.find(x => x.no === d.id), q = p.qty - p.recv, it = item(p.item);
@@ -530,7 +582,7 @@ const ACT = {
     S.txns.push({ t: S.today, item: it.no, batch, qty: q, type: '收料', by: role }); toast(`收料 ${q} ${it.unit}，新增異動紀錄`); },
   pay: d => { if (deny('pay')) return; const p = S.pos.find(x => x.no === d.id); if (match3(p) !== '一致') { toast('三方比對不一致，系統擋下付款。請先和供應商確認數量。'); return; } p.status = '已付款'; audit(`付款 ${p.no}`); toast(`${p.no} 已付款`); },
   mkWo: d => { if (!can('order') && deny('mes')) return; const o = S.orders.find(x => x.no === d.id); const no = 'WO-2703-' + String(S.workOrders.length + 1).padStart(3, '0');
-    S.workOrders.push({ no, so: o.no, item: o.item, qty: o.qty, due: o.due, status: '已開立', hours: 4 + (o.qty / 250 | 0), dueH: 12 + Math.floor(Math.random() * 30) }); log('ERP', 'APS', `工單 ${no} 開立，等待排程`); toast(`已開立 ${no}，交給 APS 排程`); },
+    S.workOrders.push({ no, so: o.no, item: o.item, qty: o.qty, due: o.due, status: '已開立', hours: 4 + (o.qty / 250 | 0), dueH: 12 + Math.floor(Math.random() * 30) }); log('ERP', 'APS', `工單 ${no} 開立，等待排程`); const ids = newLots(S.workOrders[S.workOrders.length - 1], 2); if (o.status === '已確認') o.status = '生產中'; toast(`已開立 ${no}，並投片 ${ids.join('、')} 到 MES（示範只放 2 批代表）`); },
   rule: d => { rule = d.k; },
   lot: d => { selLot = selLot === d.id ? null : d.id; },
   tin: d => { if (deny('mes')) return; const l = S.lots.find(x => x.id === d.id), e = S.equipment.find(x => S.route[l.step].eq.includes(x.id) && x.state !== '故障');
@@ -560,7 +612,7 @@ const ACT = {
   evRansom: () => { evLog('勒索病毒：依 3-2-1 原則從離線備份還原。若備份是一週前，RPO 就是一週；請依維運手冊補登交易'); toast('請參考第 16 週：隔離 → 保全證據 → 通報 → 復原 → 檢討'); },
   evRecall: () => { trace = 'PR-B2702-01'; evLog('客訴：追溯材料批號 PR-B2702-01 用在哪些批次，決定 Hold 範圍與是否通知其他客戶'); location.hash = 'qm'; }
 };
-Object.assign(ACT, FLOW_ACT);
+Object.assign(ACT, FLOW_ACT, TRACK_ACT);
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
   const f = ACT[b.dataset.act]; if (!f) return;
@@ -571,14 +623,20 @@ document.addEventListener('click', e => {
 // ───── 模擬時鐘：機台數據與批次自動前進
 let timer = null;
 const tick = () => {
-  S.equipment.forEach(e => { if (e.state === '故障') return; e.series.push(+(e.series.slice(-3).reduce((a, b) => a + b, 0) / 3 * 0.3 + e.mean * 0.7 + (Math.random() - 0.5) * 2 * e.sd).toFixed(2)); e.series = e.series.slice(-30); eapCheck(e); });
+  const spike = Math.random() < 0.02 ? S.equipment[Math.floor(Math.random() * S.equipment.length)] : null;
+  S.equipment.forEach(e => { if (e.state === '故障') return; e.series.push(+(e === spike ? e.mean + e.sd * 3.6 : e.mean + (Math.random() - 0.5) * 2 * e.sd).toFixed(2)); e.series = e.series.slice(-30); eapCheck(e, true); });
   S.lots.forEach(l => { if (l.status === '完成' || l.status === 'Hold') return; const r = Math.random();
     if (l.status === '等待' && r < 0.35) { const e = S.equipment.find(x => S.route[l.step].eq.includes(x.id) && x.state !== '故障'); if (e) { l.eq = e.id; l.status = '加工中'; } }
-    else if (l.status === '加工中' && r < 0.25) { const bad = Math.random() < (l.eq === 'ET-02' ? 0.5 : 0.1) ? 1 : 0; trackOut(l, bad, bad ? (l.eq === 'ET-02' ? '微粒' : '刮傷') : ''); } });
+    else if (l.status === '加工中' && r < 0.25) { const bad = Math.random() < (l.eq === 'ET-02' ? 0.5 : 0.1) ? 1 : 0; trackOut(l, bad, bad ? (l.eq === 'ET-02' ? '微粒' : '刮傷') : ''); if (TR.lots.has(l.id)) toast(`📍 追蹤的批次 ${l.id} ${l.status === '完成' ? '已完工入庫' : '前進到第 ' + (l.step + 1) + ' 站：' + S.route[l.step].st}`); } });
   save(); if (['dash', 'mes', 'eap', 'wms', 'qm', 'integ'].includes(page) && !document.activeElement?.matches('input,select')) rerender();
 };
-$('#clock').addEventListener('click', () => { if (timer) { clearInterval(timer); timer = null; $('#clock').textContent = '▶ 啟動模擬時鐘'; } else { timer = setInterval(tick, 2500); tick(); $('#clock').textContent = '⏸ 暫停模擬時鐘'; } });
-$('#reset').addEventListener('click', () => { fStop(); S = clone(window.SEED); ctp = null; selLot = null; pickSel = []; trace = ''; save(); toast('已重設為初始示範資料'); rerender(); });
+let speed = 2500; try { speed = +localStorage.getItem('lingxin-speed') || 2500; } catch {}
+$('#speed').value = String(speed);
+const startClock = () => { clearInterval(timer); timer = setInterval(tick, speed); $('#clock').textContent = '⏸ 暫停時鐘'; };
+$('#clock').addEventListener('click', () => { if (timer) { clearInterval(timer); timer = null; $('#clock').textContent = '▶ 啟動時鐘'; } else { startClock(); tick(); } });
+$('#speed').addEventListener('change', e => { speed = +e.target.value; try { localStorage.setItem('lingxin-speed', speed); } catch {} if (timer) startClock(); if (fTimer) { fStop(); FLOW_ACT.fAuto(); } toast(`時鐘速度：每 ${speed / 1000} 秒走一格`); });
+$('#step').addEventListener('click', () => { tick(); rerender(); });
+$('#reset').addEventListener('click', () => { fStop(); fHist.length = 0; S = clone(window.SEED); ctp = null; selLot = null; pickSel = []; trace = ''; save(); toast('已重設為初始示範資料'); rerender(); });
 $('#role').addEventListener('change', e => { role = e.target.value; toast(`已切換為「${role}」`); rerender(); });
 window.addEventListener('hashchange', () => { render(); scrollTo(0, 0); });
 render();
