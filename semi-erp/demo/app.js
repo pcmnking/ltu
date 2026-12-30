@@ -56,7 +56,7 @@ const intro = (title, text, wk) => `<div class="intro"><h1>${esc(title)}</h1>${w
 
 const PAGES = {};
 const NAV = [
-  ['', [['flow', '一張訂單走到底', '新手先看'], ['dash', '營運儀表板', '總覽'], ['arch', '系統架構導覽', '從這裡開始']]],
+  ['', [['guide', '示範說明', '先看這頁'], ['flow', '一張訂單走到底', '新手導覽'], ['dash', '營運儀表板', '總覽'], ['arch', '系統架構導覽', '從這裡開始']]],
   ['ERP 企業資源規劃', [['master', '主資料', 'W6'], ['orders', '訂單與交期', 'W7'], ['purchase', '採購與庫存', 'W8'], ['mrp', 'MRP 物料需求', 'W10']]],
   ['工廠系統', [['aps', 'APS 排程', 'W10'], ['mes', 'MES 製造現場', 'W12'], ['eap', 'EAP 機台', 'W12'], ['wms', 'WMS 晶圓庫', 'W11']]],
   ['品質與營運', [['qm', '品質與良率', 'W13'], ['integ', '系統串接紀錄', 'W14'], ['events', '事件卡模擬', '全學期']]]
@@ -102,7 +102,7 @@ PAGES.dash = { view() {
   const card = (t, v, d, good) => `<div class="kpi"><span>${t}</span><b>${v}</b><i class="${good ? 'up' : 'down'}">${d}</i></div>`;
   const byStation = S.route.map((r, i) => ({ k: r.st, v: S.lots.filter(l => l.step === i && l.status !== '完成').length * 25, c: i === 1 || i === 4 ? '#e0a400' : '#0e7a6f' }));
   const al = alerts();
-  return intro('營運儀表板', '主管每天早上打開的第一個畫面：五個關鍵數字、趨勢與待處理事項。數字都從下面各系統的資料即時算出來。', '第 14 週') + `<a class="newbie" href="#flow"><b>第一次使用？</b>先看「一張訂單走到底」：跟著一張訂單從客戶詢價走到收款，看懂各系統怎麼串在一起 →</a>` +
+  return intro('營運儀表板', '主管每天早上打開的第一個畫面：五個關鍵數字、趨勢與待處理事項。數字都從下面各系統的資料即時算出來。', '第 14 週') + `<a class="newbie" href="#flow"><b>第一次使用？</b>先看「一張訂單走到底」：跟著一張訂單從客戶詢價走到收款，看懂各系統怎麼串在一起 →</a><a class="newbie" href="#guide"><b>要示範給別人看？</b>打開「示範說明」，裡面有 3 分鐘和 15 分鐘的示範腳本，照著做就好 →</a>` +
   `<div class="kpis">${card('準時交貨率（本週）', last.otd + '%', `目標 95%　上週 ${prev.otd}%`, last.otd >= 95)}${card('總良率（各站相乘）', pct(y), '目標 90%', y >= 0.9)}${card('在製品 WIP', num(w) + ' 片', `${S.lots.filter(l => l.status !== '完成').length} 個批次`, true)}${card('平均週期時間', ct + ' 天', 'Little\'s Law：WIP ÷ 每日產出 50 片', ct < 10)}${card('庫存金額', 'NT$ ' + num(invValue() / 1e6, 1) + ' 百萬', '原物料＋晶圓庫', true)}</div>
   <div class="g2"><div class="card"><h2>近 8 週趨勢</h2>${lineChart([{ name: '準時交貨率 %', c: '#0e7a6f', data: k.map(x => x.otd) }, { name: '良率 %', c: '#e0a400', data: k.map(x => x.yld) }], k.map(x => x.wk), { min: 80, max: 100, label: '準時交貨率與良率趨勢', lines: [{ v: 95, c: '#0e7a6f', t: '目標' }] })}</div>
   <div class="card"><h2>各站 WIP（片）</h2><p class="muted">黃色是微影站，晶圓會回來兩次，是全廠瓶頸。</p>${bars(byStation)}</div></div>
@@ -513,6 +513,64 @@ const TRACK_ACT = {
   tStart: () => { const wo = S.workOrders.find(w => w.no === TR.wo); if (!wo) return; const ids = newLots(wo, 2); toast(`已投片 ${ids.join('、')}（示範只放 2 批代表）`); }
 };
 
+// ───── 示範說明：照著做就能 demo
+const gNew = () => { const T = TR, sd = window.SEED;
+  return {
+    so: S.orders.filter(o => !o.flow).length > sd.orders.length,
+    wo: S.workOrders.filter(w => !w.flow).length > sd.workOrders.length,
+    hold: S.lots.some(l => l.status === 'Hold' && /^EAP/.test(l.hold)) || S.audit.some(a => /放行批次/.test(a.what)),
+    wms: T.o && T.lotList.length > 0 && T.lotList.every(l => l.status === '完成'),
+    ship: T.o && FLOW.indexOf(T.o.status) >= FLOW.indexOf('已出貨'),
+    close: T.o && T.o.status === '已結案'
+  }; };
+const gStep = (n, title, go, todo, see, say, ok) => `<li class="gstep${ok ? ' ok' : ''}"><div class="gnum">${ok ? '✓' : n}</div><div><h3>${title}${go ? ` <a class="btn sm teal" href="#${go}">前往</a>` : ''}</h3>
+  <p><b>操作</b>${todo}</p>${see ? `<p><b>你會看到</b>${see}</p>` : ''}${say ? `<p class="say"><b>可以這樣講</b>${say}</p>` : ''}</div></li>`;
+PAGES.guide = { view() {
+  const g = gNew();
+  return intro('示範說明', '不知道從哪裡開始？照著下面的腳本操作，就能把整套系統完整展示一遍。', '先看這頁') +
+  `<div class="gtoc">${[['a', 'A. 3 分鐘快速版'], ['b', 'B. 15 分鐘資料連動示範'], ['c', 'C. 角色權限'], ['d', 'D. 事件卡'], ['e', 'E. 和正式上課的差別']].map(([k, t]) => `<button data-act="gTo" data-k="g-${k}">${t}</button>`).join('')}</div>
+
+  <div class="card" id="g-a"><h2>A. 3 分鐘快速版：給想修課的學生</h2><p class="muted">目的：讓對方一眼看懂「訂單怎麼在五套系統之間流動」。</p><ol class="glist">
+  ${gStep(1, '一張訂單走到底', 'flow', '進入後按「▶ 自動播放」，右上角時鐘速度選「每 2.5 秒」。', '上方六個系統方塊輪流亮起，下面慢慢串出單據鏈。', '一張訂單從客戶詢價到收款，要經過業務、生管、倉管、工程師、會計五種人，和 ERP、APS、MES、EAP、WMS 五套系統。這門課就是讓你親手做出這一整套。')}
+  ${gStep(2, '系統架構導覽', 'arch', '點圖上的任一個方塊，就會跳到那個系統。', '', 'ERP 管「做什麼、做多少」，工廠系統管「怎麼做、做得好不好」。')}
+  ${gStep(3, '營運儀表板', 'dash', '指著上面五個數字和警示清單講解。', '', '主管每天早上只看這一頁；這些數字都是從其他系統的資料即時算出來的。')}
+  </ol></div>
+
+  <div class="card" id="g-b"><h2>B. 15 分鐘資料連動示範：給老師或第一堂課</h2><p class="muted">目的：證明各系統用的是同一份資料，在一頁做的事，另一頁馬上看得到。做完的步驟會自動打勾。</p><ol class="glist">
+  ${gStep(0, '準備', '', '按右上角「重設資料」，角色選「主管」，時鐘速度選「每 1 秒」。', '', '')}
+  ${gStep(1, '接單：訂單與交期', 'orders', '在「交期試算」輸入 500 片、最快第 2 週，按「試算」，再按「依此建立訂單」。', '頁面上方出現黃色的追蹤條，之後每一頁都會提示這張訂單在哪裡、下一步做什麼。', '業務接單前要先試算產能，答應客戶的交期才做得到。建單之後產能表就被扣掉了。', g.so)}
+  ${gStep(2, '開工單：MRP', 'mrp', '在「已確認、還沒開工單的訂單」找到黃框那一列，按「開立工單」。', '下方生產工單多了一筆，系統也自動投 2 批晶圓到 MES。', '訂單是客戶要什麼，工單是工廠要做什麼。MRP 同時算出材料夠不夠。', g.wo)}
+  ${gStep(3, '排程：APS', 'aps', '找到有 📍 的那一條甘特條，再切換上方四種派工規則。', '黃框工單的位置會跟著規則改變，下方比較表顯示延誤張數。', '瓶頸機台前面排了很多工單，先做哪一張，結果差很多。')}
+  ${gStep(4, '生產：MES', 'mes', '按右上角「⏭ 走一格」幾次。', '黃框的批次一站一站往右移，追蹤條的「MES 生產」也會顯示現在第幾站。', '每一站都要進站、出站，晶圓會兩次回到微影站，這就是重入式流程。')}
+  ${gStep(5, '機台異常：EAP', 'eap', '先在 MES 看黃框批次目前在哪台機台（卡片上有寫，例如 OX-01），到 EAP 點那台機台，按「模擬參數慢慢偏移」。接著回 MES 點紅色批次，按「工程師判定：放行」。', '管制圖出現紅點，那台機台上的批次被自動 Hold（變紅色）。', '機台參數還沒超出規格，系統就從趨勢發現異常，先把貨擋下來，不用等做壞了才知道。', g.hold)}
+  ${gStep(6, '入庫：WMS', 'wms', '按「▶ 啟動時鐘」，等追蹤條的「WMS 入庫」打勾後再暫停。', '晶圓庫地圖上多了黃框的格子，就是這張訂單的貨。', 'ERP 只知道有幾片，WMS 知道放在哪一格、放了幾天。', g.wms)}
+  ${gStep(7, '出貨與收款：訂單與交期', 'orders', '在黃框那張訂單依序按「→ 已出貨」「→ 已開票」「→ 已結案」。', '追蹤條全部打勾，晶圓庫的那幾格也清空了。', '批次沒全部完工，系統不讓你按出貨，這就是系統幫忙把關。', g.close)}
+  ${gStep(8, '追溯：品質與良率', 'qm', '在「批次追溯」輸入剛才的批號（追蹤條上看得到，例如 LX2703-018）。', '這批晶圓走過哪些機台、誰操作、有沒有不良，全部查得到。', '萬一客戶抱怨，可以一路追回是哪台機台、哪批材料出了問題。')}
+  ${gStep(9, '回到儀表板', 'dash', '看 WIP、良率、警示有什麼變化。', '', '剛才每一個動作都會反映到主管看的數字上，這就是系統整合。')}
+  </ol></div>
+
+  <div class="g2"><div class="card" id="g-c"><h2>C. 角色權限（2 分鐘）</h2><ol class="glist">
+  ${gStep(1, '業務不能動生產', 'mes', '右上角角色換成「業務」，到 MES 點任一批次，按「Hold 暫停」。', '跳出「沒有這個權限」。', '')}
+  ${gStep(2, '倉管看不到金額', 'orders', '角色換成「倉管」，看訂單清單的金額欄。', '金額變成 🔒。', '')}
+  ${gStep(3, '改付款帳戶要核准', 'master', '角色換回「主管」，到主資料的供應商頁，申請修改付款帳戶。', '要另一個動作核准才生效，而且留下稽核紀錄。', '這是防止有人偷改帳戶把貨款匯走的內部控制。')}
+  </ol></div>
+  <div class="card" id="g-d"><h2>D. 事件卡（每張 1 分鐘）</h2><ol class="glist">
+  ${gStep(1, '瓶頸機台故障', 'events', '按「瓶頸微影機故障」的「觸發事件」。', '自動跳到 EAP，LT-01 變紅；到 APS 和 MES 看影響。', '')}
+  ${gStep(2, '最大客戶急單', 'events', '按「最大客戶急單插隊」。', '跳到訂單頁，試算 3,000 片排不進第 2 週。', '要不要接？會擠掉誰？這是業務和生管要一起決定的事。')}
+  ${gStep(3, '客訴召回', 'events', '按「客訴退貨與召回」。', '跳到品質頁，列出用了同一批光阻的所有批次。', '')}
+  </ol></div></div>
+
+  <div class="card" id="g-e"><h2>E. 這個 Demo 和正式上課的差別</h2>${table(['', '這個 Demo', '正式上課（接 Supabase）'], [
+    '<tr><th>資料放哪裡</th><td>你這台電腦的瀏覽器裡</td><td>雲端資料庫</td></tr>',
+    '<tr><th>各頁是否連動</th><td>是，所有頁面共用同一份資料</td><td>是</td></tr>',
+    '<tr><th>多人共用</th><td>不行，每個人各看各的</td><td>可以，業務接單、生管馬上看到</td></tr>',
+    '<tr><th>換電腦或瀏覽器</th><td>變成一份全新的資料</td><td>登入後看到同一份資料</td></tr>',
+    '<tr><th>重設</th><td>按「重設資料」回到初始狀態</td><td>資料會保留，要另外備份</td></tr>',
+    '<tr><th>登入與權限</th><td>右上角直接切換角色</td><td>每個人用自己的帳號登入</td></tr>'])}
+  <p class="muted">小技巧：示範前先按「重設資料」，畫面最乾淨。講解時用「⏭ 走一格」最好控制節奏，想讓大家看產線動起來再按「▶ 啟動時鐘」。</p></div>`;
+} };
+const GUIDE_ACT = { gTo: d => { const el = document.getElementById(d.k); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } };
+
 // ───── 品質與良率（第 13 週）
 let trace = '';
 PAGES.qm = { view() {
@@ -612,12 +670,12 @@ const ACT = {
   evRansom: () => { evLog('勒索病毒：依 3-2-1 原則從離線備份還原。若備份是一週前，RPO 就是一週；請依維運手冊補登交易'); toast('請參考第 16 週：隔離 → 保全證據 → 通報 → 復原 → 檢討'); },
   evRecall: () => { trace = 'PR-B2702-01'; evLog('客訴：追溯材料批號 PR-B2702-01 用在哪些批次，決定 Hold 範圍與是否通知其他客戶'); location.hash = 'qm'; }
 };
-Object.assign(ACT, FLOW_ACT, TRACK_ACT);
+Object.assign(ACT, FLOW_ACT, TRACK_ACT, GUIDE_ACT);
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
   const f = ACT[b.dataset.act]; if (!f) return;
   e.preventDefault(); const h = location.hash; f(b.dataset); save();
-  if (location.hash === h) rerender();
+  if (location.hash === h && b.dataset.act !== 'gTo') rerender();
 });
 
 // ───── 模擬時鐘：機台數據與批次自動前進
