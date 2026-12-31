@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<title>露營車觀光平台計畫</title>
+<meta name="description" content="露營車觀光平台計畫：我方想法、合作公司需求、政府規定與整合版。">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1626);--ink:light-dark(#14233a,#eaf0f8);--soft:light-dark(#4b5b73,#a9b8cd);--line:light-dark(#ccd6e4,#2c3d57);--zone:light-dark(#fff3cf,#17263d);--blue:light-dark(#123f7a,#8fbcff);--red:light-dark(#c93518,#ff8f75);--y:#ffc93c;--navy:#123f7a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.7 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+.w{max-width:1200px;margin:auto;padding-inline:max(16px,4vw)}
+section{padding-block:clamp(32px,4.5vw,60px)}
+section.z{background:var(--zone)}
+section.n{background:var(--navy);color:#fff;--soft:#cfdef2;--line:#4d74a8;--blue:#ffc93c;--red:#ffc93c}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.15;font-weight:900;margin:0 0 16px;text-wrap:balance}
+h2{font-size:clamp(26px,3.2vw,36px);line-height:1.3;font-weight:900;margin:0 0 14px;text-wrap:balance}
+h3{font-size:21px;line-height:1.4;margin:0 0 6px}
+p{margin:0 0 14px;max-width:44em}ul,ol{margin:0 0 14px;padding-left:1.3em}li{margin-bottom:6px;max-width:44em}
+.s{color:var(--soft);font-size:16px}
+a{color:var(--blue)}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+nav{background:var(--navy)}
+nav .w{display:flex;gap:4px;overflow-x:auto}
+nav a{flex:none;color:#fff;text-decoration:none;padding:14px 16px;font-weight:700;border-bottom:5px solid transparent}
+nav a[aria-current]{color:var(--y);border-color:var(--y)}
+@media(min-width:900px){nav{position:sticky;top:0;z-index:5}}
+.hero{background:var(--y);color:#14233a}
+.hero .w{display:grid;gap:24px;align-items:center;padding-block:32px 0}
+.hero svg{display:block;width:100%;max-width:640px;margin:auto;border-radius:14px 14px 0 0}
+.hero p{font-size:20px}
+@media(min-width:900px){.hero .w{grid-template-columns:1fr 1fr;padding-top:0}.hero .t{padding-block:40px}}
+.g{display:grid;gap:22px 32px;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))}
+.g>*{border-top:3px solid var(--blue);padding-top:12px}
+.four{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}.go{display:block;color:inherit;text-decoration:none}.go h3{text-decoration:underline;text-underline-offset:5px}
+.big{font-size:clamp(34px,5vw,50px);font-weight:900;line-height:1.15;display:block;color:var(--red)}
+table{border-collapse:collapse;width:100%;margin:8px 0 18px}
+th,td{text-align:left;vertical-align:top;padding:12px 14px 12px 0;border-bottom:1px solid var(--line)}
+thead th{border-bottom:3px solid var(--ink);font-size:16px}td:first-child{font-weight:700}
+.b{display:inline-block;font-size:14px;font-weight:700;line-height:1.5;padding:2px 9px;border-radius:4px;background:var(--navy);color:#fff;white-space:nowrap}
+.b.o{background:var(--y);color:#14233a}.b.c{background:#b52f15;color:#fff}.b.q{background:none;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--soft)}
+.bar{display:grid;grid-template-columns:minmax(0,15em) 1fr 4.5em;gap:6px 14px;align-items:center;margin:10px 0}
+.bar i{display:block;height:26px;background:var(--red);border-radius:3px}.bar b:last-child{text-align:right}
+.trl{display:grid;grid-template-columns:minmax(0,15em) 1fr;gap:4px 14px;align-items:center;margin:14px 0}
+.trk{position:relative;height:34px;background:linear-gradient(90deg,var(--line) 2px,transparent 2px) 0/calc(100%/7)}
+.trk i{position:absolute;inset-block:5px;background:var(--navy);border-radius:3px;color:#fff;font:700 15px/24px sans-serif;padding-inline:8px;white-space:nowrap;overflow:hidden}
+.trk .low{background:#b52f15}
+.trk::after{content:"";position:absolute;left:calc(100%/7*3);inset-block:-6px;border-left:3px dashed var(--red)}
+.arch{display:grid;gap:10px;font-size:17px;line-height:1.5}
+.arch>div{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.arch p{margin:0;padding:14px 16px;border-radius:6px;background:var(--navy);color:#fff;max-width:none}.arch p.a{background:var(--y);color:#14233a}.arch p.r{background:#b52f15}
+.arch strong{display:block;font-size:20px}
+.f{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+button{font-family:inherit;font-size:16px;font-weight:700;min-height:44px;padding:8px 15px;border:2px solid var(--blue);border-radius:6px;background:none;color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+#fl{display:grid;gap:0 36px;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr))}
+#fl article{border-top:1px solid var(--line);padding:16px 0}#fl p{margin:6px 0;font-size:17px}
+.st{counter-reset:s;list-style:none;padding:0;display:grid;gap:14px 28px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.st li{border-left:5px solid var(--y);padding-left:14px;margin:0}.n .st li{border-color:var(--y)}
+.two{display:grid;gap:28px 48px}@media(min-width:900px){.two{grid-template-columns:1fr 1fr}}
+.todo{list-style:none;padding:0}.todo li{padding-left:34px;position:relative}.todo li::before{content:"";position:absolute;left:0;top:6px;width:18px;height:18px;border:2.5px solid var(--red);border-radius:3px}
+figure{margin:0 0 8px}.im{display:block;width:100%;padding:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff;cursor:zoom-in;min-height:0}.im img{display:block;width:100%;height:auto}figcaption{font-size:16px;font-weight:700;margin-top:8px}
+.fg{display:grid;gap:26px 30px;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));align-items:start;margin-bottom:26px}
+.cards{columns:2 420px;column-gap:36px}.cards article{break-inside:avoid;border-top:3px solid var(--blue);padding:12px 0 18px}.cards p{font-size:17px;margin-bottom:8px}.cards div{display:flex;flex-wrap:wrap;gap:6px}.ch{font-size:15px;padding:3px 10px;border:1px solid var(--line);border-radius:5px}.ch.k{background:#b52f15;color:#fff;border-color:#b52f15}
+dialog{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#fff;color:#14233a}dialog[open]{display:flex;flex-direction:column}dialog .bar2{display:flex;gap:8px;align-items:center;padding:8px 12px;background:var(--navy);flex:none}dialog button{background:#fff;color:#14233a;border-color:#fff}dialog .pan{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}dialog img{display:block;max-width:none;margin:auto}
+footer{background:var(--navy);color:#fff;padding-block:26px}
+.js .v{display:none}.js .v.on{display:block}
+@media(max-width:700px){body{font-size:17px}nav .w{flex-wrap:wrap;gap:0}nav a{padding:10px}.bar{grid-template-columns:1fr 4em}.bar>b:first-child{grid-column:1/-1}.trl{grid-template-columns:1fr}
+.stack thead{display:none}.stack tr{display:grid;padding-block:12px;border-bottom:1px solid var(--line)}.stack td{display:block;border:0;padding:3px 0}.stack td:first-child{font-size:19px}.stack td:not(:first-child)::before{content:attr(data-l) "　";color:var(--soft);font-weight:700;font-size:15px}}
+</style></head><body>
+<nav aria-label="四個部分"><div class="w"><a href="#home">總覽</a><a href="#ours">我方想法</a><a href="#partner">合作公司需求</a><a href="#rules">政府規定</a><a href="#plan">整合版</a></div></nav>
+<main>
+
+<div class="v" id="v-home">
+<div class="hero"><div class="w"><div class="t">
+<h1>露營車觀光平台計畫</h1>
+<p>以露營車當入口，研發多語 AI 客服、智慧調度與智慧驗車，先在合作公司驗證，再推廣給同業，並把國際旅客帶進台灣鄉鎮。</p>
+<p><strong>申請國科會 116 年度實務型研究計畫「跨域實作型」。學校須在 116 年 1 月 20 日（2027 年，星期三）前函送，校內截止會更早。</strong></p>
+</div>
+<svg viewBox="0 0 640 560" role="img" aria-label="我方想法、合作公司需求、政府規定三條路匯成一條，露營車開在整合後的路上">
+<circle cx="470" cy="112" r="58" fill="#fff3cf"/>
+<path d="M0 250Q70 130 150 170T300 120Q360 90 420 165T560 140Q610 120 640 160V330H0Z" fill="#5f8fc9"/>
+<path d="M0 280Q90 200 180 240T360 210Q450 180 520 235T640 220V360H0Z" fill="#2f66a8"/>
+<path d="M0 300Q160 262 320 290T640 285V560H0Z" fill="#123f7a"/>
+<g fill="none" stroke="#1b2230" stroke-width="46"><path d="M110 285C120 380 300 360 320 450"/><path d="M320 280V450"/><path d="M530 285C520 380 340 360 320 450"/></g>
+<path d="M294 420H346L470 560H170Z" fill="#1b2230"/>
+<g fill="none" stroke="#ffc93c" stroke-width="4" stroke-dasharray="15 12"><path d="M110 285C118 360 210 365 270 392"/><path d="M320 285V385"/><path d="M530 285C522 360 430 365 370 392"/></g>
+<g fill="#7d8ba0"><path d="M58 238h8v64h-8zM250 230h8v64h-8zM574 238h8v64h-8z"/></g>
+<g font-family="Noto Sans TC,sans-serif" font-weight="900" font-size="30" text-anchor="middle"><rect x="20" y="186" width="164" height="58" rx="7" fill="#fff"/><text x="102" y="226" fill="#14233a">我方想法</text><rect x="222" y="172" width="196" height="58" rx="7" fill="#e0452b"/><text x="320" y="212" fill="#fff">合作公司需求</text><rect x="456" y="186" width="164" height="58" rx="7" fill="#fff"/><text x="538" y="226" fill="#14233a">政府規定</text></g>
+<ellipse cx="320" cy="545" rx="118" ry="12" fill="#0b101a"/>
+<path d="M238 520h34v26h-34zM368 520h34v26h-34z" fill="#0b101a"/>
+<path d="M226 372Q226 350 250 350H390Q414 350 414 372V526H226Z" fill="#fff"/>
+<path d="M372 350H390Q414 350 414 372V526H384Z" fill="#d9e3f0"/>
+<rect x="268" y="340" width="62" height="11" rx="4" fill="#d9e3f0"/>
+<rect x="254" y="370" width="132" height="52" rx="8" fill="#2f66a8"/><path d="M262 414L300 376H324L286 416Z" fill="#8fbcff"/>
+<path d="M226 436H414V452H226Z" fill="#ffc93c"/>
+<rect x="264" y="462" width="112" height="40" rx="5" fill="#14233a"/><text x="320" y="492" font-family="Noto Sans TC,sans-serif" font-weight="900" font-size="28" text-anchor="middle" fill="#ffc93c">整合版</text>
+<path d="M234 464h16v34h-16zM390 464h16v34h-16z" fill="#e0452b"/><path d="M220 510H420V526H220Z" fill="#5b687c"/>
+</svg></div></div>
+<section><div class="w"><h2>四個部分，點進去看</h2><div class="g four">
+<a class="go" href="#ours"><h3>我方想法</h3>露營車只是入口，要研發出能推廣給整個產業的技術，讓學生、業者和鄉鎮都受惠。</a>
+<a class="go" href="#partner"><h3>合作公司需求</h3>賣車與租車系統串起來，排車、整備、通知、交車、記帳和客服都少靠人工。</a>
+<a class="go" href="#rules"><h3>政府規定</h3>資格、經費、技術成熟度、場域、學生實作與審查重點，以徵求公告為準。</a>
+<a class="go" href="#plan"><h3>整合版</h3>五項技術同時對上三邊要求，並分清楚哪些放進計畫、哪些由公司自己做。</a>
+</div></div></section>
+<section class="n"><div class="w"><h2>現在最需要團隊做的四件事</h2><ol class="st">
+<li><h3>確認校內截止日</h3>學校要彙整、核章後才能函送，實際可用時間比 1 月 20 日少。</li>
+<li><h3>定案主持人與共同主持人</h3>兩人要分屬不同領域或不同系所。</li>
+<li><h3>拿到合作文件</h3>合作意向書，以及設立（許可）登記證明影本。</li>
+<li><h3>把智慧驗車做到 TRL 4</h3>目前估在 TRL 3 到 4，公告要求至少 4。</li></ol></div></section>
+</div>
+
+<div class="v" id="v-ours">
+<section class="z"><div class="w"><h1>我方想法</h1><p>核心主張：露營車只是入口。計畫要研發出可以推廣的技術，讓更多業者、學生與鄉鎮受惠，而不是替一家公司寫一套系統。</p>
+<p class="s"><span class="b o">我方提出</span> 是我們自己提的構想；<span class="b q">延伸建議</span> 是用 AI 協助討論後補上的做法，還要團隊確認。</p></div></section>
+<section><div class="w"><h2>對研究計畫的想法</h2><div class="g">
+<div><h3>研發出一項技術</h3><span class="b o">我方提出</span><p>過去通過的案子，多半有明確的研發技術，能帶動更多人或整個產業提升。經費目標 500 萬元，產學合作與學生受惠都要更厚實。</p></div>
+<div><h3>取還車影像比對</h3><span class="b o">我方提出</span><p>取車拍一次、還車再拍一次，比對前後差異。各種租車業都能用，是最看好的技術。</p><span class="b q">延伸建議</span><p>露營車車身大，只拍前後左右四張不夠。分成固定拍攝站與手機引導拍攝兩版，AI 找差異，責任由人判定；再加上儀表板自動結算與雙方確認的照片紀錄。</p></div>
+<div><h3>串起觀光產業</h3><span class="b o">我方提出</span><p>從露營車連到民宿、飯店、餐飲、客製服務與體驗，讓更多產業受惠。</p><span class="b q">延伸建議</span><p>組成在地商家聯盟，用旅客的語言推薦路線，並記錄平台帶來多少客人。</p></div>
+<div><h3>台灣鄉鎮旅遊履歷</h3><span class="b o">我方提出</span><p>每位旅客有自己的帳號，打卡、上傳照片或到達指定地點就算完成，像遊戲一樣收集去過的地方。</p><span class="b q">延伸建議</span><p>以 368 個鄉鎮市區為單位，用定位、照片時間、商家 QR Code 與車輛軌跡交叉確認。</p></div>
+<div><h3>推動國際觀光</h3><span class="b o">我方提出</span><p>吸引世界各國旅客來台，提升露營產業的產值。</p><span class="b q">延伸建議</span><p>邀請觀光協會擔任第二家合作機構，協助找試點業者與辦說明會。</p></div>
+<div><h3>多語客服先行</h3><span class="b o">我方提出</span><p>各國客人從官方帳號詢問，問題多又雜，客服串接最優先。</p><span class="b q">延伸建議</span><p>AI 先答常見問題，查空車與訂單要讀真實資料；車損、退款、客訴或沒把握時轉真人。</p></div>
+</div></div></section>
+<section><div class="w"><h2>我方畫的系統設計圖</h2><p>點圖可以放大。這幾張是訪談前的設計；公司其實已有租車系統，最新架構以整合版為準。</p><div class="fg"><figure><button class="im" aria-label="放大：功能架構圖：客人、客服中心、租借系統、主機資料四層"><img src="fig/o-a4.webp" width="1600" height="1121" loading="lazy" alt="功能架構圖：客人、客服中心、租借系統、主機資料四層"></button><figcaption>功能架構圖：客人、客服中心、租借系統、主機資料四層</figcaption></figure><figure><button class="im" aria-label="放大：最早的構想：三個入口先進訊息中台，再分到四個模組"><img src="fig/o-first.webp" width="1210" height="738" loading="lazy" alt="最早的構想：三個入口先進訊息中台，再分到四個模組"></button><figcaption>最早的構想：三個入口先進訊息中台，再分到四個模組</figcaption></figure><figure><button class="im" aria-label="放大：初版系統總架構：現成軟體與需要開發的部分"><img src="fig/o-map.webp" width="1427" height="772" loading="lazy" alt="初版系統總架構：現成軟體與需要開發的部分"></button><figcaption>初版系統總架構：現成軟體與需要開發的部分</figcaption></figure><figure><button class="im" aria-label="放大：客人來訊流程：AI 先處理，難題轉真人"><img src="fig/o-flow.webp" width="1428" height="514" loading="lazy" alt="客人來訊流程：AI 先處理，難題轉真人"></button><figcaption>客人來訊流程：AI 先處理，難題轉真人</figcaption></figure><figure><button class="im" aria-label="放大：訂單狀態：從詢價到結算，含取消與扣押金"><img src="fig/o-order.webp" width="1428" height="284" loading="lazy" alt="訂單狀態：從詢價到結算，含取消與扣押金"></button><figcaption>訂單狀態：從詢價到結算，含取消與扣押金</figcaption></figure><figure><button class="im" aria-label="放大：檔期示意：同一台車、同一段時間只能有一張訂單"><img src="fig/o-cal.webp" width="1391" height="324" loading="lazy" alt="檔期示意：同一台車、同一段時間只能有一張訂單"></button><figcaption>檔期示意：同一台車、同一段時間只能有一張訂單</figcaption></figure></div></div></section>
+<section class="z"><div class="w"><h2>對公司系統的想法</h2><p>以下八點是訪談時向合作公司提出的方向。</p><ul class="st">
+<li><h3>零庫存預售</h3>車還在生產或運送途中，就能拿規格開賣，越接近到港越要提醒。</li>
+<li><h3>配備改裝與毛利試算</h3>報價時加減配備，馬上知道售價與毛利，不合適就調整。</li>
+<li><h3>賣車、租車循環</h3>賣出的車可以買回再出租；租過的客人也可能想買。</li>
+<li><h3>統一客戶資料</h3>買車、租車、詢問的人都是同一份客戶資料，才能追蹤與再行銷。</li>
+<li><h3>官網瀏覽追蹤</h3>知道客人看了哪些車、看幾次，再行銷才準。</li>
+<li><h3>多管道行銷自動化</h3>結合 FB、WhatsApp 等管道，依興趣推播。</li>
+<li><h3>客服對話全部留存</h3>LINE、WhatsApp 的往來都記到客戶身上。</li>
+<li><h3>老闆 AI 與分級權限</h3>老闆能掌握全部資料，其他人依層級看到自己該看的。</li></ul></div></section>
+<section><div class="w"><h2>整體架構守住八個原則</h2><ol>
+<li>一份資料只在一個地方建立，其他系統只引用。</li><li>一台車、一位客戶，從頭到尾只有一條紀錄。</li><li>部門、人員、車型、匯率等共用設定只有一份。</li><li>一個入口、一個帳號，每人只看到自己的系統。</li><li>權限分兩層：能進哪些系統，以及能看哪些資料。</li><li>老闆看的是同一份資料，不另外彙整。</li><li>所有對外接觸，最後都記到同一位客戶身上。</li><li>新功能都放進同一個入口，不再另做獨立系統。</li></ol></div></section>
+<section class="z"><div class="w"><h2>想法怎麼走到現在</h2><ol class="st">
+<li><h3>12 月 11 日</h3>從客服與租借系統開始，寫出初版系統分析；同日把計畫主軸拉高為可推廣的觀光平台，寫出主軸草稿。</li>
+<li><h3>12 月 14 日</h3>準備需求問卷、訪談手冊與需求規格書模板。</li>
+<li><h3>12 月 18 日</h3>畫出功能架構圖，並到公司訪談。</li>
+<li><h3>12 月 19 至 21 日</h3>整合公司提供的架構文件，確認賣車與租車都已有系統在用，重點改為串接。</li>
+<li><h3>12 月 23 日</h3>完成 72 項新增與加強功能的規劃，等公司確認。</li></ol></div></section>
+</div>
+
+<div class="v" id="v-partner">
+<section class="z"><div class="w"><h1>合作公司需求</h1><p>公司的主要業務是賣露營車，也經營露營車出租。最大的缺口是賣車與租車兩套系統的車輛、客戶、帳號互不相通，很多排車、通知與記帳工作還靠人工。</p><p class="s">整理自公司提供的四份文件與訪談。這是公開頁，公司名稱、內部網址與內部管理細節未列出。</p></div></section>
+<section><div class="w"><h2>已經有的系統，全部保留</h2><div class="two"><div><h3>賣車內部系統：11 套</h3><p>一次登入，進到入口網站之外的各套系統。</p><ul><li>經銷存：每台車從下單到收款</li><li>業務 CRM，另有測試中的簡化版</li><li>流程管理、車測管理、零件庫存</li><li>二手認證報價、外匯車進口報價</li><li>零用金申請、租車公司的記帳系統</li><li>工作助理：用 LINE 接單與回報</li></ul></div>
+<div><h3>租車系統：官網加後台</h3><p>官網有 9 個入口，後台有 12 個主選單、101 個功能連結。</p><ul><li>線上訂車、付款、會員卡與點數、線上報到</li><li>訂單、車隊排程、調度與維修</li><li>租金方案、動態定價、加購與配件庫存</li><li>據點、合作分潤、中英文網站內容</li><li>客服知識庫、通知排程、內部群組提醒</li><li>電子合約、車況紀錄與報表</li></ul></div></div></div></section>
+<section><div class="w"><h2>賣車內部系統的結構圖</h2><p>第一層是系統，第二層是每套的主要功能。點圖可以放大。</p><div class="fg"><figure><button class="im" aria-label="放大：賣車內部系統架構：一次登入，進到各套系統"><img src="fig/c-sales.webp" width="1308" height="990" loading="lazy" alt="賣車內部系統架構：一次登入，進到各套系統"></button><figcaption>賣車內部系統架構：一次登入，進到各套系統</figcaption></figure><figure><button class="im" aria-label="放大：系統之間的資料關係：車輛資料只有一份正本"><img src="fig/c-data.webp" width="1310" height="843" loading="lazy" alt="系統之間的資料關係：車輛資料只有一份正本"></button><figcaption>系統之間的資料關係：車輛資料只有一份正本</figcaption></figure></div><h3>第二層：每套系統的主要功能</h3><p class="s">紅色標示是最核心的功能。</p><div class="cards"><article><h3>經銷存</h3><p>每台車從下單、到港、報關、車測到賣出收款，一台車一筆</p><div><span class="ch k">車源總表</span><span class="ch k">車輛明細／報價／流程／成交</span><span class="ch">車輛流程總覽</span><span class="ch">原廠價格表</span><span class="ch">品牌公式設定</span><span class="ch">檔案匯入</span><span class="ch">匯入紀錄</span><span class="ch">上傳的 PDF</span><span class="ch">PI 信箱</span><span class="ch">權限總表</span><span class="ch">系統設定</span></div></article><article><h3>露營車業務 CRM</h3><p>客戶與名單管理，含賣車流程、獎金與 LINE 客服</p><div><span class="ch k">客戶資料管理</span><span class="ch k">名單總表</span><span class="ch k">賣車流程總覽</span><span class="ch">新增客戶／名單</span><span class="ch">批次匯入名單</span><span class="ch">銷售漏斗</span><span class="ch">風險客戶</span><span class="ch">主管提醒中心</span><span class="ch">VIP／售後總覽</span><span class="ch">經營與業務總覽</span><span class="ch">LINE 訊息中心</span><span class="ch">車源查詢</span><span class="ch">報價單／合約書／交車確認書</span><span class="ch">獎金填報與審核</span><span class="ch">系統參數設定</span></div></article><article><h3>業務 CRM 簡化版</h3><p>精簡版，業務只看四個入口；測試中</p><div><span class="ch k">今日工作</span><span class="ch k">公司行銷的交辦</span><span class="ch k">自主開發</span><span class="ch k">業務看板</span><span class="ch">業務 KPI</span><span class="ch">主管總覽</span><span class="ch">行銷專案</span><span class="ch">名單匯入與分派</span><span class="ch">離職客戶移交</span><span class="ch">聯絡規則</span></div></article><article><h3>流程管理</h3><p>算出每台車各階段的期限，變成每個人的待辦</p><div><span class="ch k">我的待辦</span><span class="ch">寄信紀錄</span><span class="ch">期限設定</span></div></article><article><h3>二手認證報價</h3><p>二手露營車的認證報價</p><div><span class="ch k">單車報價</span><span class="ch">里程更新</span><span class="ch">車輛資料庫</span><span class="ch">車輛清單／總覽</span><span class="ch">使用紀錄</span><span class="ch">配備管理</span></div></article><article><h3>車測管理</h3><p>到港的車自動列入，依車型產生車測文件</p><div><span class="ch k">車測車輛</span><span class="ch">掛案資料</span><span class="ch">宣告表</span><span class="ch">車輛資訊（車型規格）</span><span class="ch">公司與印章</span></div></article><article><h3>外匯車進口報價</h3><p>外匯車進口成本試算</p><div><span class="ch k">前台報價</span><span class="ch">報價紀錄</span><span class="ch">後台參數設定</span></div></article><article><h3>零件庫存</h3><p>訂購、到貨入庫、領料出庫，記到用在哪台車</p><div><span class="ch k">訂購紀錄</span><span class="ch k">出庫紀錄</span><span class="ch">車輛用料查詢</span><span class="ch">匯率與廠商</span></div></article><article><h3>零用金申請</h3><p>填單、主管審核、會計入帳、出納出帳</p><div><span class="ch k">我要申請</span><span class="ch k">待我處理</span><span class="ch">我的申請單</span><span class="ch">全部單據／月報</span><span class="ch">零用金餘額與現金流量</span><span class="ch">現金盤點</span><span class="ch">經手紀錄</span><span class="ch">申請進度總覽</span><span class="ch">設定</span></div></article><article><h3>記帳系統</h3><p>租車公司的銀行明細轉日記帳</p><div><span class="ch k">日記帳編輯</span><span class="ch">月報表</span><span class="ch">車籍</span><span class="ch">貸款</span></div></article><article><h3>工作助理</h3><p>員工用 LINE 接工作、回報，老闆用 AI 派工與查詢</p><div><span class="ch k">任務列表</span><span class="ch">LINE 接單與回報</span><span class="ch">AI 派工／查詢</span><span class="ch">每日提醒</span><span class="ch">設定</span></div></article><article><h3>系統入口</h3><p>登入後的首頁，共用設定與帳號的唯一管理處</p><div><span class="ch k">首頁系統字卡</span><span class="ch k">帳號管理</span><span class="ch">我的帳號</span><span class="ch">值班表</span><span class="ch">部門</span><span class="ch">車輛品牌車型</span><span class="ch">進口公司</span><span class="ch">共用匯率</span><span class="ch">銀行帳戶</span><span class="ch">系統信箱</span><span class="ch">登入活動觀測</span><span class="ch">問答中心</span><span class="ch">問題回報／操作錄影</span></div></article></div></div></section>
+<section><div class="w"><h2>租車系統的結構圖</h2><p>先看總覽，再看前台與後台各選單的功能。點圖可以放大。</p><div class="fg"><figure><button class="im" aria-label="放大：前後台系統架構總覽"><img src="fig/c-rent1.webp" width="1416" height="1933" loading="lazy" alt="前後台系統架構總覽"></button><figcaption>前後台系統架構總覽</figcaption></figure><figure><button class="im" aria-label="放大：前台：找車、訂車與閱讀資訊"><img src="fig/c-rent2.webp" width="1415" height="1935" loading="lazy" alt="前台：找車、訂車與閱讀資訊"></button><figcaption>前台：找車、訂車與閱讀資訊</figcaption></figure><figure><button class="im" aria-label="放大：前台：客服、會員與取車準備"><img src="fig/c-rent3.webp" width="1415" height="1935" loading="lazy" alt="前台：客服、會員與取車準備"></button><figcaption>前台：客服、會員與取車準備</figcaption></figure><figure><button class="im" aria-label="放大：前後台功能對照"><img src="fig/c-rent4.webp" width="1414" height="1933" loading="lazy" alt="前後台功能對照"></button><figcaption>前後台功能對照</figcaption></figure><figure><button class="im" aria-label="放大：後台：訂單、車隊與租務設定"><img src="fig/c-rent5.webp" width="1414" height="1932" loading="lazy" alt="後台：訂單、車隊與租務設定"></button><figcaption>後台：訂單、車隊與租務設定</figcaption></figure><figure><button class="im" aria-label="放大：後台：會員、合作與官網內容"><img src="fig/c-rent6.webp" width="1414" height="1933" loading="lazy" alt="後台：會員、合作與官網內容"></button><figcaption>後台：會員、合作與官網內容</figcaption></figure><figure><button class="im" aria-label="放大：後台：客戶通知、內部提醒與合約"><img src="fig/c-rent7.webp" width="1414" height="1932" loading="lazy" alt="後台：客戶通知、內部提醒與合約"></button><figcaption>後台：客戶通知、內部提醒與合約</figcaption></figure></div></div></section>
+<section class="z"><div class="w"><h2>公司希望新增的功能</h2><div class="g">
+<div><h3>租車營運</h3><ul><li>智慧調度，選擇性開放甲租乙還</li><li>依據點與車款庫存自動調價</li><li>訂單排程最佳化，減少人工移單</li><li>依下一張訂單自動產生整備任務</li><li>備品庫存預測與採購建議</li><li>有高等級空車時，幫舊客戶免費升等</li><li>訂單與特殊需求自動通知據點</li><li>依會員週期與偏好安排個人化行銷</li></ul></div>
+<div><h3>賣車與租車共用</h3><ul><li>賞車、業務預約、取還車一起排時段</li><li>依各據點值班人力決定能接幾組</li><li>車輛、客戶、帳號合成一份</li><li>客戶歸公司，業務異動時可移交</li><li>一頁看全公司經營狀況</li><li>名單自動分派、售後保養提醒</li><li>進口流程自動派工</li><li>外匯車併入主系統、舊畫面改版</li></ul></div>
+<div><h3>記帳</h3><ul><li>銀行明細匯入並自動分類</li><li>貸款本金、利息與期數自動更新</li><li>輸入車牌就看到單車損益</li><li>月報自動比較，指出差異來源</li><li>多張憑證一次掃描，由人核對</li></ul></div></div></div></section>
+<section><div class="w"><h2>交車系統：從訂單成立到出發共 11 步</h2><ol class="st"><li><h3>1 訂單成立</h3>自動帶入租車訂單</li><li><h3>2 備車</h3>技術部逐項勾選並拍照</li><li><h3>3 照片檢查</h3>AI 對照標準照，不合格就重拍</li><li><h3>4 營運檢查</h3>營運部確認或退回</li><li><h3>5 線上報到</h3>前一天發連結，產生 QR Code</li><li><h3>6 簽約</h3>核對駕駛資格，平板簽名</li><li><h3>7 交車教學</h3>依經驗與車型給專屬教學</li><li><h3>8 交鑰匙</h3>員工按下確認</li><li><h3>9 自主點交</h3>客人對照照片確認車況</li><li><h3>10 出發</h3>最後確認、收回平板</li><li><h3>11 出發後問答</h3>AI 依知識庫與車輛配備回答</li></ol></div></section>
+<section class="n"><div class="w"><h2>公司已備好的素材，是計畫的重要資產</h2><div class="g"><div><span class="big">94 項</span>交車教學項目，來自操作影片</div><div><span class="big">84 張</span>答案本知識卡，標示適用車輛</div><div><span class="big">165 題</span>由 87 段真實對話拆出，已做 AI 模擬回答</div><div><span class="big">11 模組</span>交車前教學大綱，約 29 分鐘</div></div></div></section>
+<section><div class="w"><h2>公司標示「待決定」的事與我方建議</h2><table class="stack"><thead><tr><th>待決定</th><th>我方建議</th></tr></thead><tbody>
+<tr><td>獨立系統或放進租車後台</td><td>現場用平板專用畫面，資料都用租車系統現有的那一份</td></tr><tr><td>訂單改期、取消如何同步</td><td>以租車系統訂單為準：改期重算期限，換車重開清單，取消就關閉任務</td></tr><tr><td>點交時發現車損</td><td>照片並排，員工當場判定並寫進合約車況；影響安全就換車</td></tr><tr><td>駕駛資格由誰確認</td><td>系統先查資料是否齊全，員工核對證件後做最後確認</td></tr><tr><td>教學用哪個版本</td><td>有測驗的版本，考 3 題安全題並留下紀錄</td></tr><tr><td>緊急狀況誰接手</td><td>依值班表通知，逾時就通知下一位與主管</td></tr><tr><td>還車要不要自動化</td><td>要，排在交車上線之後，沿用同一套清單與照片</td></tr></tbody></table></div></section>
+</div>
+
+<div class="v" id="v-rules">
+<section class="z"><div class="w"><h1>政府規定</h1><p>國科會「116 年度技專校院與私立大學校院實務型研究專案計畫」。主題不限領域，分兩類；我們走<strong>跨域實作型</strong>。</p><p><a href="https://www.nstc.gov.tw/spu/ch/list/6ed7d9f7-3a48-41dd-8f0f-4f675454ff51">國科會官方說明與公告下載</a></p><p class="s">以下是重點整理，正式內容以公告原文為準。</p></div></section>
+<section class="n"><div class="w"><h2>四個不能錯過的數字</h2><div class="g"><div><span class="big">1 月 20 日</span>116 年（2027 年）星期三前，由學校備函送達國科會</div><div><span class="big">500 萬元</span>跨域實作型每件每年核定上限原則；一般研究型為 100 萬元</div><div><span class="big">TRL 4</span>技術成熟度最低要求，或概念已在研發環境驗證</div><div><span class="big">1 年</span>116 年 8 月 1 日開始執行，以 1 年為限</div></div></div></section>
+<section><div class="w"><h2>誰可以申請</h2><div class="g">
+<div><h3>學校</h3><p>國科會專題研究計畫受補助機構，且為技專校院或私立大學校院。</p></div>
+<div><h3>主持人</h3><p>任職於上述學校，並符合專題研究計畫作業要點第三點。兩類至多各提 1 件，但只能執行 1 件，以跨域實作型優先。</p></div>
+<div><h3>共同主持人</h3><p>至少一位，與主持人分屬不同領域或不同系所。同一科系所時，要寫明不同專長，由審查小組認定。屬第三點第二至六款資格者，要附有效聘書。</p></div>
+<div><h3>合作機構</h3><p>至少一家依我國法律設立登記的法人、企業、醫事或非營利機構等；企業不得為陸資或陸資投資。要提供實作場域與設備，場域不得在陸港澳。</p></div></div></div></section>
+<section class="z"><div class="w"><h2>跨域實作型審查七大重點</h2><ol><li>針對合作機構的瓶頸或痛點，提出具體研究議題與可落地的方案。</li><li>跨域團隊專長符合需求，分工與協作機制明確。</li><li>技術有實務應用性，至少達 TRL 4 或概念於研發環境驗證，並能在執行期間導入場域測試。</li><li>合作機構提供場域，供方案驗證與學生現場實作。</li><li>有可驗證的工作指標、成效指標、預期成果與產業效益。</li><li>說明人才培育規劃，學生須參與現場實作、場域驗證或企業實習。</li><li>規劃成果落地、技術複製或擴散，包含專利智財、技轉授權與產業擴散的可行性。</li></ol><p>審查分初審與複審；通過初審後，由計畫主持人到場簡報。</p>
+<h3>一般研究型看三點</h3><p>實務應用性、技術升級潛力或新穎性；有目標使用者與可行方案；實作人才培育成果。</p></div></section>
+<section><div class="w"><div class="two"><div><h2>經費怎麼用</h2><ul><li>依專題研究計畫作業要點編列。</li><li>可編學生實作或實習費，工作要與研究、場域驗證或技術導入相關。</li><li><strong>不得購買合作機構的產品、設備或材料。</strong>只有專屬、獨家且無替代品，或確有必要並能證明時，才可敘明理由，經校內專案核准。</li><li>國科會可主動增核主持人與跨域實作型共同主持人的研究主持費。</li></ul></div>
+<div><h2>執行期間要做什麼</h2><ul><li>配合期中、期末管考審查會議與實地查訪。</li><li>研發成果（含專利申請）登錄 STRIKE 系統。</li><li>涉及研究倫理者，附上審查相關文件。</li><li>核定後計入主持人的計畫件數，共同主持人不計。</li><li>專案計畫<strong>沒有申覆機制</strong>。</li></ul></div></div></div></section>
+<section class="z"><div class="w"><h2>申請文件</h2><ul class="todo"><li>線上完成的研究計畫書</li><li>學校彙整並核章的申請名冊 1 式 1 份</li><li>合作機構的合作意向書</li><li>合作機構的設立（許可）登記證明影本</li><li>需要時：聘書、研究倫理審查相關文件</li></ul>
+<h3>有問題問誰</h3><p>跨域實作型審查與行政：國科會產學及園區業務處 (02) 2737-7932；專案辦公室 (02) 2365-0018 分機 33、67。線上系統操作：0800-212-058。</p></div></section>
+<section><div class="w"><h2>公告以外，做這個題目還會碰到的法規</h2><p>這三項不是公告條文，是依我們的做法提醒團隊查證。</p><div class="g"><div><h3>小客車租賃業</h3><p>把小客車或小客貨兩用車租給他人自行使用，屬「小客車租賃業」，須取得營業執照。請合作公司確認並提供證明。見<a href="https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=K0040003">汽車運輸業管理規則</a>第 2、4、5 條。</p></div><div><h3>個人資料</h3><p>證件、對話、位置與車輛軌跡都可能是個資。蒐集前要說清楚用途並取得同意，也要訂好保存期限與查看權限。</p></div><div><h3>研究倫理</h3><p>旅客問卷、訪談與位置分析，可能需要倫理審查。請先問校內承辦單位，時程要算進去。</p></div></div></div></section>
+</div>
+
+<div class="v" id="v-plan">
+<section class="z"><div class="w"><h1>整合版</h1><p><strong>研發一套「觀光租賃 AI 服務、智慧驗車與在地產業串聯」的共通平台。</strong>先在合作公司完成場域驗證，再透過觀光協會推廣到同業，最後以一條試點路線連結鄉鎮商家。</p><p class="s">這是給團隊討論的草案。目標值與經費是建議值，拿到合作公司的基準數據後再定案。</p>
+<h3>題目候選</h3><ul><li>以露營車為入口之 AI 觀光服務平台：多語服務、智慧驗車與鄉鎮產業串聯之研發與場域驗證</li><li>生成式 AI 與電腦視覺驅動之觀光租賃業數位轉型：從智慧驗車到在地觀光生態</li><li>跨域 AI 智慧觀光租賃平台之研發與產業擴散：以露營車串聯台灣鄉鎮觀光</li></ul></div></section>
+<section><div class="w"><h2>計畫三層架構圖</h2><p>從服務旅客，到智慧驗車，再到帶動鄉鎮產業。</p><figure><button class="im" aria-label="放大：三層平台與五項技術"><img src="fig/p-layers.webp" width="1476" height="976" loading="lazy" alt="三層平台與五項技術"></button><figcaption>三層平台與五項技術</figcaption></figure></div></section>
+<section><div class="w"><h2>五項技術，同時對上三邊的要求</h2><table class="stack"><thead><tr><th>技術</th><th>合作公司要解決的</th><th>我方的想法</th><th>對應審查重點</th></tr></thead><tbody id="m"></tbody></table></div></section>
+<section class="n"><div class="w"><h2>先分清楚：哪些放進計畫，哪些由公司自己做</h2><p>公司系統共有 72 項新增與加強，不能全部塞進一年期的研究計畫。這是我們建議的切法，請團隊確認。</p><div class="g"><div><h3>計畫內完整做</h3><ul><li>多語 AI 客服代理</li><li>資源調度引擎</li><li>智慧驗車模組</li></ul><p class="s">在合作公司場域導入前後比較，並讓 3 至 5 家同業試用部分技術。</p></div><div><h3>計畫內只做試點</h3><ul><li>鄉鎮旅遊護照</li><li>在地商家聯盟與 AI 行程代理</li></ul><p class="s">一條路線、3 至 5 個鄉鎮、約 30 家商家。全台推廣列為後續規劃。</p></div><div><h3>公司系統整合，另案進行</h3><ul><li>賣車、CRM、零庫存看板</li><li>記帳、貸款、零用金</li><li>單一登入與老闆總覽</li></ul><p class="s">屬公司日常營運，不列為研究經費用途；完成後可提供計畫需要的資料介面。</p></div></div></div></section>
+<section><div class="w"><h2>三項技術的起點還沒到 TRL 4，要先補</h2><p>橫條是申請時估計的成熟度，到結案目標。虛線是公告要求的 TRL 4。</p><div id="t"></div><p><strong>建議：</strong>送件前先完成智慧驗車的比對示範。旅遊護照與商家聯盟定位為試點應用，不當成主要技術來主張；若要列入核心，也要先做出研發環境的驗證。</p></div></section>
+<section class="z"><div class="w"><h2>訪談之後，原本的草稿要改三處</h2><div class="g"><div><h3>不重做租車系統</h3><p>主軸草稿寫在訪談之前，把檔期寫成人工管理。公司其實已有官網與排程後台，所以研究重點改為在上面加「建議與決策」，不是重建一套。</p></div><div><h3>用真實素材當起點</h3><p>84 張知識卡、165 個真實問題與 94 項教學，可直接當多語客服的測試基礎，讓 TRL 4 的說法更有依據。</p></div><div><h3>驗車接進交車流程</h3><p>備車拍照、標準照與客人點交，本來就在公司的 11 步裡。取車照片從這裡取得，還車再拍一次，就能比對。</p></div></div></div></section>
+<section><div class="w"><h2>系統架構：一個入口、一份車輛、一份客戶</h2><div class="arch"><div><p class="a"><strong>旅客與客人</strong>官網、LINE、FB、WhatsApp、旅遊護照</p></div><div><p class="r"><strong>AI 服務層</strong>多語客服、行程代理、緊急通知、轉真人</p><p class="r"><strong>智慧驗車</strong>備車、取車、還車照片與結算</p><p class="r"><strong>調度引擎</strong>排車、調度與定價建議，人員確認</p></div><div><p><strong>賣車系統</strong>經銷存、CRM、進口流程、二手報價</p><p><strong>租車系統</strong>官網、訂單、排程、據點、會員</p><p><strong>財務與工作</strong>記帳、零用金、工作清單</p></div><div><p class="a"><strong>共用資料</strong>帳號、車輛、客戶、知識庫各只有一份；老闆總覽直接讀取</p></div></div><p class="s" style="margin-top:12px">黃色是共用入口與資料，紅色是研究計畫的技術，藍色是公司現有系統。</p></div></section>
+<section><div class="w"><h2>公司系統整合後的架構圖</h2><p>左圖藍底是這次新增的部分；右圖用 ★ 標出我方建議、● 標出公司提出的需求。點圖可以放大。</p><div class="fg"><figure><button class="im" aria-label="放大：整合後的整體架構：一個入口、一份車輛、一份客戶"><img src="fig/p-arch.webp" width="1312" height="1145" loading="lazy" alt="整合後的整體架構：一個入口、一份車輛、一份客戶"></button><figcaption>整合後的整體架構：一個入口、一份車輛、一份客戶</figcaption></figure><figure><button class="im" aria-label="放大：誰提出的一眼看懂：★ 我方建議、● 公司提出"><img src="fig/p-marked.webp" width="1312" height="1222" loading="lazy" alt="誰提出的一眼看懂：★ 我方建議、● 公司提出"></button><figcaption>誰提出的一眼看懂：★ 我方建議、● 公司提出</figcaption></figure></div></div></section>
+<section class="z"><div class="w"><h2>場域由內往外擴散</h2><table class="stack"><thead><tr><th>範圍</th><th>對象</th><th>做什麼</th></tr></thead><tbody><tr><td>主場域</td><td>合作公司（合作機構一）</td><td>提供車輛、營業據點、客服作業與學生實作場地；五項技術都在這裡驗證</td></tr><tr><td>擴散試點</td><td>協會推薦的 3 至 5 家業者（露營車、營區、機車或單車出租）</td><td>協會為擬邀的合作機構二，出具意向書並辦說明會；導入多語客服與手機版驗車</td></tr><tr><td>生態試點</td><td>一條路線上的 3 至 5 個鄉鎮、約 30 家民宿、餐飲、體驗與補給業者</td><td>旅遊護照、商家聯盟與導客紀錄</td></tr></tbody></table><p>推廣工具包含標準部署、多語知識庫範本與導入手冊，目標是新業者兩週內上線。公司提供場域，協會負責擴散，兩個角色在計畫書中分開寫清楚。</p></div></section>
+<section><div class="w"><div class="two"><div><h2>團隊分工</h2><ul><li><strong>計畫主持人（待定）：</strong>觀光休閒、應用外語或企管領域。負責痛點、跨文化服務、場域協調與人才培育。</li><li><strong>共同主持人（我方）：</strong>資訊系統。負責平台架構、AI 客服、調度、護照與聯盟系統。</li><li><strong>共同主持人（建議增加）：</strong>電腦視覺或 AI。負責智慧驗車。</li></ul><p>每兩週開一次跨域工作會議，每月到場域檢討一次。</p></div><div><h2>學生實作</h2><ul><li><strong>系統開發組（資管、資工）：</strong>開發客服、調度與護照。</li><li><strong>AI 視覺組（資工、電機）：</strong>拍攝標註、訓練與測試驗車模型。</li><li><strong>服務與在地組（觀光、應外）：</strong>多語知識庫、出入庫與客服、商家訪查、旅客問卷。</li></ul><p>成果轉成一門課程模組，並規劃暑期或學期實習。</p></div></div></div></section>
+<section class="z"><div class="w"><h2>成效目標</h2><table class="stack"><thead><tr><th>面向</th><th>指標</th><th>結案目標（建議值）</th></tr></thead><tbody id="k"></tbody></table></div></section>
+<section><div class="w"><h2>500 萬元怎麼配</h2><p>單位為新臺幣萬元。實際科目依國科會規定編列；研究主持費是否另計，請向研發處確認。</p><div id="b"></div><p><strong>這筆錢不能拿來買合作公司的產品、設備或服務。</strong></p></div></section>
+<section class="z"><div class="w"><h2>一年的執行順序</h2><ol class="st"><li><h3>送件前</h3>完成客服查檔期與驗車比對示範；拿到意向書與基準數據。</li><li><h3>上半年（116 年 8 月起）</h3>多語客服與調度在合作公司導入，同時累積驗車影像。</li><li><h3>下半年（117 年 2 月起）</h3>驗證驗車模型，推廣到同業，並在試點路線測試護照與聯盟。</li><li><h3>結案（117 年 7 月底）</h3>整理成效、技轉、專利申請、論文與後續推廣規劃。</li></ol></div></section>
+<section><div class="w"><h2>十二個月的時程圖</h2><p>期中、期末管考與實地查訪日期，以國科會通知為準。</p><figure><button class="im" aria-label="放大：執行時程：116 年 8 月至 117 年 7 月"><img src="fig/p-gantt.webp" width="1474" height="718" loading="lazy" alt="執行時程：116 年 8 月至 117 年 7 月"></button><figcaption>執行時程：116 年 8 月至 117 年 7 月</figcaption></figure></div></section>
+<section><div class="w"><h2>風險與做法</h2><table class="stack"><thead><tr><th>風險</th><th>做法</th></tr></thead><tbody><tr><td>範圍太大，一年做不完</td><td>前三項完整做，後兩項只做一條路線</td></tr><tr><td>影像比對準確度不足</td><td>先用固定拍攝累積資料，再推手機版；一律保留人工複核</td></tr><tr><td>市面已有驗車產品</td><td>先做專利與產品檢索，再決定差異點；公開細節前先談好智財安排</td></tr><tr><td>租車系統資料拿不到</td><td>最先確認資料介面或程式，以及原開發團隊窗口</td></tr><tr><td>旅客位置與證件涉及個資</td><td>取得明確同意，限定用途與保存期限，依規定送倫理審查</td></tr><tr><td>在地商家不願參加</td><td>由協會招募，前期免費，用導客數據說服</td></tr></tbody></table></div></section>
+<section><div class="w"><h2>三張流程圖看懂系統怎麼動</h2><p>賣車、租車、客服各一張。點圖可以放大。</p><div class="fg"><figure><button class="im" aria-label="放大：賣車流程：從原廠下單到再次出售"><img src="fig/p-sell.webp" width="1310" height="795" loading="lazy" alt="賣車流程：從原廠下單到再次出售"></button><figcaption>賣車流程：從原廠下單到再次出售</figcaption></figure><figure><button class="im" aria-label="放大：租車流程：一張訂單帶動後面所有工作"><img src="fig/p-rent.webp" width="1311" height="940" loading="lazy" alt="租車流程：一張訂單帶動後面所有工作"></button><figcaption>租車流程：一張訂單帶動後面所有工作</figcaption></figure><figure><button class="im" aria-label="放大：客服流程：先看緊不緊急，再決定由 AI 或真人處理"><img src="fig/p-service.webp" width="1311" height="1074" loading="lazy" alt="客服流程：先看緊不緊急，再決定由 AI 或真人處理"></button><figcaption>客服流程：先看緊不緊急，再決定由 AI 或真人處理</figcaption></figure></div></div></section>
+<section class="z"><div class="w"><h2>公司系統：72 項新增與加強功能</h2><p>現有功能全部保留。可直接做 39 項、有前提 21 項、分段開放 12 項。租車與交車的功能，都要先取得租車系統的資料介面或程式。</p><div id="fs"></div><p id="ct" aria-live="polite"></p><div id="fl"></div></div></section>
+<section><div class="w"><h2>功能分三階段上線</h2><div class="g"><div><h3>一、串資料、補漏洞</h3><ul><li>車輛與客戶各合成一份，單一登入</li><li>工作集中、名單分派、預售看板</li><li>客製需求、整備任務與據點通知</li><li>銀行明細、貸款本息、憑證管理</li><li>統一收件匣、知識庫、AI 擬稿與翻譯</li></ul></div><div><h3>二、自動安排</h3><ul><li>老闆總覽、來店預約與人力排程</li><li>規格頁、瀏覽追蹤、毛利試算</li><li>排程最佳化、甲租乙還、動態定價建議</li><li>交車系統 11 步</li><li>單車損益、月報分析、AI 答簡單問題</li></ul></div><div><h3>三、主動經營</h3><ul><li>老闆 AI、客戶意願判讀、依興趣推播</li><li>動態定價自動調整、移車優惠</li><li>會員個人化行銷</li><li>還車照片比對</li><li>AI 查檔期、價格與訂單</li></ul></div></div><p style="margin-top:20px"><strong>要協調的地方：</strong>還車比對、AI 查檔期在公司順序裡排第三階段，卻是研究計畫的核心，建議提前並由計畫先做示範版。</p></div></section>
+<section class="z"><div class="w"><h2>系統怎麼串</h2><div class="two"><table><thead><tr><th>資料</th><th>以哪裡為準</th></tr></thead><tbody><tr><td>車輛</td><td>經銷存</td></tr><tr><td>客戶</td><td>業務 CRM</td></tr><tr><td>會員等級與點數</td><td>租車系統</td></tr><tr><td>租車訂單、排程、據點</td><td>租車系統</td></tr><tr><td>貸款與收支</td><td>記帳系統</td></tr><tr><td>帳號、值班表、匯率</td><td>系統入口</td></tr><tr><td>工作</td><td>工作助理</td></tr><tr><td>知識庫</td><td>自動化客服</td></tr></tbody></table>
+<table><thead><tr><th>發生什麼事</th><th>系統接著做</th></tr></thead><tbody><tr><td>原廠確認訂單</td><td>建立車輛、上架規格頁、產生進口待辦</td></tr><tr><td>客人看車或詢問</td><td>建立名單、分派業務</td></tr><tr><td>租車訂單成立或改期</td><td>重新排車，更新整備、備品與人力，通知據點</td></tr><tr><td>還車完成</td><td>更新里程車況，產生保養與應收，更新二手報價</td></tr><tr><td>收款、維修、貸款扣款</td><td>歸到車輛，更新單車損益</td></tr><tr><td>租客想買車</td><td>轉成購車名單，附租車紀錄</td></tr></tbody></table></div></div></section>
+<section class="n"><div class="w"><h2>送件前待辦</h2><div class="two"><ul class="todo"><li>向研發處確認校內截止日</li><li>確定主持人與 AI 視覺共同主持人</li><li>取得合作公司意向書與登記證明，確認不是陸資</li><li>取得觀光協會意向書與立案證明</li><li>確認小客車租賃業營業執照</li></ul><ul class="todo"><li>公司提供詢問量、回覆時間、車輛數、出租天數與糾紛件數</li><li>選定試點路線與鄉鎮</li><li>完成 TRL 4 示範並錄製影片</li><li>完成專利前案初步檢索</li><li>撰寫計畫書並完成線上申請</li></ul></div></div></section>
+</div>
+</main>
+<dialog id="zm" aria-label="放大圖片"><div class="bar2"><button id="zc">關閉</button><button id="zo">縮小</button><button id="zi">放大</button></div><div class="pan"><img id="zp" alt=""></div></dialog>
+<footer><div class="w">整理日期 2026 年 12 月 31 日。整合版為團隊討論草案，政府規定以國科會公告原文為準。　<a href="../" style="color:#ffc93c">其他參考資料</a></div></footer>
+<script>{
+const $=q=>document.querySelector(q),A=q=>[...document.querySelectorAll(q)];
+const M=[["多語 AI 客服代理","兩邊客服訊息要集中；AI 擬稿、翻譯，再逐步自動回答","各國旅客用自己的語言詢問；AI 先答，難題轉真人","1 痛點、3 技術、5 指標"],
+["資源調度引擎","減少人工移單；智慧調度、甲租乙還、動態定價","一台車同一時段只有一張訂單；空車與訂單都查真實資料","1 痛點、3 技術、5 指標"],
+["智慧驗車模組","備車照片由 AI 檢查，客人對照照片點交，還車想自動化","取還車影像比對，適用各種租車業","3 技術、4 場域、7 專利與技轉"],
+["鄉鎮旅遊護照","公司未提出；可接上會員經營與回租","旅客收集去過的台灣鄉鎮，留下旅遊履歷","5 產業效益、7 擴散"],
+["在地商家聯盟與行程代理","公司未提出；可延伸現有合作優惠與分潤功能","串起民宿、餐飲與體驗，讓更多產業受惠","5 產業效益、7 擴散"]];
+const K=[["技術","AI 自動解決率","至少 60%，涵蓋 5 種語言以上"],["技術","首次回覆時間","1 分鐘內"],["技術","重複出租","0 件"],["技術","車損偵測召回率（人工複核後）","至少 85%"],["技術","還車結算時間","減少 50%"],["產業","導入租賃業者","至少 4 家，含合作公司"],["產業","在地商家與試點鄉鎮","至少 30 家、3 至 5 個鄉鎮"],["產業","國際旅客服務與滿意度","至少 3,000 人次、4.3 分（滿分 5 分）"],["產業","平台導客交易","至少 500 筆"],["產業","護照用戶","至少 1,000 人，外籍占 30% 以上"],["產業","產業說明會","至少 2 場、50 家業者"],["產學","技術移轉與專利申請","技轉 1 至 2 件、專利至少 1 件"],["人才","學生參與與現場實作","至少 15 人、累計 2,000 人時"],["人才","課程與實習留用","1 門課程模組、至少 3 人"],["學術","論文與開放資料集","2 至 3 篇、1 份"]];
+const tb=(id,L,d)=>$(id).innerHTML=d.map(r=>'<tr>'+r.map((c,i)=>`<td data-l="${L[i]}">${c}</td>`).join('')+'</tr>').join('');
+tb('#m',['技術','公司要解決','我方想法','審查重點'],M);tb('#k',['面向','指標','目標'],K);
+A('table.stack').forEach(t=>{const h=[...t.tHead.rows[0].cells].map(c=>c.textContent);[...t.tBodies[0].rows].forEach(r=>[...r.cells].forEach((c,i)=>c.dataset.l??=h[i]))});
+$('#b').innerHTML=[["人事與學生實作實習",210,42],["場域驗證與擴散",100,20],["設備",90,18],["雲端與 AI 服務",70,14],["專利、論文與其他",30,6]].map(r=>`<div class="bar"><b>${r[0]}</b><i style="width:${r[2]/42*100}%"></i><b>${r[1]}</b></div>`).join('');
+$('#t').innerHTML=[["多語 AI 客服",4,7],["資源調度引擎",4,7],["智慧驗車模組",3,6],["鄉鎮旅遊護照",3,6],["商家聯盟與行程代理",3,6]].map(([n,a,z],i)=>`<div class="trl"><b>${n}</b><div class="trk"><i class="${a<4?'low':''}" style="left:${(a-1)/7*100}%;width:${(z-a+1)/7*100}%">TRL ${i==2?'3–4':a} 到 ${z}</i></div></div>`).join('');
+// 欄位：系統、功能、做什麼、價值、程度、前提、來源
+const F=[
+["全公司共用", "租車後台併入單一登入", "租車後台改用同一個帳號，據點範圍與角色權限一起管理", "一人一個帳號，離職時一次停用全部系統", "有前提", "租車系統要能改用共同的登入", "公司"],
+["全公司共用", "外部夥伴個人帳號", "每位外部夥伴各有帳號，只看得到授權的頁面", "查得到是誰操作", "可直接做", "", "公司"],
+["全公司共用", "匯率自動取得", "每天自動帶入匯率；每台車記住成交時的匯率，之後不再變動", "匯率變動不會再影響已售車的毛利", "可直接做", "", "公司"],
+["全公司共用", "老闆經營總覽", "一頁看全公司在庫、在途、成交、租車營收、待收款，並追蹤各項成效數字；先列出今天要處理的事，例如快到港還沒賣的車、沒人跟進的客戶。點數字就看到明細", "老闆不用逐套查，也不用等人彙整", "有前提", "賣車、租車、記帳先串接", "雙方"],
+["全公司共用", "老闆 AI", "用一句話查各系統，例如「這個月哪台車賺最多」，回答時附上資料來源，每個人只查得到自己權限內的資料；要派工時，先給老闆確認再送出", "臨時想知道的事，馬上有答案", "分段開放", "先訂好哪些資料可以給 AI；先做查詢，再開放派工", "我方"],
+["全公司共用", "各系統的工作集中", "進口流程、整備、調度、維修、預約、客服轉派，都變成負責人的待辦；逾時沒接或沒完成，自動提醒本人與主管", "員工只看一個地方，主管看得到誰卡住", "可直接做", "各類工作的時限由主管設定", "我方"],
+["全公司共用", "主管派工", "增加主管角色，可以派工、驗收自己部門的工作", "不必每件事都經過老闆", "可直接做", "", "公司"],
+["全公司共用", "依人力開放時段", "依各據點值班人力，以及賞車、交車、還車各要多少時間與人手，算出每個時段還能接幾組。取還車優先，剩下的才開放賞車；有人請假或某時段太滿，提前通知主管", "不會多組客人同時到店、人手不足", "有前提", "值班表要隨時更新，並提供每種到店事項的標準時間", "公司"],
+["全公司共用", "線上預約與改期", "客人自己選時段，業務也能替客人預約，看到的都是剩餘時段；前一天自動提醒，改期後原時段立刻釋出", "客人少等待，業務不用來回確認時間", "可直接做", "", "公司"],
+["賣車", "零庫存預售看板", "列出生產中、在途、到港但還沒賣出的車，越接近到港越醒目；旁邊列出看過或問過同款的客人，可以直接交給業務跟進", "提高到港前售出比例，減少庫存", "可直接做", "「看過同款的客人」要等瀏覽追蹤上線", "我方"],
+["賣車", "配改裝毛利試算", "報價時加減配備、改裝與零件，馬上重算售價與毛利；成本資料依權限顯示", "當場就能報價，條件有變也能馬上調整", "有前提", "先建好配備、改裝、零件的成本", "我方"],
+["賣車", "原廠取消訂單", "取消後，一次處理這台車的報價、訂金、待辦與上架狀態，並通知負責業務", "不會繼續賣一台已取消的車", "可直接做", "", "公司"],
+["賣車", "多人同時編輯", "多人可以同時改同一台車的不同欄位；改到同一欄時，提示是誰改的", "不用互相等", "可直接做", "", "公司"],
+["賣車", "兩版共用同一份客戶", "簡化版不再用複製的資料，業務一更新，主管立刻看到", "不用重複登打，狀況一致", "可直接做", "", "公司"],
+["賣車", "客戶資產公司化", "客戶屬於公司，業務是負責人；對話、報價、來店與合約都留在客戶身上。業務離職停用帳號時，名下客戶與待辦自動進入移交清單，由主管指定接手人", "人員異動時服務不中斷，主管掌握每位客戶的狀況", "有前提", "業務要用公司帳號聯絡客人；私人帳號的對話，系統收不到", "公司"],
+["賣車", "名單自動分派", "依品牌、值班與業務手上的案量，自動分配新名單；太久沒聯絡就收回重派", "新名單更快有人跟進", "可直接做", "分派規則由主管設定", "公司"],
+["賣車", "客戶意願判讀", "AI 讀對話與瀏覽紀錄，標出購買意願、在意的條件與建議的下一步", "業務先聯絡最可能成交的客人", "分段開放", "先給業務參考，不自動改客戶分級", "公司"],
+["賣車", "租客轉購車名單", "租過多次、或在對話中問到買車的租客，自動列入購車名單，並附上租車紀錄", "把租車變成試車，多一個成交來源", "有前提", "兩邊的客戶先合成一份", "雙方"],
+["賣車", "主管儀表板", "一頁看每位業務的名單、聯絡進度、報價、成交與逾期", "主管不用逐一詢問", "可直接做", "", "公司"],
+["賣車", "售後保養提醒", "依交車日與車型，自動提醒客人回來保養，並記錄維修與用料", "增加售後營收，提高回購機會", "有前提", "提供各車型的保養週期", "雙方"],
+["賣車", "車輛規格頁", "原廠規格進來就能上架，標示生產中、在途或現車，賣出後自動下架；客人可以直接詢問或預約賞車", "提早開始賣，不用等車到港", "可直接做", "放在哪個網站，由合作公司決定", "我方"],
+["賣車", "瀏覽追蹤", "記錄客人看了哪些車、看幾次；客人登入或留下聯絡方式後，紀錄就接到客戶資料", "知道客人在意哪台車，再行銷才準", "有前提", "網站要先告知並取得同意；沒登入也沒留資料的訪客，只能記成匿名", "我方"],
+["賣車", "依興趣推播", "依瀏覽、詢問與租車紀錄分群，用 LINE、FB、WhatsApp 推給合適的客人，並記錄誰點了連結、誰詢問", "推播更準，少打擾不相關的客人", "分段開放", "先由行銷確認名單再發送", "雙方"],
+["賣車", "流程自動派工", "進口流程輪到哪一步，就自動變成負責人的待辦並發 LINE；步驟與負責人可在後台調整", "交接不漏，改流程不用改程式", "可直接做", "", "公司"],
+["賣車", "逾期統計", "統計哪一關最常延誤、延誤幾天、影響哪些車", "找出拖慢交車的環節", "可直接做", "", "公司"],
+["賣車", "里程與貸款自動帶入", "里程與車況取自租車系統，貸款取自記帳系統", "不用每月回報，報價隨時是最新的", "有前提", "租車與記帳先串接", "我方"],
+["賣車", "報價資料依權限顯示", "總覽頁與單車報價用同一套權限規則", "報價資料一致、權限清楚", "可直接做", "", "公司"],
+["賣車", "三套改為新版畫面", "操作方式與其他系統一致", "操作更快，不用適應兩種畫面", "可直接做", "", "公司"],
+["賣車", "車測車型資料自行維護", "底盤與廠牌資料改在「車輛資訊」頁新增、修改", "新車型到港就能準備送件，不用改程式", "可直接做", "", "公司"],
+["賣車", "零件安全庫存", "低於安全量就提醒補貨；庫存不足時不能出庫", "不臨時缺料，庫存數字可信", "有前提", "先盤點一次，並訂出安全量", "公司"],
+["賣車", "外匯車併入主系統", "關稅自動計算，可產生給客人的報價單；成交後直接轉成經銷存的車輛與 CRM 的客戶", "外匯車也納入同一套管理，不用重複登打", "有前提", "提供現行稅率與計算規則", "雙方"],
+["租車", "客製需求進訂單", "官網填寫、LINE 對話、電話來的需求都記在訂單上；AI 從對話抓出需求，客服確認後，自動帶到整備、交車與據點通知", "需求不再漏轉達", "可直接做", "", "公司"],
+["租車", "調度費進訂單", "客人要甲地乙還時，依路線自動報價，加進訂單一起付款；同時產生移車任務，指派司機並記下費用", "調度的收入與成本都有紀錄", "有前提", "提供各路線的收費與司機費用", "公司"],
+["租車", "舊客戶免費升等", "取車前如果有較高等級的空車，列出適合升等的舊客戶，依會員等級與租車次數排序；客服同意後，自動換車並通知客人", "空車變成舊客戶的尊榮感，提高回租", "可直接做", "條件由合作公司訂，例如取車前幾天、每年幾次、連假是否排除", "公司"],
+["租車", "訂單排程最佳化", "新訂單、改期、延遲還車或車輛故障時自動重排，避開快到保養期限的車，盡量不動已排好的訂單；有衝突就提出換車、升等、調度幾種方案，列出費用與受影響的訂單，人員選一個就套用", "減少人工移單與協調的時間", "分段開放", "先提建議，人員確認後才套用", "公司"],
+["租車", "智慧調度與甲租乙還", "每天看里程、保養期限、未來訂單與各據點庫存，建議哪台車何時移到哪裡。還車據點剛好缺車時，官網就開放甲租乙還並顯示費用；會造成缺車、或快到保養期限的車，就不開放", "降低調度費，客人也多一個選擇", "分段開放", "先由人員核准，再自動開放；要設定各據點最低備車數", "公司"],
+["租車", "移車優惠專案", "確定要移車時，先開成優惠的甲租乙還專案推給會員，沒人要再派司機", "把調度成本變成收入；國外露營車也有低價移車方案", "分段開放", "接在甲租乙還之後", "我方"],
+["租車", "車輛整備任務", "依下一張訂單自動產生整備任務與期限：制式項目、加購配件，加上客製需求；依取車時間排先後，快來不及時提醒主管", "不用客服另外通知，需求不漏", "可直接做", "沿用現有制式項目", "公司"],
+["租車", "智慧動態定價", "依據點、車款、日期，看剩餘台數與離取車日還有幾天：剩太多就分段降價，剩太少就漲價，需求回升自動恢復原價。上下限與每次調幅由合作公司設定，每次調價都留下原因與結果", "減少空車，旺季不少收，不用人盯著看", "分段開放", "先依規則建議、人員核准；需求預測要用至少一整年的歷史訂單", "公司"],
+["租車", "備品庫存與採購建議", "依未來訂單的車款、天數與加購項目，估算黑水錠、耗材、桌椅等需求，扣掉各據點庫存後，列出要買什麼、買多少、最晚哪天下單", "不臨時缺貨，也不多買", "有前提", "先盤點一次，並訂出每趟標準用量與廠商交期", "公司"],
+["租車", "據點自動通知", "新訂單自動分派給負責的據點；每天固定時間把隔天的取還車、客製需求、調度與整備發到各據點群組；新增、改期、取消即時補發", "不用人工傳訊息", "可直接做", "LINE 推播依收到的人數計費，所以群組只發摘要與急件", "公司"],
+["租車", "已收到確認", "據點按「已收到」；逾時沒按就再提醒，再沒回應就通知主管。後台一頁看每張訂單通知了誰、誰確認了", "不用人工檢查有沒有漏通知", "可直接做", "", "公司"],
+["租車", "據點任務頁", "據點人員從通知點進去，就看到該訂單的需求與任務；不需要客服權限，客人個資只顯示必要部分", "據點自己查得到，客服少一層轉達", "可直接做", "", "公司"],
+["租車", "會員個人化行銷", "依消費週期、租車偏好、點數到期日與回租機率，自動安排推薦、到期提醒與久未回租的邀請；某車款空車偏多時，先推給常租同款的會員。每人每月有發送上限", "提高回租率，空車也先有人租", "分段開放", "先用固定規則，累積成效後再計算回租機率", "公司"],
+["租車", "資料修正留紀錄", "每天自動檢查訂單狀態、據點與帳務異常；需要修正里程、付款、退款、加購等資料時，先申請再由主管核准，保留修正前後的內容與憑證", "錯誤當天就發現，修正有紀錄可查", "可直接做", "", "我方"],
+["交車", "1–4 備車與照片檢查", "訂單自動帶入；技術部照清單逐項勾選並拍照（和整備任務是同一張清單）；AI 對照標準照，不合格就當場說明哪張要重拍，全部完成才能送出；營運部確認或退回，每一步都自動通知負責的人", "問題在客人到店前就處理完，車況有照片紀錄", "分段開放", "先用實際照片測準確度；AI 沒把握的，交給營運部判斷", "公司"],
+["交車", "5–6 線上報到與簽約", "取車前一天自動發連結，客人確認資料後產生 QR Code；到店掃描叫出訂單，員工確認駕駛資格後，在平板上簽約", "到店不用重填資料，縮短等待", "可直接做", "沿用現有線上 Check-in 與合約管理", "公司"],
+["交車", "7 專屬交車教學", "先問三題經驗，再依車型與配備組出教學，有經驗的客人可略過基礎項目；客人逐項按「我會了」，最後答 3 題安全確認；同時提醒員工這位客人要注意什麼；有中文與英文", "每位客人都學到該學的，完成紀錄可當作已告知的憑證", "有前提", "補齊每台車的配備設定", "公司"],
+["交車", "8–10 交鑰匙、點交、出發", "員工按「已交鑰匙」；客人對照備車照片確認車況，可補拍；員工最後確認並收回平板", "出車前雙方都確認過車況，減少爭議", "可直接做", "", "公司"],
+["交車", "11 出發後問答", "客人在 LINE 發問，AI 依這台車的配備回答", "技術部少接重複問題", "分段開放", "先只給員工看建議回答", "公司"],
+["交車", "後台設定", "檢查項目、標準照、通知管道與對象、報到連結時間、知識庫與每台車的配備，都由管理者自行調整", "調整不用改程式", "可直接做", "", "公司"],
+["交車", "還車檢查與照片比對", "還車時照同樣角度拍照，AI 標出與取車時不同的地方，由員工判定；里程、延遲等費用自動帶進收車應收", "車損有依據，結算更快", "分段開放", "先做取車、還車照片並排，累積照片後再加入 AI 標示", "我方"],
+["財務", "銀行明細匯入與分類", "上傳銀行 Excel 或 CSV，自動排除重複，對應到租車收款、退款、貸款扣款與零用金，並建議科目；認不出來的列入待確認，人工分類過的，下次自動套用", "會計不用逐筆輸入，只看例外", "可直接做", "每家銀行的格式，第一次由人核對", "公司"],
+["財務", "貸款本息管理", "上傳攤還表，自動對應貸款、車輛與每期本金利息；作帳時輸入車牌或車身號碼，確認銀行扣款後，自動更新剩餘本金與期數，利息歸到那台車", "貸款餘額隨時正確，利息不會算錯車", "可直接做", "每種攤還表格式，第一次由人核對", "公司"],
+["財務", "單車損益查詢", "輸入車牌或車身號碼與期間，看收入、各項費用、剩餘貸款本金、損益與現金流量；該指定車輛卻沒指定的收支，列入異常清單", "知道哪台車賺錢、哪台該換", "有前提", "租車收款與維修費用要帶著車牌進來", "公司"],
+["財務", "買進到賣出的總損益", "把買進成本、租車收入、維修、利息與二手售價接成一筆", "看得出一台車從頭到尾賺多少，決定何時轉賣", "有前提", "與經銷存、二手報價串接", "我方"],
+["財務", "月報比較與異常分析", "每月底自動和上月、去年同期、預算比較；差異大的項目，往下列出是哪幾台車、哪些維修、哪幾筆交易造成", "直接看到問題在哪，不用翻帳", "有前提", "去年資料與預算要用同一套科目", "公司"],
+["財務", "憑證管理", "一次掃描多張憑證，自動辨識內容、建議科目並掛到對應交易；人工核對後才算完成", "憑證找得到，查帳省時間", "可直接做", "辨識結果一律由人核對，手寫收據較容易認錯", "公司"],
+["財務", "租車收款自動入帳", "租車系統的收款、退款、手續費自動帶入，附訂單編號與車牌", "減少手動入帳與打錯", "有前提", "與租車系統串接", "公司"],
+["財務", "科目自行維護與中文畫面", "會計可自行新增、修改科目，畫面改為中文", "改科目不用找工程師", "可直接做", "", "公司"],
+["財務", "收據拍照填單", "拍照後自動帶入日期、金額、店家與類別，申請人核對後送出", "不用手打", "可直接做", "辨識結果由申請人核對", "公司"],
+["財務", "公司別自動帶出", "依申請人與用途自動帶出所屬公司", "不會走錯簽核路線", "可直接做", "", "公司"],
+["財務", "出帳後自動入帳", "租車公司的單據出帳後自動進記帳系統，帶著車牌與憑證", "會計不用再打一次", "可直接做", "", "我方"],
+["客服", "統一收件匣", "LINE、FB、WhatsApp、官網表單的訊息進同一個畫面，依權限分給客服、技術部、業務；2 小時未回就警示，並依值班表轉人；統計首次回覆時間、未回覆數與最常被問的問題", "訊息不漏接，主管看得到回覆狀況", "可直接做", "", "雙方"],
+["客服", "客戶資料並排", "對話旁邊顯示這位客人的訂單、車輛、會員等級、購車進度與過往對話", "不用切換系統查資料", "有前提", "客戶資料先合成一份", "公司"],
+["客服", "AI 擬稿與翻譯", "辨識客人的語言並翻成中文，依知識庫擬好回覆；客服修改後送出，再翻回客人的語言", "回得快，外國客人也能服務", "可直接做", "", "公司"],
+["客服", "AI 自動回答", "已確認的簡單問題直接回答，下班時間先由 AI 接手；沒把握的問題，以及退款、車損、客訴，一律轉真人", "重複問題不佔人力", "分段開放", "技術部與客服確認模擬結果後才開放", "公司"],
+["客服", "查檔期、價格與訂單", "AI 先查即時資料再回答；用車牌、訂單編號或電話對到身分後，才談訂單內容，不主動說出個資", "客人馬上得到正確答案", "有前提", "租車系統要能提供即時查詢", "公司"],
+["客服", "轉真人並建立工作", "轉接時附上摘要、照片與試過的步驟；對話可直接變成整備需求、維修單或購車名單", "客人不用重講，工作不漏", "可直接做", "", "公司"],
+["客服", "緊急處理", "瓦斯味、一氧化碳警報、發不動、車禍，不等身分確認，先給安全步驟並立刻通知值班人員", "第一時間處理安全問題", "有前提", "提供值班名單與確認過的安全步驟", "公司"],
+["客服", "一份知識庫", "交車教學、AI 問答與官網常見問題共用，分成交車必講、簡單、複雜、緊急、非技術五類，依每台車的配備取用；真人的答案確認後寫回", "內容只維護一次，AI 越用越準", "可直接做", "沿用答案本的 84 張卡片", "公司"],
+["客服", "主動通知客人", "訂單確認、取車前報到、還車前提醒、退款完成、保養到期，自動發給客人", "客人少來問，客服量減少", "可直接做", "沿用現有通知排程", "公司"]
+];
+const S={0:'全部',4:'全部',6:'全部'},G=[[0,'系統',['全部','全公司共用','賣車','租車','交車','財務','客服']],[6,'誰提出',['全部','公司','我方','雙方']],[4,'做得到的程度',['全部','可直接做','有前提','分段開放']]];
+$('#fs').innerHTML=G.map(([k,l,o])=>`<b>${l}</b><div class="f" role="group" aria-label="${l}">${o.map(x=>`<button data-k="${k}" data-x="${x}">${x}</button>`).join('')}</div>`).join('');
+const draw=()=>{A('#fs button').forEach(b=>b.setAttribute('aria-pressed',S[b.dataset.k]===b.dataset.x));
+const r=F.filter(f=>[0,4,6].every(k=>S[k]==='全部'||f[k]===S[k]));$('#ct').textContent=`顯示 ${r.length} 項`;
+$('#fl').innerHTML=r.map(f=>`<article><h3>${f[1]}</h3><span class="b ${{我方:'o',公司:'c',雙方:''}[f[6]]}">${f[6]}提出</span> <span class="b q">${f[0]}</span> <span class="b q">${f[4]}</span><p>${f[2]}。</p><p><b>價值：</b>${f[3]}。</p>${f[5]?`<p class="s">${f[4]=='有前提'?'前提':'說明'}：${f[5]}。</p>`:''}</article>`).join('')||'<p>沒有符合的功能，請換一個條件。</p>'};
+$('#fs').onclick=e=>{const b=e.target.closest('button');if(b){S[b.dataset.k]=b.dataset.x;draw()}};draw();
+const Z=$('#zm'),P=$('#zp');let zw=0;const sz=k=>{zw=Math.max(300,Math.min(3200,zw*k));P.style.width=zw+'px'};
+A('.im').forEach(b=>b.onclick=()=>{const i=b.firstChild;P.src=i.src;P.alt=i.alt;zw=Math.max(innerWidth,Math.min(1100,i.naturalWidth||1100));sz(1);Z.showModal();$('.pan').scrollTo(0,0)});
+$('#zc').onclick=()=>Z.close();$('#zi').onclick=()=>sz(1.35);$('#zo').onclick=()=>sz(1/1.35);
+const ids=['home','ours','partner','rules','plan'];
+const show=top=>{const h=location.hash.slice(1),v=ids.includes(h)?h:'home';A('.v').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));A('nav a').forEach(a=>{const c=a.hash==='#'+v;c?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});if(top===true)scrollTo(0,0)};
+document.documentElement.classList.add('js');show();addEventListener('hashchange',()=>show(true));
+}</script></body></html>

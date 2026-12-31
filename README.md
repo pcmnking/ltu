@@ -14,7 +14,8 @@
 | `other/` | 其他參考資料，課程以外、給其他人看的內容 |
 | `other/drone-program/` | 商管學院無人機學程，含操作證訓練班招生公告 |
 | `other/drone-grant/` | 教育部無人機補助參考資料 |
-| `other/drone.css` | 上面兩頁共用的樣式 |
+| `other/camper-platform/` | 露營車觀光平台計畫整合網頁，圖片在 `fig/` |
+| `other/drone.css` | 兩個無人機頁面共用的樣式 |
 
 每門課的資料夾裡：
 
